@@ -2,4 +2,4 @@
 
 Aplicación web para reservar aulas y equipos del programa.
 
-Integrantes:
+Integrantes: Jostin Medina
