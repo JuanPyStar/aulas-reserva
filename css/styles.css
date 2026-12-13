@@ -297,6 +297,47 @@ input:focus-visible {
 .tarjeta .boton { margin-top: auto; }
 
 /* ---------- Página de reserva (provisional) ---------- */
+/* Campos de formulario (login y reserva) */
+.campo { margin-bottom: 16px; }
+.campo label {
+  display: block;
+  font-weight: 700;
+  font-size: 0.85rem;
+  margin-bottom: 6px;
+}
+.campo input,
+.campo select {
+  width: 100%;
+  min-height: 46px;
+  padding: 0 14px;
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
+  font: inherit;
+  background: var(--fondo);
+}
+.campo input:focus,
+.campo select:focus { border-color: var(--vino); background: var(--blanco); }
+.campo input[aria-invalid="true"],
+.campo select[aria-invalid="true"] { border-color: var(--error); background: #fdf3f2; }
+.campo-error {
+  color: var(--error);
+  font-size: 0.82rem;
+  margin: 6px 0 0;
+  min-height: 1em;
+}
+
+/* Formulario de reserva (HU3) */
+.form-reserva { max-width: 520px; margin-bottom: 24px; }
+.confirmacion {
+  max-width: 520px;
+  margin-bottom: 24px;
+  padding: 18px 20px;
+  border-left: 4px solid var(--exito);
+  background: var(--blanco);
+}
+.confirmacion h2 { font-size: 1.2rem; color: var(--exito); margin-bottom: 8px; }
+.confirmacion p { margin: 0; }
+
 .texto-corto { max-width: 60ch; color: var(--texto-suave); margin: 0 0 24px; }
 
 /* ---------- Pie (igual en todas las páginas) ---------- */
