@@ -3,6 +3,7 @@ const form = document.getElementById("form-reserva");
 const selectAula = document.getElementById("aula");
 const inputFecha = document.getElementById("fecha");
 const selectFranja = document.getElementById("franja");
+const confirmacion = document.getElementById("confirmacion");
 
 // Horario de servicio: 6:00 a. m. a 10:00 p. m., en bloques de 2 horas.
 const franjas = ["06:00 - 08:00", "08:00 - 10:00", "10:00 - 12:00", "12:00 - 14:00", "14:00 - 16:00", "16:00 - 18:00", "18:00 - 20:00", "20:00 - 22:00"];
@@ -43,3 +44,51 @@ selectAula.addEventListener("change", mostrarAulaElegida);
 inputFecha.addEventListener("change", mostrarFranjas);
 mostrarAulaElegida();
 mostrarFranjas();
+
+function marcarError(campo, texto) {
+  document.getElementById(`error-${campo.id}`).textContent = texto;
+  campo.setAttribute("aria-invalid", texto ? "true" : "false");
+  return !texto;
+}
+
+// Devuelve el texto de error de cada campo ("" si está bien).
+const validaciones = [
+  [selectAula, () => (selectAula.value ? "" : "Selecciona un aula.")],
+  [inputFecha, () => {
+    if (!inputFecha.value) return "Selecciona una fecha.";
+    if (inputFecha.value < hoyLocal()) return "La fecha no puede ser anterior a hoy.";
+    return "";
+  }],
+  [selectFranja, () => (selectFranja.value ? "" : "Selecciona una franja horaria.")],
+];
+
+// Al corregir un campo marcado, su error desaparece.
+for (const [campo, validar] of validaciones) {
+  campo.addEventListener("change", () => campo.getAttribute("aria-invalid") === "true" && marcarError(campo, validar()));
+}
+
+function formatearFecha(valor) {
+  return new Date(`${valor}T00:00`).toLocaleDateString("es-CO", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+}
+
+form.addEventListener("submit", (evento) => {
+  // Aún no hay backend: la reserva no se envía a ningún servidor.
+  evento.preventDefault();
+  confirmacion.hidden = true;
+
+  const fallidos = validaciones.filter(([campo, validar]) => !marcarError(campo, validar()));
+  if (fallidos.length) {
+    fallidos[0][0].focus();
+    return;
+  }
+
+  const aula = aulas.find((a) => a.id === selectAula.value);
+  confirmacion.replaceChildren();
+  const titulo = document.createElement("h2");
+  titulo.textContent = "Reserva registrada";
+  const detalle = document.createElement("p");
+  detalle.textContent = `${aula.id} · ${aula.nombre}, el ${formatearFecha(inputFecha.value)}, de ${selectFranja.value}.`;
+  confirmacion.append(titulo, detalle);
+  confirmacion.hidden = false;
+  confirmacion.focus();
+});

@@ -328,6 +328,15 @@ input:focus-visible {
 
 /* Formulario de reserva (HU3) */
 .form-reserva { max-width: 520px; margin-bottom: 24px; }
+.confirmacion {
+  max-width: 520px;
+  margin-bottom: 24px;
+  padding: 18px 20px;
+  border-left: 4px solid var(--exito);
+  background: var(--blanco);
+}
+.confirmacion h2 { font-size: 1.2rem; color: var(--exito); margin-bottom: 8px; }
+.confirmacion p { margin: 0; }
 
 .texto-corto { max-width: 60ch; color: var(--texto-suave); margin: 0 0 24px; }
 
