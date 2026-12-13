@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Reservar aula | ReservaFESC</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <div class="barra-superior">
+    <div class="contenedor">
+      <span>Reserva de aulas y equipos del programa</span>
+      <span>Lunes a sábado · 6:00 a. m. – 10:00 p. m.</span>
+    </div>
+  </div>
+
+  <header class="encabezado">
+    <div class="contenedor">
+      <a class="logo" href="index.html"><span class="logo-icono" aria-hidden="true">R</span><span>Reserva<b>FESC</b></span></a>
+      <nav aria-label="Principal">
+        <ul class="menu">
+          <li><a href="index.html">Aulas</a></li>
+          <li><a class="boton boton-borde" href="login.html">Iniciar sesión</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="banda banda-corta">
+      <div class="contenedor">
+        <span class="etiqueta">Reserva</span>
+        <h1>Aula seleccionada: <span class="resalte" id="aula-elegida">ninguna</span></h1>
+      </div>
+    </section>
+
+    <!-- Página provisional: el formulario completo es la HU3 (Sprint 2). -->
+    <section class="seccion">
+      <div class="contenedor">
+        <p class="texto-corto">El formulario de reserva, con fecha y franja horaria, se construye en la HU3.</p>
+        <a class="boton boton-borde" href="index.html#aulas">Volver al listado</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="pie">
+    <div class="contenedor">
+      <span>© 2026 ReservaFESC · Equipo aulas-reserva</span>
+      <span>Diplomado en Desarrollo Web Full Stack</span>
+    </div>
+  </footer>
+
+  <script>
+    const aula = new URLSearchParams(location.search).get("aula");
+    if (aula) document.getElementById("aula-elegida").textContent = aula;
+  </script>
+</body>
+</html>
