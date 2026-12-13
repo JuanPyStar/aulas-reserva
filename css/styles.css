@@ -296,8 +296,65 @@ input:focus-visible {
 
 .tarjeta .boton { margin-top: auto; }
 
-/* ---------- Página de reserva (provisional) ---------- */
-.texto-corto { max-width: 60ch; color: var(--texto-suave); margin: 0 0 24px; }
+/* ---------- Campos de formulario (login y reserva) ---------- */
+.campo { margin-bottom: 16px; }
+.campo label {
+  display: block;
+  font-weight: 700;
+  font-size: 0.85rem;
+  margin-bottom: 6px;
+}
+.campo input,
+.campo select {
+  width: 100%;
+  min-height: 46px;
+  padding: 0 14px;
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
+  font: inherit;
+  color: inherit;
+  background: var(--fondo);
+}
+.campo select { cursor: pointer; }
+.campo input:focus,
+.campo select:focus { border-color: var(--vino); background: var(--blanco); }
+.campo [aria-invalid="true"] { border-color: var(--error); background: #fdf3f2; }
+.campo-ayuda { font-size: 0.82rem; color: var(--texto-suave); margin: 6px 0 0; }
+.campo-error {
+  color: var(--error);
+  font-size: 0.82rem;
+  margin: 6px 0 0;
+  min-height: 1em;
+}
+
+/* ---------- Formulario de reserva (HU3) ---------- */
+.reserva {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 56px;
+  align-items: start;
+}
+.reserva-form { max-width: 520px; }
+.reserva-form .boton { margin-top: 8px; }
+
+/* Resumen: columna con filete a la izquierda, sin caja */
+.resumen {
+  border-left: 4px solid var(--vino);
+  padding-left: 28px;
+}
+.resumen h2 { font-size: 1.4rem; margin-bottom: 6px; }
+.resumen > p { color: var(--texto-suave); margin: 0 0 18px; }
+.resumen .tarjeta-datos dd { font-weight: 700; }
+.resumen-estado {
+  margin-top: 20px;
+  font-weight: 700;
+  color: var(--exito);
+}
+.resumen[data-estado="confirmada"] { border-left-color: var(--exito); }
+
+@media (max-width: 820px) {
+  .reserva { grid-template-columns: 1fr; gap: 36px; }
+}
 
 /* ---------- Pie (igual en todas las páginas) ---------- */
 .pie {

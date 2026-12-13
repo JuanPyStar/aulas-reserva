@@ -20,6 +20,7 @@
       <nav aria-label="Principal">
         <ul class="menu">
           <li><a href="index.html">Aulas</a></li>
+          <li><a href="reservar.html" aria-current="page">Reservar</a></li>
           <li><a class="boton boton-borde" href="login.html">Iniciar sesión</a></li>
         </ul>
       </nav>
@@ -30,15 +31,52 @@
     <section class="banda banda-corta">
       <div class="contenedor">
         <span class="etiqueta">Reserva</span>
-        <h1>Aula seleccionada: <span class="resalte" id="aula-elegida">ninguna</span></h1>
+        <h1>Solicita un <span class="resalte">aula</span></h1>
       </div>
     </section>
 
-    <!-- Página provisional: el formulario completo es la HU3 (Sprint 2). -->
     <section class="seccion">
-      <div class="contenedor">
-        <p class="texto-corto">El formulario de reserva, con fecha y franja horaria, se construye en la HU3.</p>
-        <a class="boton boton-borde" href="index.html#aulas">Volver al listado</a>
+      <div class="contenedor reserva">
+        <form class="reserva-form" id="form-reserva" novalidate>
+          <div class="campo">
+            <label for="aula">Aula</label>
+            <select id="aula" name="aula" aria-describedby="detalle-aula error-aula">
+              <option value="">Selecciona un aula</option>
+            </select>
+            <p class="campo-ayuda" id="detalle-aula"></p>
+            <p class="campo-error" id="error-aula" aria-live="polite"></p>
+          </div>
+
+          <div class="campo">
+            <label for="fecha">Fecha</label>
+            <input type="date" id="fecha" name="fecha" aria-describedby="ayuda-fecha error-fecha">
+            <p class="campo-ayuda" id="ayuda-fecha">De lunes a sábado, desde hoy en adelante.</p>
+            <p class="campo-error" id="error-fecha" aria-live="polite"></p>
+          </div>
+
+          <div class="campo">
+            <label for="franja">Franja horaria</label>
+            <select id="franja" name="franja" aria-describedby="ayuda-franja error-franja">
+              <option value="">Selecciona una franja</option>
+            </select>
+            <p class="campo-ayuda" id="ayuda-franja">Bloques de dos horas.</p>
+            <p class="campo-error" id="error-franja" aria-live="polite"></p>
+          </div>
+
+          <button type="submit" class="boton boton-bloque">Reservar</button>
+        </form>
+
+        <aside class="resumen" id="resumen" aria-live="polite">
+          <span class="etiqueta">Resumen</span>
+          <h2 id="resumen-titulo">Tu solicitud</h2>
+          <p id="resumen-texto">Completa los tres campos para enviar la solicitud.</p>
+          <dl class="tarjeta-datos">
+            <div><dt>Aula</dt><dd id="resumen-aula">—</dd></div>
+            <div><dt>Fecha</dt><dd id="resumen-fecha">—</dd></div>
+            <div><dt>Franja</dt><dd id="resumen-franja">—</dd></div>
+          </dl>
+          <p class="resumen-estado" id="resumen-estado" hidden></p>
+        </aside>
       </div>
     </section>
   </main>
@@ -50,9 +88,7 @@
     </div>
   </footer>
 
-  <script>
-    const aula = new URLSearchParams(location.search).get("aula");
-    if (aula) document.getElementById("aula-elegida").textContent = aula;
-  </script>
+  <script src="js/datos-aulas.js"></script>
+  <script src="js/reserva.js"></script>
 </body>
 </html>
