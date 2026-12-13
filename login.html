@@ -18,8 +18,9 @@
   <header class="encabezado">
     <div class="contenedor">
       <a class="logo" href="index.html"><span class="logo-icono" aria-hidden="true">R</span><span>Reserva<b>FESC</b></span></a>
+      <button type="button" class="menu-boton" id="menu-boton" aria-label="Abrir menú" aria-expanded="false" aria-controls="menu-principal"><span aria-hidden="true"></span></button>
       <nav aria-label="Principal">
-        <ul class="menu">
+        <ul class="menu" id="menu-principal">
           <li><a href="index.html">Aulas</a></li>
           <li><a class="boton boton-borde" href="login.html" aria-current="page">Iniciar sesión</a></li>
         </ul>
@@ -77,6 +78,7 @@
     </div>
   </footer>
 
+  <script src="js/menu.js"></script>
   <script src="js/login.js"></script>
 </body>
 </html>
