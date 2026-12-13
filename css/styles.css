@@ -139,6 +139,9 @@ h1, h2, h3 {
   text-underline-offset: 6px;
 }
 
+/* Botón hamburguesa: solo visible en móvil */
+.menu-boton { display: none; }
+
 /* ---------- Botones ---------- */
 .boton {
   display: inline-flex;
@@ -363,13 +366,53 @@ input:focus-visible {
 }
 
 @media (max-width: 560px) {
-  .encabezado .contenedor {
-    flex-wrap: wrap;
+  body { overflow-x: hidden; }
+  .contenedor { padding: 0 16px; }
+
+  /* Menú tipo hamburguesa */
+  .encabezado .contenedor { flex-wrap: wrap; min-height: 60px; }
+  .menu-boton {
+    display: inline-flex;
+    align-items: center;
     justify-content: center;
-    padding-top: 10px;
-    padding-bottom: 10px;
+    width: 44px;
+    height: 44px;
+    border: 1px solid var(--borde);
+    border-radius: var(--radio);
+    background: var(--blanco);
+    cursor: pointer;
   }
-  .menu { gap: 18px; }
+  .menu-boton span,
+  .menu-boton span::before,
+  .menu-boton span::after {
+    display: block;
+    width: 20px;
+    height: 2px;
+    background: var(--texto);
+    position: relative;
+    transition: transform 0.2s, background 0.2s;
+  }
+  .menu-boton span::before,
+  .menu-boton span::after { content: ""; position: absolute; left: 0; }
+  .menu-boton span::before { top: -6px; }
+  .menu-boton span::after { top: 6px; }
+  .menu-boton[aria-expanded="true"] span { background: transparent; }
+  .menu-boton[aria-expanded="true"] span::before { transform: translateY(6px) rotate(45deg); }
+  .menu-boton[aria-expanded="true"] span::after { transform: translateY(-6px) rotate(-45deg); }
+
+  .encabezado nav { width: 100%; }
+  .menu { display: none; flex-direction: column; align-items: stretch; gap: 0; padding-bottom: 12px; }
+  .menu.abierto { display: flex; }
+  .menu a { display: flex; align-items: center; min-height: 44px; }
+  .menu .boton { justify-content: center; margin-top: 8px; }
+
+  /* Contenido en una sola columna */
+  .grilla-aulas { grid-template-columns: 1fr; gap: 16px; }
+  .cifras { grid-template-columns: 1fr 1fr; }
   .cifras dd { font-size: 1.6rem; }
+  .hero .contenedor { padding-top: 36px; padding-bottom: 32px; }
+  .hero .boton { width: 100%; }
+  .tarjeta .boton { width: 100%; }
   .seccion { padding: 44px 0; }
+  .pie .contenedor { flex-direction: column; }
 }
