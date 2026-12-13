@@ -299,6 +299,18 @@ input:focus-visible {
 
 .tarjeta .boton { margin-top: auto; }
 
+/* Filtros del listado (HU5) */
+.filtros {
+  display: grid;
+  grid-template-columns: 2fr 1fr auto;
+  gap: 0 16px;
+  align-items: end;
+  margin-bottom: 8px;
+}
+.filtros .boton { min-height: 46px; margin-bottom: 16px; }
+.sin-resultados { margin: 0 0 16px; font-weight: 700; color: var(--texto-suave); }
+.sin-resultados:empty { display: none; }
+
 /* ---------- Página de reserva (provisional) ---------- */
 /* Campos de formulario (login y reserva) */
 .campo { margin-bottom: 16px; }
@@ -408,6 +420,7 @@ input:focus-visible {
 
   /* Contenido en una sola columna */
   .grilla-aulas { grid-template-columns: 1fr; gap: 16px; }
+  .filtros { grid-template-columns: 1fr; }
   .cifras { grid-template-columns: 1fr 1fr; }
   .cifras dd { font-size: 1.6rem; }
   .hero .contenedor { padding-top: 36px; padding-bottom: 32px; }
