@@ -1,0 +1,107 @@
+/* HU2: pantalla de inicio de sesión (usa la banda y los tokens de styles.css) */
+.login {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  background: var(--blanco);
+}
+
+.login-lado {
+  padding: 72px max(32px, calc((100vw - var(--ancho)) / 2 + 20px));
+  padding-right: 56px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.login-lado h2 {
+  font-size: clamp(1.9rem, 3.4vw, 2.8rem);
+  max-width: 14ch;
+  margin-bottom: 26px;
+}
+.login-lado ul {
+  margin: 0;
+  padding: 22px 0 0;
+  list-style: none;
+  border-top: 1px solid var(--linea-clara);
+  color: var(--vino-tenue);
+  display: grid;
+  gap: 10px;
+  max-width: 40ch;
+}
+
+.login-form {
+  padding: 72px 56px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  max-width: 520px;
+  width: 100%;
+}
+.login-form h1 { font-size: clamp(1.9rem, 3vw, 2.4rem); }
+.login-subtitulo { color: var(--texto-suave); margin: 8px 0 28px; }
+
+.campo { margin-bottom: 16px; }
+.campo label {
+  display: block;
+  font-weight: 700;
+  font-size: 0.85rem;
+  margin-bottom: 6px;
+}
+.campo input {
+  width: 100%;
+  min-height: 46px;
+  padding: 0 14px;
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
+  font: inherit;
+  background: var(--fondo);
+}
+.campo input:focus { border-color: var(--vino); background: var(--blanco); }
+.campo input[aria-invalid="true"] { border-color: var(--error); background: #fdf3f2; }
+.campo-error {
+  color: var(--error);
+  font-size: 0.82rem;
+  margin: 6px 0 0;
+  min-height: 1em;
+}
+
+.campo-clave { position: relative; }
+.campo-clave input { padding-right: 84px; }
+.ver-clave {
+  position: absolute;
+  right: 6px;
+  top: 50%;
+  transform: translateY(-50%);
+  min-height: 34px;
+  padding: 0 10px;
+  border: 0;
+  background: transparent;
+  color: var(--vino);
+  font: 700 0.75rem var(--fuente);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.login-opciones {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  font-size: 0.88rem;
+  margin-bottom: 22px;
+}
+.recordar { display: flex; align-items: center; gap: 6px; }
+.recordar input { accent-color: var(--vino); }
+.enlace { color: var(--vino); }
+
+.login-mensaje { font-size: 0.9rem; margin: 14px 0 0; min-height: 1em; }
+.login-mensaje.ok { color: var(--exito); }
+
+@media (max-width: 820px) {
+  .login { grid-template-columns: 1fr; }
+  .login-lado { padding: 40px 20px; }
+  .login-lado ul { display: none; }
+  .login-lado h2 { margin-bottom: 0; }
+  .login-form { padding: 40px 20px 56px; margin: 0 auto; }
+}
