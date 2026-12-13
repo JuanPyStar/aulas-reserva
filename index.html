@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Aulas | ReservaFESC</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <div class="barra-superior">
+    <div class="contenedor">
+      <span>Reserva de aulas y equipos del programa</span>
+      <span>Lunes a sábado · 6:00 a. m. – 10:00 p. m.</span>
+    </div>
+  </div>
+
+  <header class="encabezado">
+    <div class="contenedor">
+      <a class="logo" href="index.html"><span class="logo-icono" aria-hidden="true">R</span><span>Reserva<b>FESC</b></span></a>
+      <nav aria-label="Principal">
+        <ul class="menu">
+          <li><a href="index.html" aria-current="page">Aulas</a></li>
+          <li><a class="boton boton-borde" href="login.html">Iniciar sesión</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="banda hero">
+      <div class="contenedor">
+        <span class="etiqueta">Reserva de espacios</span>
+        <h1>Encuentra el aula <span class="resalte">ideal</span> para tu clase</h1>
+        <p>Consulta los salones, laboratorios y salas disponibles, revisa su capacidad y recursos, y solicita tu reserva en pocos pasos.</p>
+        <a class="boton boton-claro" href="#aulas">Ver aulas</a>
+
+        <dl class="cifras">
+          <div><dt>Espacios disponibles</dt><dd id="total-aulas">0</dd></div>
+          <div><dt>Cupos en total</dt><dd id="total-cupos">0</dd></div>
+          <div><dt>Bloques del campus</dt><dd>4</dd></div>
+          <div><dt>De servicio al día</dt><dd>16 h</dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <section class="seccion" id="aulas">
+      <div class="contenedor">
+        <div class="seccion-titulo">
+          <span class="etiqueta">Listado</span>
+          <h2>Aulas <span class="resalte">disponibles</span></h2>
+          <p>Escoge un aula y pulsa «Reservar» para solicitarla.</p>
+        </div>
+        <div class="grilla-aulas" id="grilla-aulas"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="pie">
+    <div class="contenedor">
+      <span>© 2026 ReservaFESC · Equipo aulas-reserva</span>
+      <span>Diplomado en Desarrollo Web Full Stack</span>
+    </div>
+  </footer>
+
+  <script src="js/aulas.js"></script>
+</body>
+</html>
