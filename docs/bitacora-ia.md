@@ -47,7 +47,17 @@ Copia este bloque, pégalo debajo de tu nombre y llénalo:
 
 ## James Quintero Mosquera
 
-(Escribe aquí tus entradas.)
+### 2026-12-13 · Claude Code · Semáforo: Verde
+- **Qué pregunté:** que resolviera la HU4 (vista en celular): menú hamburguesa, tarjetas en una columna y controles de al menos 44 px, y que subiera el PR.
+- **Qué respondió (resumen):** creó la rama `feature/hu4-mobile-view`, agregó `js/menu.js` y las reglas responsive en `css/styles.css` y `css/login.css`, y abrió el PR #21.
+- **Qué verifiqué o corregí:** la IA no pudo probarlo en el navegador a 390 px, así que quedó como pendiente en el PR. Jostin y Juan David lo revisaron y se fusionó. SonarCloud marcó 7,9 % de duplicación por el botón del menú repetido en los tres HTML.
+- **Qué aprendí:** un menú accesible necesita `aria-expanded`, `aria-controls` y cerrarse con Escape, no solo CSS.
+
+### 2026-12-13 · Claude Code · Semáforo: Amarillo
+- **Qué pregunté:** que actualizara el PR #21 porque otro compañero había fusionado la HU3 y chocaba con mis cambios.
+- **Qué respondió (resumen):** hizo `git rebase` sobre `main`, resolvió el conflicto en `index.html` y `reservar.html` conservando `datos-aulas.js` y `reserva.js`, y subió con `--force-with-lease`.
+- **Qué verifiqué o corregí:** comprobé que no quedaran marcadores de conflicto, que los scripts pasaran `node --check` y que GitHub mostrara el PR sin conflictos antes de pedir la aprobación.
+- **Qué aprendí:** al rebasar una rama propia hay que forzar el push, y `--force-with-lease` evita pisar cambios ajenos.
 
 ## Jostin Medina
 
