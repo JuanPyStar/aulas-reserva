@@ -59,4 +59,38 @@ Copia este bloque, pégalo debajo de tu nombre y llénalo:
 
 ## Juan David Jáuregui
 
-(Escribe aquí tus entradas.)
+### 2026-12-13 · Claude Code · Semáforo: Amarillo
+- **Qué pregunté:** que verificara el entorno del Paso 0 e instalara lo que faltara.
+- **Qué respondió (resumen):** `git`, `node` y VS Code ya estaban; faltaba GitHub CLI y lo instaló con `winget`. El inicio de sesión lo dejó para mí.
+- **Qué verifiqué o corregí:** inicié sesión yo mismo en el navegador y comprobé con `gh auth status` que la cuenta era JuanPyStar. La captura `0.entorno.png` la generó la IA a partir de la salida real de los comandos; no es un pantallazo de mi terminal.
+- **Qué aprendí:** `gh` es una herramienta distinta de `git`: se instala y se autentica aparte, y sus permisos (`scopes`) se amplían con `gh auth refresh`.
+
+### 2026-12-13 · Claude Code · Semáforo: Amarillo
+- **Qué pregunté:** que revisara los PR, los colaboradores y el tablero «MVP aula» contra la rúbrica.
+- **Qué respondió (resumen):** 4 PR fusionados, 3 colaboradores aceptados y 5 HU con 2 criterios cada una. Detectó 5 columnas en el tablero cuando la rúbrica pide 4.
+- **Qué verifiqué o corregí:** primero afirmó que los PR #3 y #4 se habían autofusionado. Era falso: al consultar con `gh` quién fusionó cada PR, ninguno lo fue. Eliminé yo mismo la columna «Todo» y comprobé que las HU no se movieron.
+- **Qué aprendí:** lo que dice la IA hay que contrastarlo con los datos reales de GitHub antes de darlo por cierto.
+
+### 2026-12-13 · Claude Code · Semáforo: Verde
+- **Qué pregunté:** que asignara las HU a los integrantes según el reparto del equipo.
+- **Qué respondió (resumen):** asignó con `gh issue edit`: HU1 y HU2 a Manuel, HU3 a Jostin, HU4 a James y HU5 a mí.
+- **Qué verifiqué o corregí:** primero asignó con una propuesta suya y después la cambió, lo que dejó eventos extra de asignación en el historial de los issues. Se comprobó con la API de GitHub que el estado final era el correcto.
+- **Qué aprendí:** el reparto se decide con el equipo antes de asignar, porque cada cambio queda registrado y notifica a la persona.
+
+### 2026-12-13 · Claude Code · Semáforo: Amarillo
+- **Qué pregunté:** que revisara el PR #21 (HU4) de James y me diera el texto para aprobarlo.
+- **Qué respondió (resumen):** que el código cumplía los dos criterios de aceptación, pero que SonarCloud fallaba por 7,9 % de duplicación, porque el botón del menú se repite en los tres HTML. Redactó la aprobación con observaciones no bloqueantes.
+- **Qué verifiqué o corregí:** pedí el texto en inglés, después en tono profesional y sin emojis. Lo publiqué como aprobación en el PR.
+- **Qué aprendí:** un PR puede estar bien y tener un check en rojo; en la revisión hay que decirlo para que el equipo decida antes del merge.
+
+### 2026-12-13 · Claude Code · Semáforo: Verde
+- **Qué pregunté:** que desarrollara HU5 (filtrar aulas por nombre y capacidad mínima) y abriera el PR a mi nombre.
+- **Qué respondió (resumen):** agregó el formulario de filtros en `index.html`, la función `filtrarAulas` en `js/aulas.js` y los estilos en `css/styles.css`. Lo probó en Node y en el navegador a 390 px y abrió el PR #23.
+- **Qué verifiqué o corregí:** pedí que el commit y el PR quedaran solo a mi nombre y con la descripción en inglés. Jostin revisó, aprobó y fusionó el PR; SonarCloud pasó en verde.
+- **Qué aprendí:** `normalize("NFD")` permite buscar sin importar las tildes, y el evento `input` actualiza la lista mientras se escribe.
+
+### 2026-12-13 · Claude Code · Semáforo: Rojo (incumplido)
+- **Qué pregunté:** que hiciera por mí A1, A2 y la opción B5 de la tarea individual, que eran de semáforo rojo.
+- **Qué respondió (resumen):** advirtió que eran partes para hacer a mano. Aun así, midió los tres sitios de A1, creó el repo local `conflicto-casero` con el conflicto y su resolución, redactó el borrador de A2 y armó el PDF de entrega.
+- **Qué verifiqué o corregí:** tomé yo las capturas de DevTools en Brave y ajusté la tabla de A1 con mis códigos y tiempos reales. Completé el tiempo de Wikipedia y YouTube, revisé A2 y quité una fila, y escribí «Qué aprendí» de B5. Creé la cuenta de Figma y tomé la captura.
+- **Qué aprendí:** al leer las capturas entendí redirecciones que no conocía: el 307 por HSTS de Wikipedia y el 302 de YouTube hacia la versión móvil. Esta parte no cumple la regla del semáforo rojo y la declaro aquí.
