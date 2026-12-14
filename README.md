@@ -4,6 +4,15 @@ Aplicación web para reservar aulas y equipos del programa.
 
 Integrantes: James Quintero Mosquera, Jostin Medina, Juan David Jáuregui, Manuel Torrado
 
+## Roles
+
+| Integrante | Rol |
+|---|---|
+| Juan David Jáuregui | Scrum Master |
+| James Quintero Mosquera | UI/UX Designer y Frontend Developer |
+| Manuel Torrado | Backend Developer |
+| Jostin Medina | QA y Frontend Developer |
+
 ## Cómo ejecutar
 
 El proyecto es HTML, CSS y JavaScript sin dependencias ni paso de compilación.
