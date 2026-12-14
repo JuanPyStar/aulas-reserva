@@ -61,7 +61,17 @@ Copia este bloque, pégalo debajo de tu nombre y llénalo:
 
 ## Jostin Medina
 
-(Escribe aquí tus entradas.)
+### 2026-12-13 · Cursor · Semáforo: Verde
+- **Qué pregunté:** que desarrollara la HU3 (formulario de reserva) en `reservar.html`: selector de aula, fecha sin días pasados y franja horaria con solo las opciones disponibles, y que validara los campos antes de confirmar.
+- **Qué respondió (resumen):** movió el arreglo de aulas a `js/datos-aulas.js` para compartirlo con el listado, creó `js/reserva.js` con los selectores y la validación, y pasó los estilos de `.campo` a `css/styles.css`. Lo dejó en tres commits en la rama `feature/hu3-booking-form-jstin` y abrí el PR #22.
+- **Qué verifiqué o corregí:** la fecha mínima se calculaba con `toISOString()`, que usa UTC y en la noche de Colombia devuelve el día siguiente; quedó con la fecha local. Probé en el navegador que los domingos no salen franjas, que con un campo vacío aparece el error debajo y no se envía nada, y que el listado y el login siguen igual. Juan David revisó, aprobó y fusionó el PR.
+- **Qué aprendí:** `aria-describedby` y `aria-invalid` hacen que el lector de pantalla lea el error del campo, y el texto se inserta con `textContent` para no meter HTML desde los datos.
+
+### 2026-12-13 · Cursor · Semáforo: Amarillo
+- **Qué pregunté:** que me ayudara a revisar el PR #23 (HU5, filtro por nombre y capacidad) de Juan David antes de aprobarlo.
+- **Qué respondió (resumen):** resumió los cambios en `index.html`, `js/aulas.js` y `css/styles.css` y señaló qué probar: búsqueda sin tildes ni mayúsculas, capacidad mínima y el mensaje «No se encontraron aulas».
+- **Qué verifiqué o corregí:** probé yo mismo esos casos en el navegador y comprobé que SonarCloud estaba en verde y que no había conflictos con `main`. Luego aprobé y fusioné el PR, porque el autor no puede fusionar el suyo.
+- **Qué aprendí:** como QA no basta con leer el código: hay que probar cada criterio de aceptación en el navegador antes de aprobar.
 
 ## Manuel Torrado
 
