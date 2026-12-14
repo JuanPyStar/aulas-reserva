@@ -31,5 +31,24 @@ function mostrarResumen(lista) {
   document.getElementById("total-cupos").textContent = lista.reduce((suma, a) => suma + a.capacidad, 0);
 }
 
+// HU5: filtro por nombre (sin distinguir mayúsculas ni tildes) y capacidad mínima.
+const normalizar = (texto) => texto.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim();
+
+function filtrarAulas(lista, texto, capacidadMinima) {
+  const buscado = normalizar(texto);
+  return lista.filter((a) => normalizar(a.nombre).includes(buscado) && a.capacidad >= capacidadMinima);
+}
+
+function aplicarFiltros() {
+  const capacidad = Number(document.getElementById("filtro-capacidad").value) || 0;
+  const resultado = filtrarAulas(aulas, document.getElementById("filtro-nombre").value, capacidad);
+  mostrarAulas(resultado);
+  document.getElementById("sin-resultados").textContent = resultado.length ? "" : "No se encontraron aulas";
+}
+
+const formFiltros = document.getElementById("filtros");
+formFiltros.addEventListener("input", aplicarFiltros);
+formFiltros.addEventListener("submit", (e) => { e.preventDefault(); aplicarFiltros(); });
+
 mostrarAulas(aulas);
 mostrarResumen(aulas);
