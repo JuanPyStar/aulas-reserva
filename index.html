@@ -3,80 +3,49 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Aulas | ReservaFESC</title>
-  <link rel="stylesheet" href="css/styles.css">
+  <title>ReservaFESC · Aulas</title>
 </head>
 <body>
-  <div class="barra-superior">
-    <div class="contenedor">
-      <span>Reserva de aulas y equipos del programa</span>
-      <span>Lunes a sábado · 6:00 a. m. – 10:00 p. m.</span>
-    </div>
-  </div>
-
-  <header class="encabezado">
-    <div class="contenedor">
-      <a class="logo" href="index.html"><span class="logo-icono" aria-hidden="true">R</span><span>Reserva<b>FESC</b></span></a>
-      <button type="button" class="menu-boton" id="menu-boton" aria-label="Abrir menú" aria-expanded="false" aria-controls="menu-principal"><span aria-hidden="true"></span></button>
-      <nav aria-label="Principal">
-        <ul class="menu" id="menu-principal">
-          <li><a href="index.html" aria-current="page">Aulas</a></li>
-          <li><a class="boton boton-borde" href="login.html">Iniciar sesión</a></li>
-        </ul>
-      </nav>
-    </div>
+  <header>
+    <p>ReservaFESC</p>
+    <nav>
+      <ul>
+        <li><a href="index.html">Aulas</a></li>
+        <li><a href="reserva.html">Reservar</a></li>
+        <li><a href="login.html">Ingresar</a></li>
+      </ul>
+    </nav>
   </header>
 
   <main>
-    <section class="banda hero">
-      <div class="contenedor">
-        <span class="etiqueta">Reserva de espacios</span>
-        <h1>Encuentra el aula <span class="resalte">ideal</span> para tu clase</h1>
-        <p>Consulta los salones, laboratorios y salas disponibles, revisa su capacidad y recursos, y solicita tu reserva en pocos pasos.</p>
-        <a class="boton boton-claro" href="#aulas">Ver aulas</a>
+    <h1>Aulas disponibles</h1>
+    <p>Seleccione un aula para reservar.</p>
 
-        <dl class="cifras">
-          <div><dt>Espacios disponibles</dt><dd id="total-aulas">0</dd></div>
-          <div><dt>Cupos en total</dt><dd id="total-cupos">0</dd></div>
-          <div><dt>Bloques del campus</dt><dd>4</dd></div>
-          <div><dt>De servicio al día</dt><dd>16 h</dd></div>
-        </dl>
-      </div>
-    </section>
+    <section>
+      <h2>Listado de aulas</h2>
 
-    <section class="seccion" id="aulas">
-      <div class="contenedor">
-        <div class="seccion-titulo">
-          <span class="etiqueta">Listado</span>
-          <h2>Aulas <span class="resalte">disponibles</span></h2>
-          <p>Escoge un aula y pulsa «Reservar» para solicitarla.</p>
-        </div>
-        <form class="filtros" id="filtros" role="search" aria-label="Filtrar aulas">
-          <div class="campo">
-            <label for="filtro-nombre">Buscar por nombre</label>
-            <input type="search" id="filtro-nombre" name="nombre" placeholder="Ej. laboratorio" autocomplete="off">
-          </div>
-          <div class="campo">
-            <label for="filtro-capacidad">Capacidad mínima</label>
-            <input type="number" id="filtro-capacidad" name="capacidad" min="1" step="1" inputmode="numeric" placeholder="Ej. 30">
-          </div>
-          <button type="submit" class="boton">Filtrar</button>
-        </form>
-        <p class="sin-resultados" id="sin-resultados" role="status"></p>
-        <div class="grilla-aulas" id="grilla-aulas"></div>
-      </div>
+      <article>
+        <h3>Aula A103</h3>
+        <p>Capacidad: 30 puestos</p>
+        <a href="reserva.html">Reservar</a>
+      </article>
+
+      <article>
+        <h3>Aula B201</h3>
+        <p>Capacidad: 20 puestos</p>
+        <a href="reserva.html">Reservar</a>
+      </article>
+
+      <article>
+        <h3>Aula C305</h3>
+        <p>Capacidad: 45 puestos</p>
+        <a href="reserva.html">Reservar</a>
+      </article>
     </section>
   </main>
 
-  <footer class="pie">
-    <div class="contenedor">
-      <span>© 2026 ReservaFESC · Equipo aulas-reserva</span>
-      <span>Diplomado en Desarrollo Web Full Stack</span>
-    </div>
+  <footer>
+    <p>Contacto: reservas@ejemplo.com</p>
   </footer>
-
-  <script src="js/menu.js"></script>
-  <script src="js/datos-aulas.js"></script>
-  <script src="js/aulas.js"></script>
 </body>
 </html>
