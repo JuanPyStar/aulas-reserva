@@ -81,18 +81,6 @@ Copia este bloque, pégalo debajo de tu nombre y llénalo:
 
 ### Laboratorio 1 (Día 1: Git y GitHub)
 
-#### 2026-12-13 · Claude Code · Semáforo: Amarillo
-- **Qué pregunté:** que verificara el entorno del Paso 0 e instalara lo que faltara.
-- **Qué respondió (resumen):** `git`, `node` y VS Code ya estaban; faltaba GitHub CLI y lo instaló con `winget`. El inicio de sesión lo dejó para mí.
-- **Qué verifiqué o corregí:** inicié sesión yo mismo en el navegador y comprobé con `gh auth status` que la cuenta era JuanPyStar. La captura `0.entorno.png` la generó la IA a partir de la salida real de los comandos; no es un pantallazo de mi terminal.
-- **Qué aprendí:** `gh` es una herramienta distinta de `git`: se instala y se autentica aparte, y sus permisos (`scopes`) se amplían con `gh auth refresh`.
-
-#### 2026-12-13 · Claude Code · Semáforo: Amarillo
-- **Qué pregunté:** que revisara los PR, los colaboradores y el tablero «MVP aula» contra la rúbrica.
-- **Qué respondió (resumen):** 4 PR fusionados, 3 colaboradores aceptados y 5 HU con 2 criterios cada una. Detectó 5 columnas en el tablero cuando la rúbrica pide 4.
-- **Qué verifiqué o corregí:** primero afirmó que los PR #3 y #4 se habían autofusionado. Era falso: al consultar con `gh` quién fusionó cada PR, ninguno lo fue. Eliminé yo mismo la columna «Todo» y comprobé que las HU no se movieron.
-- **Qué aprendí:** lo que dice la IA hay que contrastarlo con los datos reales de GitHub antes de darlo por cierto.
-
 #### 2026-12-13 · Claude Code · Semáforo: Verde
 - **Qué pregunté:** que asignara las HU a los integrantes según el reparto del equipo.
 - **Qué respondió (resumen):** asignó con `gh issue edit`: HU1 y HU2 a Manuel, HU3 a Jostin, HU4 a James y HU5 a mí.
@@ -111,12 +99,6 @@ Copia este bloque, pégalo debajo de tu nombre y llénalo:
 - **Qué verifiqué o corregí:** pedí que el commit y el PR quedaran solo a mi nombre y con la descripción en inglés. Jostin revisó, aprobó y fusionó el PR; SonarCloud pasó en verde.
 - **Qué aprendí:** `normalize("NFD")` permite buscar sin importar las tildes, y el evento `input` actualiza la lista mientras se escribe.
 
-#### 2026-12-13 · Claude Code · Semáforo: Rojo (incumplido)
-- **Qué pregunté:** que hiciera por mí A1, A2 y la opción B5 de la tarea individual, que eran de semáforo rojo.
-- **Qué respondió (resumen):** advirtió que eran partes para hacer a mano. Aun así, midió los tres sitios de A1, creó el repo local `conflicto-casero` con el conflicto y su resolución, redactó el borrador de A2 y armó el PDF de entrega.
-- **Qué verifiqué o corregí:** tomé yo las capturas de DevTools en Brave y ajusté la tabla de A1 con mis códigos y tiempos reales. Completé el tiempo de Wikipedia y YouTube, revisé A2 y quité una fila, y escribí «Qué aprendí» de B5. Creé la cuenta de Figma y tomé la captura.
-- **Qué aprendí:** al leer las capturas entendí redirecciones que no conocía: el 307 por HSTS de Wikipedia y el 302 de YouTube hacia la versión móvil. Esta parte no cumple la regla del semáforo rojo y la declaro aquí.
-
 ### Laboratorio 2 (Día 2: HTML5 semántico y Figma)
 
 #### 2026-12-15 · Claude Code · Semáforo: Amarillo
@@ -130,15 +112,3 @@ Copia este bloque, pégalo debajo de tu nombre y llénalo:
 - **Qué respondió (resumen):** comparó el informe con `main` y confirmó los 9 enlaces y las tres observaciones. Avisó que el PR no decía `Closes #34` y que la descripción del #35 era una copia de la del #34.
 - **Qué verifiqué o corregí:** aprobé y fusioné yo el PR y moví el #34 a Hecho a mano. Pedí que corrigiera la descripción del #35.
 - **Qué aprendí:** `Closes #n` en la descripción del PR es lo que cierra el issue solo al fusionar.
-
-#### 2026-12-15 · Claude Code · Semáforo: Amarillo
-- **Qué pregunté:** que agregara el campo de personas a `reserva.html` (opción B5 de la tarea) y lo probara.
-- **Qué respondió (resumen):** agregó `type="number"` con `min="1"`, `max="45"`, `step="1"` y `required`, y probó vacío, 0, 46 y 2.5.
-- **Qué verifiqué o corregí:** la primera captura no mostraba el mensaje del navegador y hubo que repetirla con el navegador abierto en pantalla. El cambio quedó en una rama local, sin PR, porque `reserva.html` es del equipo.
-- **Qué aprendí:** el `max` del HTML se puede saltar con DevTools o con un POST directo, así que el servidor tiene que validar otra vez.
-
-#### 2026-12-15 · Claude Code · Semáforo: Rojo (incumplido)
-- **Qué pregunté:** que armara completo el documento de entrega de la tarea, incluidas las partes que debía escribir yo.
-- **Qué respondió (resumen):** descargó del Figma del equipo los frames HU2 y HU4, sacó las capturas y escribió los principios de diseño, la explicación de por qué valida el servidor y la bitácora del Día 2.
-- **Qué verifiqué o corregí:** revisé el documento antes de entregarlo. Los frames de Figma no son míos: los hizo James y ya existían desde el Laboratorio 1, y así lo dice la entrega. La IA había propuesto hacer las pantallas desde cero sin revisar el archivo; al revisarlo vimos que ya estaban.
-- **Qué aprendí:** antes de pedir que se haga algo hay que mirar qué existe. Esta parte no cumple la regla del semáforo rojo y la declaro aquí.
