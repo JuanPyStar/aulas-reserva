@@ -37,6 +37,19 @@ Opcional, con un servidor local: `npx serve .` o la extensión Live Server de VS
 | `js/` | Datos de las aulas, listado, filtro, menú, login y reserva |
 | `docs/bitacora-ia.md` | Bitácora de uso de IA de cada integrante |
 
+## Diseño
+
+Mockups en Figma (enlace con permiso de ver): [ReservaFESC - Mockups](https://www.figma.com/design/stP9HnCTuZKEHMFdwkTuF1/ReservaFESC---Mockups?node-id=0-1)
+
+| Frame en Figma | Historia | Tamaño |
+|---|---|---|
+| HU1 - Listado de aulas | HU1 | 1440 × 1024 |
+| HU2 - Inicio de sesión | HU2 | 1440 × 1024 |
+| HU3 - Formulario de reserva | HU3 | 1440 × 1024 |
+| HU4 - Listado de aulas (móvil) | HU4 | 390 × 844 |
+
+La tarjeta de aula es un componente («Tarjeta aula») que se reutiliza en el listado de escritorio y en el móvil. El archivo también tiene pantallas para historias futuras: mis reservas, registro, recuperar contraseña y panel de administrador.
+
 ## Reglas del equipo
 
 1. `main` siempre funciona; nadie hace commit directo.
