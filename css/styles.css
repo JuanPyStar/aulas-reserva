@@ -160,3 +160,27 @@ header {
     grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
   }
 }
+
+/* ===== 6. Inicio de sesión (HU2) ===== */
+.login {
+  max-width: 28rem;
+  margin: calc(var(--espacio) * 2) auto;
+}
+
+.login h1 {
+  margin-top: 0;
+}
+
+/* En el mockup el botón ocupa todo el ancho de la tarjeta */
+.login .boton {
+  width: 100%;
+}
+
+.login a {
+  color: var(--color-primario);
+}
+
+.login a:focus-visible {
+  outline: 2px solid var(--color-primario);
+  outline-offset: 3px;
+}
