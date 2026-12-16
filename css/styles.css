@@ -144,3 +144,19 @@ nav a:focus-visible {
 }
 
 /* ===== 5. Responsive ===== */
+/* Base de celular: el contenido tocaba los bordes; mismo margen lateral que el header */
+main,
+footer {
+  padding-inline: calc(var(--espacio) * 1.5);
+}
+
+/* A 320 px el menú se salía 37 px por la derecha; así baja debajo de la marca */
+header {
+  flex-wrap: wrap;
+}
+
+@media (min-width: 768px) {
+  .aulas {
+    grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+  }
+}
