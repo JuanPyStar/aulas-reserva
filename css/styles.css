@@ -104,5 +104,43 @@ nav a:focus-visible {
 }
 
 /* ===== 4. Formulario de reserva (HU3) ===== */
+.formulario {
+  max-width: 28rem;
+}
+
+.formulario p {
+  margin: 0 0 var(--espacio);
+}
+
+.formulario label {
+  display: block;
+  margin-bottom: 0.25rem;
+  font-weight: 600;
+}
+
+.formulario input,
+.formulario select {
+  width: 100%;
+  padding: 0.625rem 0.75rem;
+  font: inherit;
+  color: inherit;
+  background: #fff;
+  /* --color-borde da 1,26:1 sobre blanco; el borde de un campo necesita 3:1 (WCAG 1.4.11) */
+  border: 1px solid #858583;
+  border-radius: 8px;
+}
+
+.formulario input:focus-visible,
+.formulario select:focus-visible {
+  outline: 2px solid var(--color-primario);
+  outline-offset: 2px;
+}
+
+/* .boton viene de la sección 3; aquí solo se quita lo que el navegador pone a <button> */
+.formulario .boton {
+  border: 0;
+  font-family: inherit;
+  cursor: pointer;
+}
 
 /* ===== 5. Responsive ===== */
