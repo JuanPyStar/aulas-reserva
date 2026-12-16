@@ -112,3 +112,13 @@ Copia este bloque, pégalo debajo de tu nombre y llénalo:
 - **Qué respondió (resumen):** comparó el informe con `main` y confirmó los 9 enlaces y las tres observaciones. Avisó que el PR no decía `Closes #34` y que la descripción del #35 era una copia de la del #34.
 - **Qué verifiqué o corregí:** aprobé y fusioné yo el PR y moví el #34 a Hecho a mano. Pedí que corrigiera la descripción del #35.
 - **Qué aprendí:** `Closes #n` en la descripción del PR es lo que cierra el issue solo al fusionar.
+
+### Laboratorio 3 (Día 3: CSS, Flexbox, Grid y responsive)
+
+#### 2026-12-16 · Claude Code · Semáforo: Amarillo
+- **Qué pregunté:** que revisara el PR #48 de Manuel (tarjetas con Grid) y me diera el texto en inglés para aprobarlo.
+- **Qué respondió (resumen):** revisó el diff, confirmó que las variables existían en `main` y calculó el contraste del botón: 4,89:1 normal y 11,04:1 en hover.
+- **Qué verifiqué o corregí:** le pregunté si lo había revisado todo o por encima. Aclaró que no lo había abierto en el navegador ni pasado por el validador. Aprobé el PR sabiendo eso.
+- **Qué aprendí:** una revisión debe decir qué se probó y qué no; leer el diff no es lo mismo que ver la página.
+
+
