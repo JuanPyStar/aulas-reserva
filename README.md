@@ -32,9 +32,9 @@ Opcional, con un servidor local: `npx serve .` o la extensión Live Server de VS
 |---|---|
 | `index.html` | Listado de aulas en tarjetas y filtro por nombre y capacidad (HU1, HU5) |
 | `login.html` | Pantalla de inicio de sesión, solo interfaz (HU2) |
-| `reservar.html` | Formulario de reserva: aula, fecha y franja horaria (HU3) |
+| `reserva.html` | Formulario de reserva: aula, fecha y franja horaria (HU3) |
 | `css/` | Estilos compartidos y vista móvil (HU4) |
-| `js/` | Datos de las aulas, listado, filtro, menú, login y reserva |
+| `js/` | `datos.js` (aulas), `app.js` (listado), `filtro.js` (filtro) y `reserva.js` (formulario) |
 | `docs/bitacora-ia.md` | Bitácora de uso de IA de cada integrante |
 
 ## Diseño
