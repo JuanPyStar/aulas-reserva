@@ -3,6 +3,11 @@ main { max-width: 60rem; margin: 0 auto; padding: 1rem; }
 input { display: block; width: 100%; padding: 0.5rem; margin-top: 0.25rem; }
 .aulas { display: grid; grid-template-columns: 1fr; gap: 1rem; }
 .tarjeta { background: #fff; border: 1px solid #ccc; border-radius: 0.5rem; padding: 1rem; }
+.ocupada { background: #fdecea; border-color: #b3261e; border-left-width: 0.4rem; }
+.formulario { margin-top: 2rem; max-width: 24rem; }
+select, button { display: block; padding: 0.5rem; margin-top: 0.25rem; }
+select { width: 100%; }
+button { margin-top: 1rem; }
 @media (min-width: 768px) {
   .aulas { grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); }
 }
