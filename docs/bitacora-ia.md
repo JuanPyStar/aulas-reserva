@@ -141,4 +141,16 @@ Copia este bloque, pégalo debajo de tu nombre y llénalo:
 - **Qué verifiqué o corregí:** el script imprimía las líneas del comando con `Write-Host`; solo los números eran la salida real. Corrí los dos comandos yo y salieron las mismas versiones. Corregí los textos y quité dos filas de la tabla de prompts antes de generar el PDF.
 - **Qué aprendí:** una captura hecha por la IA hay que mirarla con cuidado: puede mostrar algo que nadie escribió en la terminal.
 
+### Laboratorio 5 (Día 5: React, publicación y cierre del Sprint 1)
 
+#### 2026-12-18 · Claude Code · Semáforo: Verde
+- **Qué pregunté:** que hiciera mi rol del laboratorio (#65): activar GitHub Pages, agregar «Sitio publicado:» al README y crear mi práctica de React en `react/juan`.
+- **Qué respondió (resumen):** activó Pages desde `main` y la raíz, probó las tres páginas publicadas y escribió `datos.js`, `TarjetaAula.jsx` y el buscador con `useState` en `App.jsx`. Lo probó con «b2», «1» y «zzz» y a 375 px.
+- **Qué verifiqué o corregí:** abrí la dirección pública y revisé que las tres páginas cargaran con estilos. Antes del commit revisé con `git status` que no subieran `node_modules` ni `dist`. Subí las capturas al PR #70 a mano. Jostin lo aprobó y lo fusionó.
+- **Qué aprendí:** una prop es el dato que el padre le pasa al hijo (`App` le pasa cada `aula` a `TarjetaAula`), y `key` le dice a React qué tarjeta es cuál cuando la lista cambia al filtrar.
+
+#### 2026-12-18 · Claude Code · Semáforo: Amarillo
+- **Qué pregunté:** que me ayudara a revisar algunos PRs antes de aprobarlos, y que revisara el sitio publicado para el cierre del Sprint (#69).
+- **Qué respondió (resumen):** probó cada carpeta de React con `npm ci`, `oxlint` y `vite build`, repitió las búsquedas de la guía y comparó los documentos con el código de `main`. En el sitio dijo que `favicon.ico` daba 404 y abrió el PR #75 para agregarlo.
+- **Qué verifiqué o corregí:** el 404 del favicon solo salía al pedir el archivo a mano. Chrome lo busca en la raíz del dominio y no en `/aulas-reserva/`, así que el archivo no arreglaba nada. Recargué el sitio con la pestaña Network abierta, no apareció ningún 404 y cerré el #75 sin fusionar. Aprobé #71 a #74 yo mismo en GitHub.
+- **Qué aprendí:** antes de arreglar un error hay que reproducirlo como lo vería un usuario; si no aparece al cargar la página, no hay nada que arreglar.
