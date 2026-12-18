@@ -121,4 +121,24 @@ Copia este bloque, pégalo debajo de tu nombre y llénalo:
 - **Qué verifiqué o corregí:** le pregunté si lo había revisado todo o por encima. Aclaró que no lo había abierto en el navegador ni pasado por el validador. Aprobé el PR sabiendo eso.
 - **Qué aprendí:** una revisión debe decir qué se probó y qué no; leer el diff no es lo mismo que ver la página.
 
+### Laboratorio 4 (Día 4: JavaScript y el DOM)
+
+#### 2026-12-17 · Claude Code · Semáforo: Verde
+- **Qué pregunté:** que hiciera mi rol del laboratorio (#54): el filtro por nombre en `js/filtro.js` con el mensaje «sin resultados».
+- **Qué respondió (resumen):** escribió el filtro con el evento `input`, `toLowerCase`, `filter` e `includes`, reutilizando `mostrar()` de `js/app.js`. Lo probó con «1», «b2», «B2», un texto inexistente y el campo vacío.
+- **Qué verifiqué o corregí:** la rama salió de `feature/js-listado` porque la base aún no estaba en `main`; después del merge del #58 la pasé sobre `main` y repetí las pruebas con los datos corregidos. Jostin aprobó y fusionó el PR #59.
+- **Qué aprendí:** el filtro no crea tarjetas, solo decide qué aulas le pasa a `mostrar()`; por eso separar datos y presentación ayuda a reutilizar código.
+
+#### 2026-12-17 · Claude Code · Semáforo: Verde
+- **Qué pregunté:** que hiciera las partes A y B2 de la tarea: filtro por capacidad mínima y casilla «solo libres», combinados con el de nombre.
+- **Qué respondió (resumen):** agregó los dos campos en `index.html` y una sola función `aplicarFiltros()` que une las tres condiciones con `&&`. Probó 11 combinaciones en el navegador y tomó las capturas.
+- **Qué verifiqué o corregí:** pedí el commit y el PR solo a mi nombre y en inglés. Subí las capturas al PR #62 a mano y quité la de `node`, que no era del código. Jostin aprobó y fusionó el PR.
+- **Qué aprendí:** `Number("")` da 0, así que un campo de capacidad vacío no descarta ninguna aula; la casilla usa el evento `change` y no `input`.
+
+#### 2026-12-17 · Claude Code · Semáforo: Amarillo
+- **Qué pregunté:** que tomara la captura de `node --version` y `npm --version` y que redactara los textos de la entrega (explicación de B2, daily y bitácora del día).
+- **Qué respondió (resumen):** tomó la captura con un script de PowerShell y escribió los textos en el documento de entrega.
+- **Qué verifiqué o corregí:** el script imprimía las líneas del comando con `Write-Host`; solo los números eran la salida real. Corrí los dos comandos yo y salieron las mismas versiones. Corregí los textos y quité dos filas de la tabla de prompts antes de generar el PDF.
+- **Qué aprendí:** una captura hecha por la IA hay que mirarla con cuidado: puede mostrar algo que nadie escribió en la terminal.
+
 
