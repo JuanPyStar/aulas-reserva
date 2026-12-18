@@ -2,6 +2,8 @@
 
 Aplicación web para reservar aulas y equipos del programa.
 
+Sitio publicado: https://juanpystar.github.io/aulas-reserva/
+
 Integrantes: James Quintero Mosquera, Jostin Medina, Juan David Jáuregui, Manuel Torrado
 
 ## Roles
@@ -26,6 +28,24 @@ El proyecto es HTML, CSS y JavaScript sin dependencias ni paso de compilación.
 
 Opcional, con un servidor local: `npx serve .` o la extensión Live Server de VS Code.
 
+El sitio se publica con GitHub Pages desde `main` y la carpeta `/ (root)`: cada merge a `main` se ve en la dirección publicada en uno o dos minutos.
+
+## Práctica de React
+
+Cada integrante tiene su propio proyecto de React (Vite) en `react/<nombre>`: `react/juan`, `react/james`, `react/jostin` y `react/manuel`. Muestra la lista de aulas con el componente `TarjetaAula` y un buscador con `useState`. No forma parte del sitio publicado.
+
+Necesita Node.js 20.19 o superior (o 22). Para ejecutar una carpeta:
+
+```
+cd react/juan
+npm install
+npm run dev
+```
+
+Abrir la dirección que aparece (normalmente `http://localhost:5173`) y probar el buscador: «b2» deja 1 aula, «1» deja 3 (A103, B201 y D110) y «zzz» muestra «No hay aulas que coincidan.». Se detiene con `Ctrl + C`.
+
+`node_modules` y `dist` no se suben: los ignora el `.gitignore` de cada carpeta.
+
 ## Estructura
 
 | Archivo | Contenido |
@@ -36,6 +56,10 @@ Opcional, con un servidor local: `npx serve .` o la extensión Live Server de VS
 | `css/` | Estilos compartidos y vista móvil (HU4) |
 | `js/` | `datos.js` (aulas), `app.js` (listado), `filtro.js` (filtro) y `reserva.js` (formulario) |
 | `docs/bitacora-ia.md` | Bitácora de uso de IA de cada integrante |
+| `docs/pruebas-dia*.md` | Informes de pruebas de cada día; `pruebas-dia5.md` prueba el sitio publicado |
+| `docs/demo-sprint1.md` | Guion de la demostración del Sprint 1 |
+| `docs/retrospectiva-sprint1.md` | Retrospectiva del Sprint 1 y acuerdos |
+| `react/` | Práctica de React de cada integrante (ver «Práctica de React») |
 
 ## Diseño
 
