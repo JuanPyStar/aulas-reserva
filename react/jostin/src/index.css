@@ -1,0 +1,8 @@
+body { font-family: system-ui, sans-serif; background: #f5f5f5; color: #222; margin: 0; }
+main { max-width: 60rem; margin: 0 auto; padding: 1rem; }
+input { display: block; width: 100%; padding: 0.5rem; margin-top: 0.25rem; }
+.aulas { display: grid; grid-template-columns: 1fr; gap: 1rem; }
+.tarjeta { background: #fff; border: 1px solid #ccc; border-radius: 0.5rem; padding: 1rem; }
+@media (min-width: 768px) {
+  .aulas { grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); }
+}
