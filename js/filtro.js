@@ -15,9 +15,11 @@ function aplicarFiltros() {
     (!soloLibres.checked || aula.libre)
   );
   mostrar(resultado);
-  mensajeLista.textContent = resultado.length === 0 ? "No se encontraron aulas" : "";
+  const contador = resultado.length === 1 ? "1 aula" : resultado.length + " aulas";
+  mensajeLista.textContent = resultado.length === 0 ? "No se encontraron aulas" : contador;
 }
 
 buscador.addEventListener("input", aplicarFiltros);
 capacidadMinima.addEventListener("input", aplicarFiltros);
 soloLibres.addEventListener("change", aplicarFiltros);
+aplicarFiltros();
