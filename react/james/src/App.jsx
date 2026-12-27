@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { aulas } from "./datos";
 import TarjetaAula from "./TarjetaAula";
+import FormularioReserva from "./FormularioReserva";
 
 function App() {
   const [texto, setTexto] = useState("");
@@ -16,6 +17,7 @@ function App() {
       <section className="aulas">
         {filtradas.map((aula) => <TarjetaAula key={aula.nombre} aula={aula} />)}
       </section>
+      <FormularioReserva />
     </main>
   );
 }
