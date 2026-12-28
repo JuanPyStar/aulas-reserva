@@ -75,7 +75,11 @@ Copia este bloque, pégalo debajo de tu nombre y llénalo:
 
 ## Manuel Torrado
 
-(Escribe aquí tus entradas.)
+### 2026-12-27 · Claude Code · Semáforo: Verde
+- **Qué pregunté:** que hiciera la tarea de base de datos (#81): esquema con Prisma, migración, datos de prueba y PR.
+- **Qué respondió (resumen):** creó las tablas `usuarios`, `aulas` y `reservas`, el índice único parcial de RN-02 en SQL dentro de la migración, los datos de prueba y `docs/base-de-datos.md`.
+- **Qué verifiqué o corregí:** la IA no encontraba las franjas de RN-01 y proponía horarios inventados; le pasé la especificación y usó las reales, además del campo `ubicacion` que le faltaba. Las pruebas las ejecutó la IA en un PostgreSQL temporal: la segunda reserva activa igual falla y, con la primera cancelada, funciona.
+- **Qué aprendí:** (pendiente: lo escribe Manuel)
 
 ## Juan David Jáuregui
 

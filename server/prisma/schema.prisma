@@ -1,0 +1,69 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Rol {
+  estudiante
+  docente
+  administrador
+}
+
+enum Estado {
+  pendiente
+  aprobada
+  rechazada
+  cancelada
+}
+
+/// RN-01. El nombre dice la hora de inicio y la de fin: F06_08 es de 6:00 a 8:00.
+enum Franja {
+  F06_08
+  F08_10
+  F10_12
+  F14_16
+  F16_18
+  F18_20
+  F20_22
+}
+
+model usuarios {
+  id         Int        @id @default(autoincrement())
+  correo     String     @unique
+  nombre     String
+  rol        Rol        @default(estudiante)
+  activo     Boolean    @default(true)
+  creado_en  DateTime   @default(now()) @db.Timestamptz
+  reservas   reservas[] @relation("solicitante")
+  decisiones reservas[] @relation("decisor")
+}
+
+model aulas {
+  id        Int        @id @default(autoincrement())
+  nombre    String     @unique
+  capacidad Int
+  ubicacion String
+  activa    Boolean    @default(true)
+  reservas  reservas[]
+}
+
+/// RN-02 es un índice único parcial (reservas_activa_unica) escrito en SQL en la migración.
+model reservas {
+  id           Int       @id @default(autoincrement())
+  usuario_id   Int
+  aula_id      Int
+  fecha        DateTime  @db.Date
+  franja       Franja
+  personas     Int
+  motivo       String
+  estado       Estado    @default(pendiente)
+  creado_en    DateTime  @default(now()) @db.Timestamptz
+  decidida_por Int?
+  decidida_en  DateTime? @db.Timestamptz
+  usuario      usuarios  @relation("solicitante", fields: [usuario_id], references: [id])
+  aula         aulas     @relation(fields: [aula_id], references: [id])
+  decisor      usuarios? @relation("decisor", fields: [decidida_por], references: [id], onDelete: Restrict)
+}
