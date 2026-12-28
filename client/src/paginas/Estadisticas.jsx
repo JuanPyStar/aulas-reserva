@@ -77,11 +77,11 @@ function Estadisticas() {
     <section className="estadisticas">
       <title>ReservaFESC · Estadísticas</title>
       <h1>Estadísticas</h1>
-      <form className="rango" onSubmit={(evento) => { evento.preventDefault(); cargar() }}>
+      <form className="rango" onSubmit={(evento) => { evento.preventDefault(); void cargar() }}>
         <label>Desde <input type="date" value={desde} onChange={(e) => setDesde(e.target.value)} /></label>
         <label>Hasta <input type="date" value={hasta} onChange={(e) => setHasta(e.target.value)} /></label>
         <button className="boton" type="submit" disabled={cargando}>{cargando ? 'Consultando...' : 'Consultar'}</button>
-        <button className="boton" type="button" onClick={exportar}>Descargar CSV</button>
+        <button className="boton" type="button" onClick={() => void exportar()}>Descargar CSV</button>
       </form>
       {error && <p role="alert" className="error">{error}</p>}
 

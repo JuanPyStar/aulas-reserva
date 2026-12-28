@@ -117,7 +117,7 @@ rutas.get("/top", exigirRol("administrador"), async (req, res) => {
 
 function protegerCsv(valor) {
   const texto = String(valor ?? "");
-  return /^[=+@\-]/.test(texto) ? `'${texto}` : texto;
+  return /^[=+@-]/.test(texto) ? `'${texto}` : texto;
 }
 
 function celdaCsv(valor) {
