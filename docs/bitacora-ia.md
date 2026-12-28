@@ -59,6 +59,12 @@ Copia este bloque, pégalo debajo de tu nombre y llénalo:
 - **Qué verifiqué o corregí:** comprobé que no quedaran marcadores de conflicto, que los scripts pasaran `node --check` y que GitHub mostrara el PR sin conflictos antes de pedir la aprobación.
 - **Qué aprendí:** al rebasar una rama propia hay que forzar el push, y `--force-with-lease` evita pisar cambios ajenos.
 
+### 2026-12-27 · Claude Code · Semáforo: Verde
+- **Qué pregunté:** que empezara el #82 (base del cliente en React) y abriera el PR.
+- **Qué respondió (resumen):** creó `client/` con Vite y React Router, pasó los estilos de `css/styles.css`, armó el diseño común, `src/api.js`, el proxy `/api` y la página 404, y abrió el PR #116.
+- **Qué verifiqué o corregí:** la IA corrió 4 pruebas, lint y build, comprobó `/api/salud` por el proxy y vio la portada y la 404 en el navegador (la 404 también a 320 px). Mi revisión en local está pendiente.
+- **Qué aprendí:** con el proxy de Vite el cliente llama a `/api` como si fuera la misma dirección, y así la cookie de sesión funciona en local.
+
 ## Jostin Medina
 
 ### 2026-12-13 · Cursor · Semáforo: Verde
