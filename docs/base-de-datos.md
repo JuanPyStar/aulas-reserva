@@ -156,3 +156,22 @@ Las tablas y los campos son los de la especificación. Solo se precisó:
 | `rol`, `franja` y `estado` son tipos `enum` | La base rechaza cualquier valor fuera de la lista |
 | `fecha` es `date`, sin hora | La zona horaria no puede correr el día guardado |
 | Un índice parcial en lugar de una restricción única normal | Una reserva rechazada o cancelada no debe ocupar la franja |
+
+## Consulta manual de HU-17
+
+Para comprobar una cifra de ocupación con datos cargados, se puede ejecutar el siguiente ejemplo con PostgreSQL. Cuenta las reservas aprobadas de un aula y divide por los días del rango y las siete franjas.
+
+```sql
+SELECT
+  a.nombre,
+  COUNT(r.id)::numeric / (
+    (DATE '2027-01-31' - DATE '2027-01-01' + 1) * 7
+  ) AS ocupacion
+FROM aulas AS a
+LEFT JOIN reservas AS r
+  ON r.aula_id = a.id
+ AND r.estado = 'aprobada'
+ AND r.fecha BETWEEN DATE '2027-01-01' AND DATE '2027-01-31'
+GROUP BY a.id, a.nombre
+ORDER BY ocupacion DESC;
+```

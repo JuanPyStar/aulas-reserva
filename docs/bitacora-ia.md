@@ -67,6 +67,12 @@ Copia este bloque, pégalo debajo de tu nombre y llénalo:
 
 ## Jostin Medina
 
+### 2026-12-28 · Copilot SDK en VS Code · Semáforo: Verde
+- **Qué pregunté:** que implementara las estadísticas abiertas asignadas a Jostin, sus pruebas, la documentación OpenAPI y el flujo de CI.
+- **Qué respondió (resumen):** creó los endpoints de ocupación, reservas por día, aprobación, top de uso y CSV; agregó la pantalla React, pruebas, OpenAPI, documentación y el workflow de pull requests.
+- **Qué verifiqué o corregí:** revisaré el diff, ejecutaré las pruebas, el lint y el build antes de entregar; revisaré la protección contra fórmulas en CSV y confirmaré que los permisos docente, administrador y sin sesión permanezcan separados.
+- **Qué aprendí:** las cifras deben compartir las mismas reglas de rango y de estado que el documento de ingeniería, y el CSV necesita proteger valores que podrían interpretarse como fórmulas.
+
 ### 2026-12-13 · Cursor · Semáforo: Verde
 - **Qué pregunté:** que desarrollara la HU3 (formulario de reserva) en `reservar.html`: selector de aula, fecha sin días pasados y franja horaria con solo las opciones disponibles, y que validara los campos antes de confirmar.
 - **Qué respondió (resumen):** movió el arreglo de aulas a `js/datos-aulas.js` para compartirlo con el listado, creó `js/reserva.js` con los selectores y la validación, y pasó los estilos de `.campo` a `css/styles.css`. Lo dejó en tres commits en la rama `feature/hu3-booking-form-jstin` y abrí el PR #22.
