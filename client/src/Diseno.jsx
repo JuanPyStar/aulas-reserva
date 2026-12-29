@@ -9,6 +9,7 @@ function Diseno() {
           <ul>
             <li><NavLink to="/" end>Aulas</NavLink></li>
             <li><NavLink to="/reservar">Reservar</NavLink></li>
+            <li><NavLink to="/estadisticas">Estadísticas</NavLink></li>
             <li><NavLink to="/ingresar">Ingresar</NavLink></li>
           </ul>
         </nav>

@@ -1,0 +1,92 @@
+import { Router } from "express";
+
+const rutas = Router();
+const rangoParametros = [
+  { name: "desde", in: "query", required: true, description: "Fecha inicial inclusiva en formato AAAA-MM-DD.", schema: { type: "string", format: "date" } },
+  { name: "hasta", in: "query", required: true, description: "Fecha final inclusiva en formato AAAA-MM-DD.", schema: { type: "string", format: "date" } },
+];
+const erroresRango = {
+  400: { description: "Faltan fechas, el formato no es válido, la fecha no existe o desde es posterior a hasta." },
+  401: { description: "Debe iniciar sesión." },
+  403: { description: "El rol de la sesión no tiene permiso." },
+  500: { description: "Error inesperado del servidor." },
+};
+
+const documento = {
+  openapi: "3.0.3",
+  info: { title: "ReservaFESC API", version: "1.0.0" },
+  servers: [{ url: "/api" }],
+  paths: {
+    "/salud": {
+      get: {
+        summary: "Consultar la salud del servidor",
+        description: "Endpoint público para comprobar que el servidor está disponible.",
+        responses: { 200: { description: "Servidor disponible." } },
+      },
+    },
+    "/estadisticas/ocupacion": {
+      get: {
+        summary: "Consultar ocupación por aula y franja",
+        description: "Requiere sesión de docente o administrador. Incluye todas las aulas, incluso las que tienen 0 % de ocupación.",
+        parameters: rangoParametros,
+        responses: { 200: { description: "Porcentaje de ocupación y detalle por franja." }, ...erroresRango },
+      },
+    },
+    "/estadisticas/por-dia": {
+      get: {
+        summary: "Consultar reservas aprobadas por día de uso",
+        description: "Requiere sesión de docente o administrador. Los días sin reservas se devuelven con cantidad 0.",
+        parameters: rangoParametros,
+        responses: { 200: { description: "Conteo de reservas aprobadas para cada fecha del rango." }, ...erroresRango },
+      },
+    },
+    "/estadisticas/aprobacion": {
+      get: {
+        summary: "Consultar la tasa de aprobación",
+        description: "Solo administrador. El rango de decidida_en se interpreta con la zona horaria America/Bogota. Aprobadas incluye reservas canceladas que conservaron su decisión.",
+        parameters: rangoParametros,
+        responses: {
+          200: { description: "Tasa y conteos, o porcentaje null con mensaje Sin datos." },
+          ...erroresRango,
+        },
+      },
+    },
+    "/estadisticas/top": {
+      get: {
+        summary: "Consultar las cinco personas y aulas con más reservas",
+        description: "Solo administrador. Cuenta reservas aprobadas por fecha de uso.",
+        parameters: rangoParametros,
+        responses: { 200: { description: "Listas ordenadas de personas y aulas con sus cantidades." }, ...erroresRango },
+      },
+    },
+    "/estadisticas/exportar.csv": {
+      get: {
+        summary: "Exportar reservas aprobadas a CSV",
+        description: "Solo administrador. Los valores que podrían interpretarse como fórmulas se neutralizan.",
+        parameters: rangoParametros,
+        responses: {
+          200: { description: "Archivo CSV.", content: { "text/csv": { schema: { type: "string" } } } },
+          ...erroresRango,
+        },
+      },
+    },
+    "/docs": {
+      get: {
+        summary: "Abrir la interfaz Swagger UI",
+        description: "Interfaz interactiva para explorar esta API.",
+        responses: { 200: { description: "Página HTML de Swagger UI." } },
+      },
+    },
+    "/docs/openapi.json": {
+      get: {
+        summary: "Obtener esta especificación OpenAPI",
+        responses: { 200: { description: "Documento OpenAPI en formato JSON." } },
+      },
+    },
+  },
+};
+
+rutas.get("/openapi.json", (req, res) => res.json(documento));
+rutas.get("/", (req, res) => res.type("html").send(`<!doctype html><html lang="es"><head><meta charset="utf-8"><title>ReservaFESC API</title><link rel="stylesheet" href="https://unpkg.com/swagger-ui-dist@5/swagger-ui.css"></head><body><div id="swagger-ui"></div><script src="https://unpkg.com/swagger-ui-dist@5/swagger-ui-bundle.js"></script><script>SwaggerUIBundle({url:"/api/docs/openapi.json",dom_id:"#swagger-ui"});</script></body></html>`));
+
+export default rutas;
