@@ -12,6 +12,24 @@ const erroresRango = {
   500: { description: "Error inesperado del servidor." },
 };
 
+const cuerpoAula = (obligatorios) => ({
+  required: true,
+  content: {
+    "application/json": {
+      schema: {
+        type: "object",
+        ...(obligatorios.length && { required: obligatorios }),
+        properties: {
+          nombre: { type: "string", maxLength: 100 },
+          capacidad: { type: "integer", minimum: 1 },
+          ubicacion: { type: "string", maxLength: 100 },
+          activa: { type: "boolean" },
+        },
+      },
+    },
+  },
+});
+
 const documento = {
   openapi: "3.0.3",
   info: { title: "ReservaFESC API", version: "1.0.0" },
@@ -27,11 +45,39 @@ const documento = {
     "/aulas": {
       get: {
         summary: "Listar las aulas",
-        description: "Requiere sesión. Devuelve id, nombre, capacidad y activa de cada aula, ordenadas por nombre.",
+        description: "Requiere sesión. Devuelve id, nombre, capacidad, ubicacion y activa de cada aula, ordenadas por nombre.",
         responses: {
           200: { description: "Lista de aulas." },
           401: { description: "Debe iniciar sesión." },
           500: { description: "Error inesperado del servidor." },
+        },
+      },
+      post: {
+        summary: "Crear un aula",
+        description: "Solo administrador.",
+        requestBody: cuerpoAula(["nombre", "capacidad", "ubicacion"]),
+        responses: {
+          201: { description: "El aula creada." },
+          400: { description: "Algún dato no es válido." },
+          401: { description: "Debe iniciar sesión." },
+          403: { description: "El rol de la sesión no tiene permiso." },
+          409: { description: "Ya existe un aula con ese nombre." },
+        },
+      },
+    },
+    "/aulas/{id}": {
+      patch: {
+        summary: "Editar, desactivar o activar un aula",
+        description: "Solo administrador. Cambia solo los campos enviados. Desactivar no borra (RN-07).",
+        parameters: [{ name: "id", in: "path", required: true, schema: { type: "integer" } }],
+        requestBody: cuerpoAula([]),
+        responses: {
+          200: { description: "El aula actualizada." },
+          400: { description: "El id o algún dato no son válidos." },
+          401: { description: "Debe iniciar sesión." },
+          403: { description: "El rol de la sesión no tiene permiso." },
+          404: { description: "El aula no existe." },
+          409: { description: "Ya existe un aula con ese nombre." },
         },
       },
     },

@@ -18,4 +18,6 @@ El detalle por franja usa reservas aprobadas en esa franja divididas entre los d
 
 ## Listado de aulas
 
-HU-05 separa `GET /api/aulas` en ruta, controlador, servicio y datos. Requiere sesión y devuelve `id`, `nombre`, `capacidad` y `activa`, ordenadas por nombre. Incluye las aulas inactivas; la tarjeta indica su estado. Ya no existe el campo `libre`, porque la ocupación depende del aula, la fecha y la franja.
+HU-05 separa `GET /api/aulas` en ruta, controlador, servicio y datos. Requiere sesión y devuelve `id`, `nombre`, `capacidad`, `ubicacion` y `activa`, ordenadas por nombre. Incluye las aulas inactivas; la tarjeta indica su estado. Ya no existe el campo `libre`, porque la ocupación depende del aula, la fecha y la franja.
+
+HU-11: solo el administrador crea y edita aulas. El nombre no se repite (409) sin distinguir mayúsculas, la capacidad es un entero mayor que 0 y desactivar solo cambia `activa`: no hay borrado (RN-07).

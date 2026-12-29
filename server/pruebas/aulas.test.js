@@ -9,7 +9,7 @@ vi.mock("../src/datos/prisma.js", () => ({
   default: { aulas: { findMany: vi.fn() } },
 }));
 
-const A103 = { id: 1, nombre: "A103", capacidad: 30, activa: true };
+const A103 = { id: 1, nombre: "A103", capacidad: 30, ubicacion: "Bloque A", activa: true };
 
 beforeEach(() => {
   prisma.aulas.findMany.mockReset().mockResolvedValue([A103]);
@@ -40,7 +40,7 @@ describe("GET /api/aulas", () => {
     expect(res.status).toBe(200);
     expect(res.body).toEqual([A103]);
     expect(prisma.aulas.findMany).toHaveBeenCalledWith({
-      select: { id: true, nombre: true, capacidad: true, activa: true },
+      select: { id: true, nombre: true, capacidad: true, ubicacion: true, activa: true },
       orderBy: { nombre: "asc" },
     });
   });

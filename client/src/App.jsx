@@ -1,6 +1,7 @@
 import { Route, Routes } from 'react-router'
 import Diseno from './Diseno.jsx'
 import Protegida from './Protegida.jsx'
+import AdminAulas from './paginas/AdminAulas.jsx'
 import Aulas from './paginas/Aulas.jsx'
 import Ingresar from './paginas/Ingresar.jsx'
 import NoEncontrada from './paginas/NoEncontrada.jsx'
@@ -17,6 +18,7 @@ function App() {
           <Route index element={<Aulas />} />
           <Route path="reservar" element={<Reservar />} />
           <Route path="estadisticas" element={<Estadisticas />} />
+          <Route path="admin/aulas" element={<AdminAulas />} />
           <Route path="usuarios" element={<Usuarios />} />
         </Route>
         <Route path="ingresar" element={<Ingresar />} />

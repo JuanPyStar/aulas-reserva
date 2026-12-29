@@ -56,6 +56,7 @@ rutas.get("/ocupacion", exigirRol("docente", "administrador"), ocupacion);
 |---|---|---|---|
 | `GET /api/yo` | Sí | Sí | Sí |
 | `GET /api/aulas` | Sí | Sí | Sí |
+| `POST /api/aulas` y `PATCH /api/aulas/:id` | No | No | Sí |
 | `GET /api/usuarios` y `PATCH /api/usuarios/:id/rol` | No | No | Sí |
 | `GET /api/estadisticas/ocupacion` y `por-dia` | No | Sí | Sí |
 | `GET /api/estadisticas/aprobacion`, `top` y `exportar.csv` | No | No | Sí |
@@ -92,13 +93,31 @@ Para RN-08, el cambio va en una transacción que primero bloquea las filas de lo
 GET /api/aulas
 
 200
-[{ "id": 1, "nombre": "Aula 101", "capacidad": 30, "activa": true }]
+[{ "id": 1, "nombre": "Aula 101", "capacidad": 30, "ubicacion": "Bloque A, piso 1", "activa": true }]
 ```
 
 | Código | Cuándo |
 |---|---|
 | 401 | No hay sesión |
 | 500 | Error inesperado del servidor |
+
+`POST /api/aulas` crea un aula (201) y `PATCH /api/aulas/:id` cambia solo los campos enviados (200):
+
+```
+POST /api/aulas
+{ "nombre": "F101", "capacidad": 25, "ubicacion": "Bloque F" }
+
+PATCH /api/aulas/6
+{ "activa": false }
+```
+
+| Código | Cuándo |
+|---|---|
+| 400 | Falta un dato, la capacidad no es un entero mayor que 0 o el `id` no es válido |
+| 404 | El aula no existe |
+| 409 | Ya existe un aula con ese nombre, sin distinguir mayúsculas |
+
+No hay borrado. Un aula desactivada conserva su historial (RN-07); el formulario de reserva (HU-07) solo debe ofrecer las activas.
 
 ## Variables de entorno
 

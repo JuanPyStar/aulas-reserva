@@ -196,3 +196,9 @@ Copia este bloque, pégalo debajo de tu nombre y llénalo:
 - **Qué respondió (resumen):** escribió primero la prueba, luego las cuatro capas, la documentación OpenAPI y la pantalla con mensajes de carga, error y lista vacía. La probó en el navegador con los datos de la semilla y una sesión simulada, porque el ingreso aún no está en `main`.
 - **Qué verifiqué o corregí:** pedí el commit y el PR solo a mi nombre. Inicié sesión en GitHub para que la captura quedara en el PR #122 y revisé con la IA qué faltaba: pasan `server`, `client` y SonarCloud; falta la aprobación de un compañero.
 - **Qué aprendí:** una petición pasa por ruta, controlador, servicio y datos, y cada capa hace una sola cosa. El 401 lo pone `exigirSesion` antes de tocar la base. El campo `libre` no sirve, porque que un aula esté ocupada depende de la fecha y la franja.
+
+#### 2026-12-29 · Claude Code · Semáforo: Verde
+- **Qué pregunté:** que hiciera la HU-11 (#91): crear, editar y desactivar aulas.
+- **Qué respondió (resumen):** agregó `POST` y `PATCH` solo para el administrador, la pantalla de administración y pruebas de permisos, validación y nombre repetido.
+- **Qué verifiqué o corregí:** la IA corrió las pruebas en un PostgreSQL desechable y probó la pantalla en el navegador. (pendiente: mi revisión en local)
+- **Qué aprendí:** (pendiente: lo escribo)
