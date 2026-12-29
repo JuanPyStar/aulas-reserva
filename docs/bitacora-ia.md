@@ -170,3 +170,11 @@ Copia este bloque, pégalo debajo de tu nombre y llénalo:
 - **Qué respondió (resumen):** probó cada carpeta de React con `npm ci`, `oxlint` y `vite build`, repitió las búsquedas de la guía y comparó los documentos con el código de `main`. En el sitio dijo que `favicon.ico` daba 404 y abrió el PR #75 para agregarlo.
 - **Qué verifiqué o corregí:** el 404 del favicon solo salía al pedir el archivo a mano. Chrome lo busca en la raíz del dominio y no en `/aulas-reserva/`, así que el archivo no arreglaba nada. Recargué el sitio con la pestaña Network abierta, no apareció ningún 404 y cerré el #75 sin fusionar. Aprobé #71 a #74 yo mismo en GitHub.
 - **Qué aprendí:** antes de arreglar un error hay que reproducirlo como lo vería un usuario; si no aparece al cargar la página, no hay nada que arreglar.
+
+### Proyecto final
+
+#### 2026-12-28 · Claude Code · Semáforo: Verde
+- **Qué pregunté:** que desarrollara mis tareas #84 y #85: ingreso con Google y solo cuentas institucionales.
+- **Qué respondió (resumen):** escribió el flujo con `state`, la sesión en PostgreSQL, `GET /api/yo`, la pantalla de ingreso, las pruebas y `docs/backend.md`.
+- **Qué verifiqué o corregí:** la IA ejecutó las pruebas en un PostgreSQL temporal con Google simulado. (pendiente: ingreso real con una cuenta `@fesc.edu.co`, lo hace Juan David)
+- **Qué aprendí:** (pendiente: lo escribe Juan David)

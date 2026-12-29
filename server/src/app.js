@@ -1,6 +1,10 @@
 import express from "express";
 import { registrarPeticion } from "./middleware/registro.js";
 import { manejarErrores, rutaNoEncontrada } from "./middleware/errores.js";
+import { cargarUsuario, sesion } from "./middleware/sesion.js";
+import { exigirSesion } from "./middleware/permisos.js";
+import { yo } from "./controladores/ingreso.js";
+import ingreso from "./rutas/ingreso.js";
 import salud from "./rutas/salud.js";
 import estadisticas from "./rutas/estadisticas.js";
 import openapi from "./rutas/openapi.js";
@@ -13,6 +17,11 @@ app.use(express.json());
 
 // Cada módulo agrega aquí su archivo de rutas.
 app.use("/api/salud", salud);
+
+// Desde aquí, req.usuario es quien tiene la sesión abierta, si la hay.
+app.use(sesion, cargarUsuario);
+app.use("/auth", ingreso);
+app.get("/api/yo", exigirSesion, yo);
 app.use("/api/estadisticas", estadisticas);
 app.use("/api/docs", openapi);
 

@@ -16,7 +16,7 @@ async function sembrar() {
   const usuarios = await prisma.usuarios.createManyAndReturn({
     data: [
       // ADMIN_CORREO: el correo real de quien será el primer administrador (HU-01).
-      { correo: process.env.ADMIN_CORREO || "admin.prueba@fesc.edu.co", nombre: "Administrador de prueba", rol: "administrador" },
+      { correo: process.env.ADMIN_CORREO?.trim().toLowerCase() || "admin.prueba@fesc.edu.co", nombre: "Administrador de prueba", rol: "administrador" },
       { correo: "docente.prueba@fesc.edu.co", nombre: "Docente de prueba", rol: "docente" },
       { correo: "estudiante.prueba@fesc.edu.co", nombre: "Estudiante de prueba" },
     ],

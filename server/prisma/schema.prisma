@@ -67,3 +67,12 @@ model reservas {
   aula         aulas     @relation(fields: [aula_id], references: [id])
   decisor      usuarios? @relation("decisor", fields: [decidida_por], references: [id], onDelete: Restrict)
 }
+
+/// Sesiones abiertas (RNF-04). La maneja connect-pg-simple, que exige estos tres campos.
+model sesiones {
+  sid    String   @id @db.VarChar
+  sess   Json     @db.Json
+  expire DateTime @db.Timestamp(6)
+
+  @@index([expire])
+}
