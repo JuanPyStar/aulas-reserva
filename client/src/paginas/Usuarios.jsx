@@ -1,0 +1,65 @@
+import { useState } from 'react'
+import { pedirApi, useApi } from '../api.js'
+import { useSesion } from '../sesion.js'
+
+const ROLES = ['estudiante', 'docente', 'administrador']
+
+function Usuarios() {
+  const { usuario: actual, recargar } = useSesion()
+  const { datos, error, cargando } = useApi('/usuarios')
+  // Los roles que ya se cambiaron en esta pantalla, por id de usuario.
+  const [cambios, setCambios] = useState({})
+  const [guardando, setGuardando] = useState(false)
+  const [aviso, setAviso] = useState(null)
+
+  async function cambiar(usuario, rol) {
+    setGuardando(true)
+    setAviso(null)
+    try {
+      await pedirApi(`/usuarios/${usuario.id}/rol`, { method: 'PATCH', cuerpo: { rol } })
+      setCambios((previos) => ({ ...previos, [usuario.id]: rol }))
+      setAviso({ texto: `${usuario.nombre} ahora tiene el rol ${rol}.` })
+      // Si se cambió a sí mismo, su menú y sus permisos también cambian.
+      if (usuario.id === actual.id) await recargar()
+    } catch (fallo) {
+      setAviso({ texto: fallo.message, error: true })
+    } finally {
+      setGuardando(false)
+    }
+  }
+
+  return (
+    <>
+      <title>ReservaFESC · Usuarios</title>
+      <h1>Usuarios</h1>
+      <p>El cambio de rol se guarda al escogerlo.</p>
+      <p role="status">{aviso && !aviso.error && aviso.texto}</p>
+      {aviso?.error && <p role="alert" className="error">{aviso.texto}</p>}
+      {cargando && <p>Cargando usuarios...</p>}
+      {error && <p role="alert" className="error">{error}</p>}
+      {datos && (
+        <ul className="usuarios">
+          {datos.map((usuario) => (
+            <li key={usuario.id} className="tarjeta">
+              <div>
+                <strong>{usuario.nombre}</strong>{!usuario.activo && ' (desactivado)'}
+                <br />
+                {usuario.correo}
+              </div>
+              <select
+                aria-label={`Rol de ${usuario.nombre}`}
+                value={cambios[usuario.id] ?? usuario.rol}
+                disabled={guardando}
+                onChange={(evento) => void cambiar(usuario, evento.target.value)}
+              >
+                {ROLES.map((rol) => <option key={rol}>{rol}</option>)}
+              </select>
+            </li>
+          ))}
+        </ul>
+      )}
+    </>
+  )
+}
+
+export default Usuarios

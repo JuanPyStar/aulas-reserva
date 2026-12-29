@@ -6,6 +6,7 @@ import Ingresar from './paginas/Ingresar.jsx'
 import NoEncontrada from './paginas/NoEncontrada.jsx'
 import Reservar from './paginas/Reservar.jsx'
 import Estadisticas from './paginas/Estadisticas.jsx'
+import Usuarios from './paginas/Usuarios.jsx'
 
 // Cada módulo agrega aquí su ruta, y en permisos.js quién la puede abrir.
 function App() {
@@ -16,6 +17,7 @@ function App() {
           <Route index element={<Aulas />} />
           <Route path="reservar" element={<Reservar />} />
           <Route path="estadisticas" element={<Estadisticas />} />
+          <Route path="usuarios" element={<Usuarios />} />
         </Route>
         <Route path="ingresar" element={<Ingresar />} />
         <Route path="*" element={<NoEncontrada />} />
