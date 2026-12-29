@@ -19,3 +19,5 @@ El detalle por franja usa reservas aprobadas en esa franja divididas entre los d
 ## Listado de aulas
 
 HU-05 separa `GET /api/aulas` en ruta, controlador, servicio y datos. Requiere sesión y devuelve `id`, `nombre`, `capacidad` y `activa`, ordenadas por nombre. Incluye las aulas inactivas; la tarjeta indica su estado. Ya no existe el campo `libre`, porque la ocupación depende del aula, la fecha y la franja.
+
+HU-06 filtra en el cliente la lista ya cargada (son pocas aulas): por parte del nombre, sin distinguir mayúsculas, y por capacidad mínima. Los dos filtros se combinan.
