@@ -45,6 +45,14 @@ const documento = {
         responses: { 302: { description: "Lleva a / con la sesión abierta, o a /ingresar?error=dominio, inactivo, cancelado o google." } },
       },
     },
+    "/auth/salir": {
+      servers: [{ url: "/" }],
+      post: {
+        summary: "Cerrar la sesión",
+        description: "Borra la sesión en el servidor y la cookie. Sin sesión responde igual.",
+        responses: { 204: { description: "Sesión cerrada." } },
+      },
+    },
     "/yo": {
       get: {
         summary: "Consultar quién tiene la sesión abierta",

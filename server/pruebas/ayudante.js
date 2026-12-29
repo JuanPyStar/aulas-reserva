@@ -32,6 +32,6 @@ export async function ingresar(cuenta) {
 export async function sesionDe(rol) {
   const correo = `${rol}@fesc.edu.co`;
   const usuario = await prisma.usuarios.create({ data: { correo, nombre: rol, rol } });
-  const { agente } = await ingresar({ email: correo, email_verified: true, name: rol });
-  return { agente, usuario };
+  const { agente, vuelta } = await ingresar({ email: correo, email_verified: true, name: rol });
+  return { agente, usuario, cookie: vuelta.headers["set-cookie"][0].split(";")[0] };
 }
