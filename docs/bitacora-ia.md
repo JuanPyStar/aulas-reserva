@@ -170,3 +170,8 @@ Copia este bloque, pégalo debajo de tu nombre y llénalo:
 - **Qué respondió (resumen):** probó cada carpeta de React con `npm ci`, `oxlint` y `vite build`, repitió las búsquedas de la guía y comparó los documentos con el código de `main`. En el sitio dijo que `favicon.ico` daba 404 y abrió el PR #75 para agregarlo.
 - **Qué verifiqué o corregí:** el 404 del favicon solo salía al pedir el archivo a mano. Chrome lo busca en la raíz del dominio y no en `/aulas-reserva/`, así que el archivo no arreglaba nada. Recargué el sitio con la pestaña Network abierta, no apareció ningún 404 y cerré el #75 sin fusionar. Aprobé #71 a #74 yo mismo en GitHub.
 - **Qué aprendí:** antes de arreglar un error hay que reproducirlo como lo vería un usuario; si no aparece al cargar la página, no hay nada que arreglar.
+### Sprint final
+
+#### 2026-12-28 · Claude Code · Semáforo: Amarillo
+- **Qué pregunté:** que hiciera la HU-05 (#89): `GET /api/aulas` por capas y la pantalla de tarjetas.
+- **Qué respondió (resumen):** escribió primero la prueba, luego las cuatro capas, la documentación OpenAPI y la pantalla con mensajes de carga, error y lista vacía. La probó en el navegador con los datos de la semilla y una sesión simulada, porque el ingreso aún no está en `main`.

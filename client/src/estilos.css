@@ -78,6 +78,7 @@ nav a:focus-visible {
   border-radius: 12px;
 }
 
+.tarjeta h2,
 .tarjeta h3 {
   margin: 0;
   font-size: 1.125rem;
