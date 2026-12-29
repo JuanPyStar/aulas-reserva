@@ -6,15 +6,36 @@ import { exigirRol } from "../middleware/permisos.js";
 const rutas = Router();
 const FRANJAS = ["F06_08", "F08_10", "F10_12", "F14_16", "F16_18", "F18_20", "F20_22"];
 const FECHA = /^\d{4}-\d{2}-\d{2}$/;
+const DIA_MS = 86400000;
 
 function rango(query) {
   const desde = query.desde;
   const hasta = query.hasta;
-  if (!desde || !hasta || !FECHA.test(desde) || !FECHA.test(hasta)) {
+  if (!desde || !hasta || !fechaValida(desde) || !fechaValida(hasta)) {
     throw new ErrorApi(400, "Debe indicar desde y hasta con formato AAAA-MM-DD.");
   }
   if (desde > hasta) throw new ErrorApi(400, "Desde no puede ser mayor que hasta.");
-  return { desde: new Date(`${desde}T00:00:00.000Z`), hasta: new Date(`${hasta}T23:59:59.999Z`) };
+  const inicio = new Date(`${desde}T00:00:00.000Z`);
+  const diaSiguiente = new Date(`${hasta}T00:00:00.000Z`);
+  diaSiguiente.setUTCDate(diaSiguiente.getUTCDate() + 1);
+  return {
+    desde: inicio,
+    hasta: new Date(diaSiguiente.getTime() - 1),
+    dias: Math.round((diaSiguiente.getTime() - inicio.getTime()) / DIA_MS),
+  };
+}
+
+function fechaValida(valor) {
+  if (!FECHA.test(valor)) return false;
+  const fecha = new Date(`${valor}T00:00:00.000Z`);
+  return Number.isFinite(fecha.getTime()) && fecha.toISOString().slice(0, 10) === valor;
+}
+
+function rangoColombia(desde, hasta) {
+  const inicio = new Date(`${desde}T05:00:00.000Z`);
+  const diaSiguiente = new Date(`${hasta}T05:00:00.000Z`);
+  diaSiguiente.setUTCDate(diaSiguiente.getUTCDate() + 1);
+  return { gte: inicio, lte: new Date(diaSiguiente.getTime() - 1) };
 }
 
 function fechaIso(valor) {
@@ -22,14 +43,20 @@ function fechaIso(valor) {
 }
 
 rutas.get("/ocupacion", exigirRol("docente", "administrador"), async (req, res) => {
-  const { desde, hasta } = rango(req.query);
-  const dias = Math.round((hasta.getTime() - desde.getTime()) / 86400000) + 1;
+  const { desde, hasta, dias } = rango(req.query);
   const reservas = await prisma.reservas.findMany({
     where: { estado: "aprobada", fecha: { gte: desde, lte: hasta } },
     include: { aula: { select: { id: true, nombre: true } } },
   });
+  const aulasRegistradas = await prisma.aulas.findMany({
+    select: { id: true, nombre: true },
+    orderBy: { nombre: "asc" },
+  });
 
-  const aulas = new Map();
+  const aulas = new Map(aulasRegistradas.map((aula) => [
+    aula.id,
+    { id: aula.id, nombre: aula.nombre, total: 0, franjas: new Map() },
+  ]));
   for (const reserva of reservas) {
     if (!aulas.has(reserva.aula_id)) {
       aulas.set(reserva.aula_id, { id: reserva.aula_id, nombre: reserva.aula.nombre, total: 0, franjas: new Map() });
@@ -66,7 +93,7 @@ rutas.get("/por-dia", exigirRol("docente", "administrador"), async (req, res) =>
   }
 
   const dias = [];
-  for (let fecha = new Date(desde); fecha <= hasta; fecha = new Date(fecha.getTime() + 86400000)) {
+  for (let fecha = new Date(desde); fecha <= hasta; fecha = new Date(fecha.getTime() + DIA_MS)) {
     const dia = fecha.toISOString().slice(0, 10);
     dias.push({ fecha: dia, reservas: conteos.get(dia) || 0 });
   }
@@ -76,7 +103,7 @@ rutas.get("/por-dia", exigirRol("docente", "administrador"), async (req, res) =>
 rutas.get("/aprobacion", exigirRol("administrador"), async (req, res) => {
   const { desde, hasta } = rango(req.query);
   const reservas = await prisma.reservas.findMany({
-    where: { decidida_en: { gte: desde, lte: hasta } },
+    where: { decidida_en: rangoColombia(req.query.desde, req.query.hasta) },
     select: { estado: true },
   });
   const decididas = reservas.length;

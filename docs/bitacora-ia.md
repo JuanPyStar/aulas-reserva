@@ -70,8 +70,8 @@ Copia este bloque, pégalo debajo de tu nombre y llénalo:
 ### 2026-12-28 · Copilot SDK en VS Code · Semáforo: Verde
 - **Qué pregunté:** que implementara las estadísticas abiertas asignadas a Jostin, sus pruebas, la documentación OpenAPI y el flujo de CI.
 - **Qué respondió (resumen):** creó los endpoints de ocupación, reservas por día, aprobación, top de uso y CSV; agregó la pantalla React, pruebas, OpenAPI, documentación y el workflow de pull requests.
-- **Qué verifiqué o corregí:** revisaré el diff, ejecutaré las pruebas, el lint y el build antes de entregar; revisaré la protección contra fórmulas en CSV y confirmaré que los permisos docente, administrador y sin sesión permanezcan separados.
-- **Qué aprendí:** las cifras deben compartir las mismas reglas de rango y de estado que el documento de ingeniería, y el CSV necesita proteger valores que podrían interpretarse como fórmulas.
+- **Qué verifiqué o corregí:** corregí con la revisión el cálculo inclusivo de días, agregué aulas sin reservas con 0 %, validación de fechas reales, límites de aprobación en hora de Colombia y cobertura OpenAPI de las rutas existentes. Agregué casos con siete reservas aprobadas en un día, una reserva cancelada con decisión conservada y fechas inválidas; ejecuté las 20 pruebas del servidor.
+- **Qué aprendí:** una fecha inclusiva debe calcularse por días calendario y no por la duración entre inicio de día y fin de día; las decisiones con hora se deben filtrar con límites de la zona horaria del negocio.
 
 ### 2026-12-13 · Cursor · Semáforo: Verde
 - **Qué pregunté:** que desarrollara la HU3 (formulario de reserva) en `reservar.html`: selector de aula, fecha sin días pasados y franja horaria con solo las opciones disponibles, y que validara los campos antes de confirmar.
