@@ -1,6 +1,7 @@
 import express from "express";
 import { registrarPeticion } from "./middleware/registro.js";
 import { manejarErrores, rutaNoEncontrada } from "./middleware/errores.js";
+import aulas from "./rutas/aulas.js";
 import { cargarUsuario, sesion } from "./middleware/sesion.js";
 import { exigirSesion } from "./middleware/permisos.js";
 import { yo } from "./controladores/ingreso.js";
@@ -24,6 +25,7 @@ app.use(sesion, cargarUsuario);
 app.use("/auth", ingreso);
 app.get("/api/yo", exigirSesion, yo);
 app.use("/api/usuarios", usuarios);
+app.use("/api/aulas", aulas);
 app.use("/api/estadisticas", estadisticas);
 app.use("/api/docs", openapi);
 

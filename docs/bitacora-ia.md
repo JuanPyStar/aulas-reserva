@@ -190,3 +190,9 @@ Copia este bloque, pégalo debajo de tu nombre y llénalo:
 - **Qué respondió (resumen):** agregó la lista de usuarios, el cambio de rol con RN-08 dentro de una transacción, la pantalla y las pruebas.
 - **Qué verifiqué o corregí:** la IA probó diez veces seguidas dos cambios simultáneos en un PostgreSQL temporal: siempre quedó un administrador. (pendiente: mi revisión en local)
 - **Qué aprendí:** (pendiente: lo escribe Juan David)
+
+#### 2026-12-28 · Claude Code · Semáforo: Amarillo
+- **Qué pregunté:** que hiciera la HU-05 (#89): `GET /api/aulas` por capas y la pantalla de tarjetas.
+- **Qué respondió (resumen):** escribió primero la prueba, luego las cuatro capas, la documentación OpenAPI y la pantalla con mensajes de carga, error y lista vacía. La probó en el navegador con los datos de la semilla y una sesión simulada, porque el ingreso aún no está en `main`.
+- **Qué verifiqué o corregí:** pedí el commit y el PR solo a mi nombre. Inicié sesión en GitHub para que la captura quedara en el PR #122 y revisé con la IA qué faltaba: pasan `server`, `client` y SonarCloud; falta la aprobación de un compañero.
+- **Qué aprendí:** una petición pasa por ruta, controlador, servicio y datos, y cada capa hace una sola cosa. El 401 lo pone `exigirSesion` antes de tocar la base. El campo `libre` no sirve, porque que un aula esté ocupada depende de la fecha y la franja.

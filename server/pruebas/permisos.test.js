@@ -9,6 +9,7 @@ const RANGO = "?desde=2027-01-01&hasta=2027-01-31";
 // Tabla de permisos de la especificación, con las rutas que ya existen.
 // Cada historia agrega aquí las suyas: [acción, método, ruta, roles que pueden, respuesta si no es 200].
 const PERMISOS = [
+  ["Ver las aulas", "get", "/api/aulas", ["estudiante", "docente", "administrador"]],
   ["Consultar quién soy", "get", "/api/yo", ["estudiante", "docente", "administrador"]],
   ["Ver los usuarios", "get", "/api/usuarios", ["administrador"]],
   // Sin cuerpo: quien tiene permiso llega a la validación y recibe 400, sin cambiar nada.

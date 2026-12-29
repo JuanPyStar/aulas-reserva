@@ -55,6 +55,7 @@ rutas.get("/ocupacion", exigirRol("docente", "administrador"), ocupacion);
 | Ruta | Estudiante | Docente | Administrador |
 |---|---|---|---|
 | `GET /api/yo` | Sí | Sí | Sí |
+| `GET /api/aulas` | Sí | Sí | Sí |
 | `GET /api/usuarios` y `PATCH /api/usuarios/:id/rol` | No | No | Sí |
 | `GET /api/estadisticas/ocupacion` y `por-dia` | No | Sí | Sí |
 | `GET /api/estadisticas/aprobacion`, `top` y `exportar.csv` | No | No | Sí |
@@ -82,6 +83,22 @@ PATCH /api/usuarios/3/rol
 | 409 | Es el último administrador activo (RN-08) |
 
 Para RN-08, el cambio va en una transacción que primero bloquea las filas de los administradores activos (`SELECT ... FOR UPDATE`). Si dos administradores se quitan el rol al mismo tiempo, el segundo cambio espera al primero, ve que solo queda uno y recibe 409.
+
+## Aulas
+
+`GET /api/aulas` devuelve todas las aulas, también las inactivas, ordenadas por nombre:
+
+```
+GET /api/aulas
+
+200
+[{ "id": 1, "nombre": "Aula 101", "capacidad": 30, "activa": true }]
+```
+
+| Código | Cuándo |
+|---|---|
+| 401 | No hay sesión |
+| 500 | Error inesperado del servidor |
 
 ## Variables de entorno
 

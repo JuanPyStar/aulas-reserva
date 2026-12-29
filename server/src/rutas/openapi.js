@@ -24,6 +24,17 @@ const documento = {
         responses: { 200: { description: "Servidor disponible." } },
       },
     },
+    "/aulas": {
+      get: {
+        summary: "Listar las aulas",
+        description: "Requiere sesión. Devuelve id, nombre, capacidad y activa de cada aula, ordenadas por nombre.",
+        responses: {
+          200: { description: "Lista de aulas." },
+          401: { description: "Debe iniciar sesión." },
+          500: { description: "Error inesperado del servidor." },
+        },
+      },
+    },
     "/auth/google": {
       servers: [{ url: "/" }],
       get: {
