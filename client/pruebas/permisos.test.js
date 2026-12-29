@@ -8,7 +8,7 @@ const nombres = (rol) => menuDe(rol).map((pantalla) => pantalla.nombre)
 test('el menú cambia según el rol', () => {
   assert.deepEqual(nombres('estudiante'), ['Aulas', 'Reservar'])
   assert.deepEqual(nombres('docente'), ['Aulas', 'Reservar', 'Estadísticas'])
-  assert.deepEqual(nombres('administrador'), ['Aulas', 'Reservar', 'Estadísticas', 'Usuarios'])
+  assert.deepEqual(nombres('administrador'), ['Aulas', 'Reservar', 'Estadísticas', 'Administrar aulas', 'Usuarios'])
   assert.deepEqual(nombres('otro'), [])
 })
 

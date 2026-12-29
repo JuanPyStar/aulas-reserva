@@ -360,3 +360,20 @@ nav ul {
   outline: 2px solid var(--color-primario);
   outline-offset: 2px;
 }
+
+/* ===== 11. Administrar aulas (HU-11) ===== */
+.acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.acciones .boton {
+  border: 0;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.formulario .boton + .boton {
+  margin-left: 0.5rem;
+}

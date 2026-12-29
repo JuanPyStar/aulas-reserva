@@ -202,3 +202,9 @@ Copia este bloque, pégalo debajo de tu nombre y llénalo:
 - **Qué respondió (resumen):** agregó los dos filtros, el contador y el mensaje sin resultados, con pruebas de la función de filtrado.
 - **Qué verifiqué o corregí:** la IA corrió lint, build y las pruebas, y probó los filtros en el navegador a 375 px. (pendiente: mi revisión en local)
 - **Qué aprendí:** (pendiente: lo escribo)
+
+#### 2026-12-29 · Claude Code · Semáforo: Verde
+- **Qué pregunté:** que hiciera la HU-11 (#91): crear, editar y desactivar aulas.
+- **Qué respondió (resumen):** agregó `POST` y `PATCH` solo para el administrador, la pantalla de administración y pruebas de permisos, validación y nombre repetido.
+- **Qué verifiqué o corregí:** la IA corrió las pruebas en un PostgreSQL desechable y probó la pantalla en el navegador. (pendiente: mi revisión en local)
+- **Qué aprendí:** (pendiente: lo escribo)
