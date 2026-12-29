@@ -35,6 +35,82 @@ const documento = {
         },
       },
     },
+    "/auth/google": {
+      servers: [{ url: "/" }],
+      get: {
+        summary: "Ingresar con Google",
+        description: "Pública. La abre el navegador, no se llama con fetch.",
+        responses: { 302: { description: "Lleva a Google o, si falla, a /ingresar?error=google." } },
+      },
+    },
+    "/auth/google/callback": {
+      servers: [{ url: "/" }],
+      get: {
+        summary: "Regreso de Google",
+        description: "Pública. Comprueba state, el correo verificado y el dominio (RN-09), crea el usuario si no existe y abre la sesión.",
+        parameters: [
+          { name: "state", in: "query", required: true, schema: { type: "string" } },
+          { name: "code", in: "query", schema: { type: "string" } },
+          { name: "error", in: "query", schema: { type: "string" } },
+        ],
+        responses: { 302: { description: "Lleva a / con la sesión abierta, o a /ingresar?error=dominio, inactivo, cancelado o google." } },
+      },
+    },
+    "/auth/salir": {
+      servers: [{ url: "/" }],
+      post: {
+        summary: "Cerrar la sesión",
+        description: "Borra la sesión en el servidor y la cookie. Sin sesión responde igual.",
+        responses: { 204: { description: "Sesión cerrada." } },
+      },
+    },
+    "/yo": {
+      get: {
+        summary: "Consultar quién tiene la sesión abierta",
+        responses: {
+          200: { description: "id, nombre, correo y rol." },
+          401: { description: "Debe iniciar sesión." },
+        },
+      },
+    },
+    "/usuarios": {
+      get: {
+        summary: "Listar los usuarios con su rol",
+        description: "Solo administrador.",
+        responses: {
+          200: { description: "Lista con id, correo, nombre, rol y activo, ordenada por nombre." },
+          401: { description: "Debe iniciar sesión." },
+          403: { description: "El rol de la sesión no tiene permiso." },
+        },
+      },
+    },
+    "/usuarios/{id}/rol": {
+      patch: {
+        summary: "Cambiar el rol de un usuario",
+        description: "Solo administrador. No permite quitar el último administrador activo (RN-08).",
+        parameters: [{ name: "id", in: "path", required: true, schema: { type: "integer" } }],
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": {
+              schema: {
+                type: "object",
+                required: ["rol"],
+                properties: { rol: { type: "string", enum: ["estudiante", "docente", "administrador"] } },
+              },
+            },
+          },
+        },
+        responses: {
+          200: { description: "El usuario con su nuevo rol." },
+          400: { description: "El id o el rol no son válidos." },
+          401: { description: "Debe iniciar sesión." },
+          403: { description: "El rol de la sesión no tiene permiso." },
+          404: { description: "El usuario no existe." },
+          409: { description: "Es el último administrador." },
+        },
+      },
+    },
     "/estadisticas/ocupacion": {
       get: {
         summary: "Consultar ocupación por aula y franja",

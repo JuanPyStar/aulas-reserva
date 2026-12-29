@@ -37,6 +37,11 @@ erDiagram
         int decidida_por FK
         timestamptz decidida_en
     }
+    sesiones {
+        varchar sid PK
+        json sess
+        timestamp expire
+    }
 ```
 
 ## Diccionario de datos
@@ -77,6 +82,16 @@ erDiagram
 | `creado_en` | timestamptz | Sí | Ahora | Cuándo se solicitó |
 | `decidida_por` | integer | No | | Administrador que la aprobó o rechazó |
 | `decidida_en` | timestamptz | No | | Cuándo se decidió. Se conserva si después se cancela (HU-19) |
+
+### `sesiones`
+
+La maneja `connect-pg-simple`, que exige estos nombres. No apunta a `usuarios`: el `id` del usuario va dentro de `sess`.
+
+| Campo | Tipo | Obligatorio | Por defecto | Significado |
+|---|---|---|---|---|
+| `sid` | varchar | Sí | | Identificador de la sesión, clave primaria |
+| `sess` | json | Sí | | Datos de la sesión |
+| `expire` | timestamp | Sí | | Cuándo vence. Tiene índice para borrar las vencidas |
 
 ### Valores de `Franja`
 
@@ -155,6 +170,7 @@ Las tablas y los campos son los de la especificación. Solo se precisó:
 |---|---|
 | `rol`, `franja` y `estado` son tipos `enum` | La base rechaza cualquier valor fuera de la lista |
 | `fecha` es `date`, sin hora | La zona horaria no puede correr el día guardado |
+| Tabla `sesiones` | Guarda las sesiones abiertas para poder cerrarlas desde el servidor y no perderlas al reiniciar |
 | Un índice parcial en lugar de una restricción única normal | Una reserva rechazada o cancelada no debe ocupar la franja |
 
 ## Consulta manual de HU-17

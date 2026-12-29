@@ -175,6 +175,9 @@ header {
 /* En el mockup el botón ocupa todo el ancho de la tarjeta */
 .login .boton {
   width: 100%;
+  /* Sin esto, .login a lo deja rojo sobre rojo */
+  color: #fff;
+  text-align: center;
 }
 
 .login a {
@@ -189,6 +192,25 @@ header {
 /* ===== 7. Página actual en el menú ===== */
 nav a[aria-current="page"] {
   color: var(--color-primario);
+}
+
+/* ===== 8. Sesión y menú por rol (HU-03, HU-04) ===== */
+nav ul {
+  flex-wrap: wrap;
+}
+
+.sesion {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem var(--espacio);
+  font-size: 0.875rem;
+}
+
+.sesion .boton {
+  border: 0;
+  font-family: inherit;
+  cursor: pointer;
 }
 
 .estadisticas {
@@ -274,4 +296,37 @@ nav a[aria-current="page"] {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
   gap: 1rem;
+}
+
+/* ===== 9. Usuarios (HU-14) ===== */
+.usuarios {
+  display: grid;
+  gap: var(--espacio);
+  max-width: 48rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.usuarios li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--espacio);
+  overflow-wrap: anywhere;
+}
+
+.usuarios select {
+  padding: 0.625rem 0.75rem;
+  font: inherit;
+  color: inherit;
+  background: #fff;
+  border: 1px solid #858583;
+  border-radius: 8px;
+}
+
+.usuarios select:focus-visible {
+  outline: 2px solid var(--color-primario);
+  outline-offset: 2px;
 }

@@ -170,7 +170,26 @@ Copia este bloque, pégalo debajo de tu nombre y llénalo:
 - **Qué respondió (resumen):** probó cada carpeta de React con `npm ci`, `oxlint` y `vite build`, repitió las búsquedas de la guía y comparó los documentos con el código de `main`. En el sitio dijo que `favicon.ico` daba 404 y abrió el PR #75 para agregarlo.
 - **Qué verifiqué o corregí:** el 404 del favicon solo salía al pedir el archivo a mano. Chrome lo busca en la raíz del dominio y no en `/aulas-reserva/`, así que el archivo no arreglaba nada. Recargué el sitio con la pestaña Network abierta, no apareció ningún 404 y cerré el #75 sin fusionar. Aprobé #71 a #74 yo mismo en GitHub.
 - **Qué aprendí:** antes de arreglar un error hay que reproducirlo como lo vería un usuario; si no aparece al cargar la página, no hay nada que arreglar.
-### Sprint final
+
+### Proyecto final
+
+#### 2026-12-28 · Claude Code · Semáforo: Verde
+- **Qué pregunté:** que desarrollara mis tareas #84 y #85: ingreso con Google y solo cuentas institucionales.
+- **Qué respondió (resumen):** escribió el flujo con `state`, la sesión en PostgreSQL, `GET /api/yo`, la pantalla de ingreso, las pruebas y `docs/backend.md`.
+- **Qué verifiqué o corregí:** la IA ejecutó las pruebas en un PostgreSQL temporal con Google simulado. (pendiente: ingreso real con una cuenta `@fesc.edu.co`, lo hace Juan David)
+- **Qué aprendí:** (pendiente: lo escribe Juan David)
+
+#### 2026-12-28 · Claude Code · Semáforo: Verde
+- **Qué pregunté:** que desarrollara mis tareas #86 y #87: cerrar sesión, menú y permisos por rol.
+- **Qué respondió (resumen):** agregó `POST /auth/salir`, el proveedor de sesión y las rutas protegidas en React, el menú por rol y una prueba que recorre la tabla de permisos.
+- **Qué verifiqué o corregí:** la IA probó los tres roles contra un PostgreSQL temporal. (pendiente: mi revisión en local)
+- **Qué aprendí:** (pendiente: lo escribe Juan David)
+
+#### 2026-12-28 · Claude Code · Semáforo: Verde
+- **Qué pregunté:** que desarrollara mi tarea #88: usuarios y cambio de rol.
+- **Qué respondió (resumen):** agregó la lista de usuarios, el cambio de rol con RN-08 dentro de una transacción, la pantalla y las pruebas.
+- **Qué verifiqué o corregí:** la IA probó diez veces seguidas dos cambios simultáneos en un PostgreSQL temporal: siempre quedó un administrador. (pendiente: mi revisión en local)
+- **Qué aprendí:** (pendiente: lo escribe Juan David)
 
 #### 2026-12-28 · Claude Code · Semáforo: Amarillo
 - **Qué pregunté:** que hiciera la HU-05 (#89): `GET /api/aulas` por capas y la pantalla de tarjetas.

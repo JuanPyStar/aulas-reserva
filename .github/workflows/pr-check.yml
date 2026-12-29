@@ -27,6 +27,8 @@ jobs:
         working-directory: server
     env:
       DATABASE_URL: postgresql://test:test@localhost:5432/reservafesc_test
+      # La misma base: en CI solo existe para las pruebas.
+      DATABASE_URL_PRUEBAS: postgresql://test:test@localhost:5432/reservafesc_test
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

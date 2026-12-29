@@ -2,7 +2,16 @@ import { useEffect, useState } from 'react'
 
 // Único punto del cliente que habla con el servidor. La cookie de sesión viaja sola
 // porque /api es la misma dirección que la página (en local, por el proxy de Vite).
-export async function pedirApi(ruta, { cuerpo, ...opciones } = {}) {
+export function pedirApi(ruta, opciones) {
+  return pedir(`/api${ruta}`, opciones)
+}
+
+// Cerrar sesión queda fuera de /api, junto al ingreso.
+export function cerrarSesion() {
+  return pedir('/auth/salir', { method: 'POST' })
+}
+
+async function pedir(direccion, { cuerpo, ...opciones } = {}) {
   if (cuerpo !== undefined) {
     opciones.headers = { 'Content-Type': 'application/json', ...opciones.headers }
     opciones.body = JSON.stringify(cuerpo)
@@ -11,7 +20,7 @@ export async function pedirApi(ruta, { cuerpo, ...opciones } = {}) {
   let respuesta
   let datos = null
   try {
-    respuesta = await fetch(`/api${ruta}`, opciones)
+    respuesta = await fetch(direccion, opciones)
     if (respuesta.status !== 204) datos = await respuesta.json()
   } catch {
     // Sin respuesta, o una respuesta correcta que no es JSON.

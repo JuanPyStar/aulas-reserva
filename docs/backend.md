@@ -1,0 +1,141 @@
+# Documento de backend
+
+API REST con Express y PostgreSQL. Las reservas, las aulas y el resto de endpoints se agregan con sus historias.
+
+## Capas
+
+| Carpeta de `server/src/` | Responsabilidad |
+|---|---|
+| `rutas/` | Une cada dirección con su controlador y con los permisos que exige |
+| `controladores/` | Lee la petición y arma la respuesta |
+| `servicios/` | Aplica las reglas del negocio |
+| `datos/` | Habla con la base de datos por medio de Prisma |
+| `middleware/` | Lo común a varias rutas: registro, sesión, permisos y errores |
+
+## Autenticación
+
+1. El botón «Ingresar con Google» abre `GET /auth/google`. El servidor crea un `state` al azar, lo guarda en la sesión y envía el navegador a Google.
+2. Google pregunta con qué cuenta entrar y vuelve a `GET /auth/google/callback` con un `code` y el mismo `state`. Si el `state` no coincide con el guardado, el ingreso se rechaza. Cada `state` sirve una sola vez.
+3. El servidor cambia el `code` por un `id_token` y verifica su firma, su destinatario y su vencimiento.
+4. Comprueba que el correo esté verificado y que su dominio sea exactamente `DOMINIO_PERMITIDO` (RN-09). Si no, no se crea ningún usuario.
+5. Si el correo no existe en `usuarios`, lo crea con rol `estudiante`. Si existe, solo actualiza el nombre. Un usuario con `activo` en falso no entra.
+6. Renueva el identificador de la sesión, guarda en ella el `id` del usuario y vuelve a `/`.
+
+Cuando el ingreso falla, vuelve a `/ingresar?error=<código>`:
+
+| Código | Motivo |
+|---|---|
+| `dominio` | Otro dominio o correo sin verificar |
+| `inactivo` | El usuario está desactivado |
+| `cancelado` | La persona canceló en Google |
+| `google` | `state` inválido, falta de configuración u otra falla |
+
+### Sesión
+
+La cookie `sesion` es `httpOnly` y `SameSite=Lax`, y dura 8 horas. Solo lleva un identificador firmado con `SESSION_SECRET`; los datos están en la tabla `sesiones`, así que la sesión sigue abierta si el servidor se reinicia.
+
+La sesión no guarda el rol. En cada petición, `cargarUsuario` lee el usuario de la base: un cambio de rol o una desactivación valen desde la petición siguiente.
+
+`POST /auth/salir` borra la sesión en el servidor y la cookie, y responde 204. Una copia de la cookie deja de servir.
+
+`GET /api/yo` devuelve `id`, `nombre`, `correo` y `rol`, o 401 sin sesión:
+
+```json
+{ "id": 3, "nombre": "Ana", "correo": "ana@fesc.edu.co", "rol": "estudiante" }
+```
+
+## Autorización
+
+`exigirSesion` responde 401 si no hay sesión. `exigirRol("docente", "administrador")` responde además 403 si el rol no está en la lista. Se ponen en cada ruta, antes del controlador:
+
+```js
+rutas.get("/ocupacion", exigirRol("docente", "administrador"), ocupacion);
+```
+
+| Ruta | Estudiante | Docente | Administrador |
+|---|---|---|---|
+| `GET /api/yo` | Sí | Sí | Sí |
+| `GET /api/aulas` | Sí | Sí | Sí |
+| `GET /api/usuarios` y `PATCH /api/usuarios/:id/rol` | No | No | Sí |
+| `GET /api/estadisticas/ocupacion` y `por-dia` | No | Sí | Sí |
+| `GET /api/estadisticas/aprobacion`, `top` y `exportar.csv` | No | No | Sí |
+
+`server/pruebas/permisos.test.js` recorre esta tabla con los tres roles y sin sesión. **Cada ruta nueva se agrega a las dos.**
+
+El cliente también oculta lo que el rol no puede usar (`client/src/permisos.js`), pero solo como ayuda: quien protege los datos es el servidor.
+
+## Usuarios
+
+`GET /api/usuarios` devuelve la lista ordenada por nombre. `PATCH /api/usuarios/:id/rol` cambia un rol:
+
+```
+PATCH /api/usuarios/3/rol
+{ "rol": "docente" }
+
+200
+{ "id": 3, "correo": "ana@fesc.edu.co", "nombre": "Ana", "rol": "docente", "activo": true }
+```
+
+| Código | Cuándo |
+|---|---|
+| 400 | El `id` o el `rol` no son válidos |
+| 404 | El usuario no existe |
+| 409 | Es el último administrador activo (RN-08) |
+
+Para RN-08, el cambio va en una transacción que primero bloquea las filas de los administradores activos (`SELECT ... FOR UPDATE`). Si dos administradores se quitan el rol al mismo tiempo, el segundo cambio espera al primero, ve que solo queda uno y recibe 409.
+
+## Aulas
+
+`GET /api/aulas` devuelve todas las aulas, también las inactivas, ordenadas por nombre:
+
+```
+GET /api/aulas
+
+200
+[{ "id": 1, "nombre": "Aula 101", "capacidad": 30, "activa": true }]
+```
+
+| Código | Cuándo |
+|---|---|
+| 401 | No hay sesión |
+| 500 | Error inesperado del servidor |
+
+## Variables de entorno
+
+Se copian de `server/.env.example` a `server/.env`, que no se sube al repositorio.
+
+| Variable | Para qué sirve | Ejemplo |
+|---|---|---|
+| `PORT` | Puerto del servidor | `3000` |
+| `DATABASE_URL` | Conexión a PostgreSQL | `postgresql://usuario:clave@localhost:5432/reservafesc` |
+| `SESSION_SECRET` | Firma la cookie de sesión. Sin ella el servidor no arranca | Texto largo al azar |
+| `URL_PUBLICA` | Dirección que se abre en el navegador | `http://localhost:5173` |
+| `GOOGLE_CLIENT_ID` y `GOOGLE_CLIENT_SECRET` | Credenciales de Google Cloud | |
+| `DOMINIO_PERMITIDO` | Dominio de los correos que pueden entrar | `fesc.edu.co` |
+| `ADMIN_CORREO` | Correo del primer administrador, para los datos de prueba | |
+
+### Credenciales de Google
+
+1. En Google Cloud Console, crear un proyecto y configurar la pantalla de consentimiento en modo de prueba, con los correos del equipo como usuarios de prueba.
+2. Crear credenciales OAuth de tipo «Aplicación web» con esta URI de redirección: `http://localhost:5173/auth/google/callback`.
+3. Copiar el ID y el secreto en `server/.env`.
+
+La URI usa el puerto 5173, el del cliente, porque Vite pasa `/api` y `/auth` al servidor. Así el navegador ve una sola dirección.
+
+## Pruebas
+
+`npm test`, dentro de `server/`. Las que necesitan base de datos se omiten si falta `DATABASE_URL_PRUEBAS`.
+
+**Esa base se vacía en cada ejecución: no debe ser la de desarrollo.** Con Docker, en PowerShell:
+
+```
+docker run -d --rm --name reservafesc-pruebas -e POSTGRES_USER=test -e POSTGRES_PASSWORD=test -e POSTGRES_DB=reservafesc_test -p 5433:5432 postgres:16
+$env:DATABASE_URL_PRUEBAS = "postgresql://test:test@localhost:5433/reservafesc_test"
+$env:DATABASE_URL = $env:DATABASE_URL_PRUEBAS
+npx prisma migrate deploy
+npm test
+```
+
+Al terminar, cerrar esa terminal: ahí `DATABASE_URL` sigue apuntando a la base de pruebas.
+
+Las pruebas simulan solo la respuesta de Google. El `state`, la sesión, la cookie y la base son los reales, y no existe ninguna ruta que salte el ingreso.
