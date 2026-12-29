@@ -193,6 +193,25 @@ nav a[aria-current="page"] {
   color: var(--color-primario);
 }
 
+/* ===== 8. Sesión y menú por rol (HU-03, HU-04) ===== */
+nav ul {
+  flex-wrap: wrap;
+}
+
+.sesion {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem var(--espacio);
+  font-size: 0.875rem;
+}
+
+.sesion .boton {
+  border: 0;
+  font-family: inherit;
+  cursor: pointer;
+}
+
 .estadisticas {
   max-width: 64rem;
   margin: 2rem auto;

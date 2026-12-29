@@ -178,3 +178,9 @@ Copia este bloque, pégalo debajo de tu nombre y llénalo:
 - **Qué respondió (resumen):** escribió el flujo con `state`, la sesión en PostgreSQL, `GET /api/yo`, la pantalla de ingreso, las pruebas y `docs/backend.md`.
 - **Qué verifiqué o corregí:** la IA ejecutó las pruebas en un PostgreSQL temporal con Google simulado. (pendiente: ingreso real con una cuenta `@fesc.edu.co`, lo hace Juan David)
 - **Qué aprendí:** (pendiente: lo escribe Juan David)
+
+#### 2026-12-28 · Claude Code · Semáforo: Verde
+- **Qué pregunté:** que desarrollara mis tareas #86 y #87: cerrar sesión, menú y permisos por rol.
+- **Qué respondió (resumen):** agregó `POST /auth/salir`, el proveedor de sesión y las rutas protegidas en React, el menú por rol y una prueba que recorre la tabla de permisos.
+- **Qué verifiqué o corregí:** la IA probó los tres roles contra un PostgreSQL temporal. (pendiente: mi revisión en local)
+- **Qué aprendí:** (pendiente: lo escribe Juan David)

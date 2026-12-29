@@ -1,0 +1,63 @@
+import request from "supertest";
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
+import app from "../src/app.js";
+import prisma from "../src/datos/prisma.js";
+import { hayBase, limpiarBase, sesionDe } from "./ayudante.js";
+
+const RANGO = "?desde=2027-01-01&hasta=2027-01-31";
+
+// Tabla de permisos de la especificación, con las rutas que ya existen.
+// Cada historia agrega aquí las suyas: [acción, método, ruta, roles que pueden].
+const PERMISOS = [
+  ["Consultar quién soy", "get", "/api/yo", ["estudiante", "docente", "administrador"]],
+  ["Ver la ocupación", "get", `/api/estadisticas/ocupacion${RANGO}`, ["docente", "administrador"]],
+  ["Ver las reservas por día", "get", `/api/estadisticas/por-dia${RANGO}`, ["docente", "administrador"]],
+  ["Ver la tasa de aprobación", "get", `/api/estadisticas/aprobacion${RANGO}`, ["administrador"]],
+  ["Ver el top de uso", "get", `/api/estadisticas/top${RANGO}`, ["administrador"]],
+  ["Exportar a CSV", "get", `/api/estadisticas/exportar.csv${RANGO}`, ["administrador"]],
+];
+
+beforeEach(() => {
+  vi.spyOn(console, "log").mockImplementation(() => {});
+});
+afterEach(() => vi.restoreAllMocks());
+
+test.each(PERMISOS)("sin sesión da 401: %s", async (_accion, metodo, ruta) => {
+  expect((await request(app)[metodo](ruta)).status).toBe(401);
+});
+
+describe.skipIf(!hayBase)("con sesión", () => {
+  beforeEach(limpiarBase);
+
+  test.each(["estudiante", "docente", "administrador"])("permisos del rol %s", async (rol) => {
+    const { agente } = await sesionDe(rol);
+    for (const [accion, metodo, ruta, roles] of PERMISOS) {
+      const { status } = await agente[metodo](ruta);
+      expect({ accion, status }).toEqual({ accion, status: roles.includes(rol) ? 200 : 403 });
+    }
+  });
+
+  test("el rol se lee de la base: un cambio vale desde la petición siguiente", async () => {
+    const { agente, usuario } = await sesionDe("docente");
+    const ruta = `/api/estadisticas/ocupacion${RANGO}`;
+    expect((await agente.get(ruta)).status).toBe(200);
+    await prisma.usuarios.update({ where: { id: usuario.id }, data: { rol: "estudiante" } });
+    expect((await agente.get(ruta)).status).toBe(403);
+  });
+
+  test("cerrar sesión la borra en el servidor: la cookie copiada tampoco sirve", async () => {
+    const { agente, cookie } = await sesionDe("estudiante");
+    expect((await request(app).get("/api/yo").set("Cookie", cookie)).status).toBe(200);
+
+    const salida = await agente.post("/auth/salir");
+    expect(salida.status).toBe(204);
+    expect(salida.headers["set-cookie"][0]).toMatch(/^sesion=;.*Expires=Thu, 01 Jan 1970/);
+    expect(await prisma.sesiones.count()).toBe(0);
+    expect((await agente.get("/api/yo")).status).toBe(401);
+    expect((await request(app).get("/api/yo").set("Cookie", cookie)).status).toBe(401);
+  });
+
+  test("cerrar sin sesión no falla", async () => {
+    expect((await request(app).post("/auth/salir")).status).toBe(204);
+  });
+});

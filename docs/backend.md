@@ -36,11 +36,31 @@ La cookie `sesion` es `httpOnly` y `SameSite=Lax`, y dura 8 horas. Solo lleva un
 
 La sesión no guarda el rol. En cada petición, `cargarUsuario` lee el usuario de la base: un cambio de rol o una desactivación valen desde la petición siguiente.
 
+`POST /auth/salir` borra la sesión en el servidor y la cookie, y responde 204. Una copia de la cookie deja de servir.
+
 `GET /api/yo` devuelve `id`, `nombre`, `correo` y `rol`, o 401 sin sesión:
 
 ```json
 { "id": 3, "nombre": "Ana", "correo": "ana@fesc.edu.co", "rol": "estudiante" }
 ```
+
+## Autorización
+
+`exigirSesion` responde 401 si no hay sesión. `exigirRol("docente", "administrador")` responde además 403 si el rol no está en la lista. Se ponen en cada ruta, antes del controlador:
+
+```js
+rutas.get("/ocupacion", exigirRol("docente", "administrador"), ocupacion);
+```
+
+| Ruta | Estudiante | Docente | Administrador |
+|---|---|---|---|
+| `GET /api/yo` | Sí | Sí | Sí |
+| `GET /api/estadisticas/ocupacion` y `por-dia` | No | Sí | Sí |
+| `GET /api/estadisticas/aprobacion`, `top` y `exportar.csv` | No | No | Sí |
+
+`server/pruebas/permisos.test.js` recorre esta tabla con los tres roles y sin sesión. **Cada ruta nueva se agrega a las dos.**
+
+El cliente también oculta lo que el rol no puede usar (`client/src/permisos.js`), pero solo como ayuda: quien protege los datos es el servidor.
 
 ## Variables de entorno
 

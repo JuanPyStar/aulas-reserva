@@ -46,6 +46,11 @@ export async function volverDeGoogle(req, res) {
   }
 }
 
+export async function salir(req, res) {
+  await promisify(req.session.destroy).call(req.session);
+  res.clearCookie("sesion").status(204).end();
+}
+
 export function yo(req, res) {
   const { id, nombre, correo, rol } = req.usuario;
   res.json({ id, nombre, correo, rol });

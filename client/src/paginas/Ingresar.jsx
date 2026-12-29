@@ -1,4 +1,5 @@
-import { useSearchParams } from 'react-router'
+import { Navigate, useSearchParams } from 'react-router'
+import { useSesion } from '../sesion.js'
 
 // El servidor vuelve a /ingresar?error=código cuando no puede abrir la sesión.
 const MENSAJES = {
@@ -10,6 +11,9 @@ const MENSAJES = {
 function Ingresar() {
   const [parametros] = useSearchParams()
   const codigo = parametros.get('error')
+  const { usuario } = useSesion()
+
+  if (usuario) return <Navigate to="/" replace />
 
   return (
     <section className="tarjeta login">
