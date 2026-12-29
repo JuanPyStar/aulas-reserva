@@ -8,13 +8,14 @@ const nombres = (rol) => menuDe(rol).map((pantalla) => pantalla.nombre)
 test('el menú cambia según el rol', () => {
   assert.deepEqual(nombres('estudiante'), ['Aulas', 'Reservar'])
   assert.deepEqual(nombres('docente'), ['Aulas', 'Reservar', 'Estadísticas'])
-  assert.deepEqual(nombres('administrador'), ['Aulas', 'Reservar', 'Estadísticas'])
+  assert.deepEqual(nombres('administrador'), ['Aulas', 'Reservar', 'Estadísticas', 'Usuarios'])
   assert.deepEqual(nombres('otro'), [])
 })
 
 test('una ruta escrita a mano respeta el rol', () => {
   assert.equal(puedeAbrir('estudiante', '/estadisticas'), false)
   assert.equal(puedeAbrir('estudiante', '/Estadisticas/'), false)
+  assert.equal(puedeAbrir('docente', '/usuarios'), false)
   assert.equal(puedeAbrir('docente', '/estadisticas/'), true)
   assert.equal(puedeAbrir('estudiante', '/'), true)
 })

@@ -7,6 +7,7 @@ import { yo } from "./controladores/ingreso.js";
 import ingreso from "./rutas/ingreso.js";
 import salud from "./rutas/salud.js";
 import estadisticas from "./rutas/estadisticas.js";
+import usuarios from "./rutas/usuarios.js";
 import openapi from "./rutas/openapi.js";
 
 const app = express();
@@ -22,6 +23,7 @@ app.use("/api/salud", salud);
 app.use(sesion, cargarUsuario);
 app.use("/auth", ingreso);
 app.get("/api/yo", exigirSesion, yo);
+app.use("/api/usuarios", usuarios);
 app.use("/api/estadisticas", estadisticas);
 app.use("/api/docs", openapi);
 

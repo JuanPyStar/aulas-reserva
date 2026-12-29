@@ -184,3 +184,9 @@ Copia este bloque, pégalo debajo de tu nombre y llénalo:
 - **Qué respondió (resumen):** agregó `POST /auth/salir`, el proveedor de sesión y las rutas protegidas en React, el menú por rol y una prueba que recorre la tabla de permisos.
 - **Qué verifiqué o corregí:** la IA probó los tres roles contra un PostgreSQL temporal. (pendiente: mi revisión en local)
 - **Qué aprendí:** (pendiente: lo escribe Juan David)
+
+#### 2026-12-28 · Claude Code · Semáforo: Verde
+- **Qué pregunté:** que desarrollara mi tarea #88: usuarios y cambio de rol.
+- **Qué respondió (resumen):** agregó la lista de usuarios, el cambio de rol con RN-08 dentro de una transacción, la pantalla y las pruebas.
+- **Qué verifiqué o corregí:** la IA probó diez veces seguidas dos cambios simultáneos en un PostgreSQL temporal: siempre quedó un administrador. (pendiente: mi revisión en local)
+- **Qué aprendí:** (pendiente: lo escribe Juan David)

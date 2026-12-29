@@ -62,6 +62,44 @@ const documento = {
         },
       },
     },
+    "/usuarios": {
+      get: {
+        summary: "Listar los usuarios con su rol",
+        description: "Solo administrador.",
+        responses: {
+          200: { description: "Lista con id, correo, nombre, rol y activo, ordenada por nombre." },
+          401: { description: "Debe iniciar sesión." },
+          403: { description: "El rol de la sesión no tiene permiso." },
+        },
+      },
+    },
+    "/usuarios/{id}/rol": {
+      patch: {
+        summary: "Cambiar el rol de un usuario",
+        description: "Solo administrador. No permite quitar el último administrador activo (RN-08).",
+        parameters: [{ name: "id", in: "path", required: true, schema: { type: "integer" } }],
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": {
+              schema: {
+                type: "object",
+                required: ["rol"],
+                properties: { rol: { type: "string", enum: ["estudiante", "docente", "administrador"] } },
+              },
+            },
+          },
+        },
+        responses: {
+          200: { description: "El usuario con su nuevo rol." },
+          400: { description: "El id o el rol no son válidos." },
+          401: { description: "Debe iniciar sesión." },
+          403: { description: "El rol de la sesión no tiene permiso." },
+          404: { description: "El usuario no existe." },
+          409: { description: "Es el último administrador." },
+        },
+      },
+    },
     "/estadisticas/ocupacion": {
       get: {
         summary: "Consultar ocupación por aula y franja",

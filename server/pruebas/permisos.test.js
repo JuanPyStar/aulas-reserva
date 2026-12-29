@@ -7,9 +7,12 @@ import { hayBase, limpiarBase, sesionDe } from "./ayudante.js";
 const RANGO = "?desde=2027-01-01&hasta=2027-01-31";
 
 // Tabla de permisos de la especificación, con las rutas que ya existen.
-// Cada historia agrega aquí las suyas: [acción, método, ruta, roles que pueden].
+// Cada historia agrega aquí las suyas: [acción, método, ruta, roles que pueden, respuesta si no es 200].
 const PERMISOS = [
   ["Consultar quién soy", "get", "/api/yo", ["estudiante", "docente", "administrador"]],
+  ["Ver los usuarios", "get", "/api/usuarios", ["administrador"]],
+  // Sin cuerpo: quien tiene permiso llega a la validación y recibe 400, sin cambiar nada.
+  ["Cambiar un rol", "patch", "/api/usuarios/1/rol", ["administrador"], 400],
   ["Ver la ocupación", "get", `/api/estadisticas/ocupacion${RANGO}`, ["docente", "administrador"]],
   ["Ver las reservas por día", "get", `/api/estadisticas/por-dia${RANGO}`, ["docente", "administrador"]],
   ["Ver la tasa de aprobación", "get", `/api/estadisticas/aprobacion${RANGO}`, ["administrador"]],
@@ -31,9 +34,9 @@ describe.skipIf(!hayBase)("con sesión", () => {
 
   test.each(["estudiante", "docente", "administrador"])("permisos del rol %s", async (rol) => {
     const { agente } = await sesionDe(rol);
-    for (const [accion, metodo, ruta, roles] of PERMISOS) {
+    for (const [accion, metodo, ruta, roles, exito = 200] of PERMISOS) {
       const { status } = await agente[metodo](ruta);
-      expect({ accion, status }).toEqual({ accion, status: roles.includes(rol) ? 200 : 403 });
+      expect({ accion, status }).toEqual({ accion, status: roles.includes(rol) ? exito : 403 });
     }
   });
 

@@ -55,12 +55,33 @@ rutas.get("/ocupacion", exigirRol("docente", "administrador"), ocupacion);
 | Ruta | Estudiante | Docente | Administrador |
 |---|---|---|---|
 | `GET /api/yo` | Sí | Sí | Sí |
+| `GET /api/usuarios` y `PATCH /api/usuarios/:id/rol` | No | No | Sí |
 | `GET /api/estadisticas/ocupacion` y `por-dia` | No | Sí | Sí |
 | `GET /api/estadisticas/aprobacion`, `top` y `exportar.csv` | No | No | Sí |
 
 `server/pruebas/permisos.test.js` recorre esta tabla con los tres roles y sin sesión. **Cada ruta nueva se agrega a las dos.**
 
 El cliente también oculta lo que el rol no puede usar (`client/src/permisos.js`), pero solo como ayuda: quien protege los datos es el servidor.
+
+## Usuarios
+
+`GET /api/usuarios` devuelve la lista ordenada por nombre. `PATCH /api/usuarios/:id/rol` cambia un rol:
+
+```
+PATCH /api/usuarios/3/rol
+{ "rol": "docente" }
+
+200
+{ "id": 3, "correo": "ana@fesc.edu.co", "nombre": "Ana", "rol": "docente", "activo": true }
+```
+
+| Código | Cuándo |
+|---|---|
+| 400 | El `id` o el `rol` no son válidos |
+| 404 | El usuario no existe |
+| 409 | Es el último administrador activo (RN-08) |
+
+Para RN-08, el cambio va en una transacción que primero bloquea las filas de los administradores activos (`SELECT ... FOR UPDATE`). Si dos administradores se quitan el rol al mismo tiempo, el segundo cambio espera al primero, ve que solo queda uno y recibe 409.
 
 ## Variables de entorno
 
