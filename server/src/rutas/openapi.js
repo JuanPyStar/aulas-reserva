@@ -24,6 +24,36 @@ const documento = {
         responses: { 200: { description: "Servidor disponible." } },
       },
     },
+    "/auth/google": {
+      servers: [{ url: "/" }],
+      get: {
+        summary: "Ingresar con Google",
+        description: "Pública. La abre el navegador, no se llama con fetch.",
+        responses: { 302: { description: "Lleva a Google o, si falla, a /ingresar?error=google." } },
+      },
+    },
+    "/auth/google/callback": {
+      servers: [{ url: "/" }],
+      get: {
+        summary: "Regreso de Google",
+        description: "Pública. Comprueba state, el correo verificado y el dominio (RN-09), crea el usuario si no existe y abre la sesión.",
+        parameters: [
+          { name: "state", in: "query", required: true, schema: { type: "string" } },
+          { name: "code", in: "query", schema: { type: "string" } },
+          { name: "error", in: "query", schema: { type: "string" } },
+        ],
+        responses: { 302: { description: "Lleva a / con la sesión abierta, o a /ingresar?error=dominio, inactivo, cancelado o google." } },
+      },
+    },
+    "/yo": {
+      get: {
+        summary: "Consultar quién tiene la sesión abierta",
+        responses: {
+          200: { description: "id, nombre, correo y rol." },
+          401: { description: "Debe iniciar sesión." },
+        },
+      },
+    },
     "/estadisticas/ocupacion": {
       get: {
         summary: "Consultar ocupación por aula y franja",

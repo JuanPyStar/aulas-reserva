@@ -5,7 +5,7 @@ import { defineConfig } from 'vite'
 export default defineConfig({
   plugins: [react()],
   server: {
-    // Las llamadas a /api van al servidor de Express: así la cookie de sesión funciona en local.
-    proxy: { '/api': 'http://localhost:3000' },
+    // Las llamadas a /api y /auth van al servidor de Express: así la cookie de sesión funciona en local.
+    proxy: { '/api': 'http://localhost:3000', '/auth': 'http://localhost:3000' },
   },
 })
