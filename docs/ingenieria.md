@@ -16,6 +16,8 @@ HU-17 usa reservas aprobadas. El porcentaje por aula es:
 
 El detalle por franja usa reservas aprobadas en esa franja divididas entre los días calendario inclusivos del rango. Se incluyen aulas sin reservas con 0 %. Los rangos se validan antes de consultar.
 
+La pantalla muestra la misma ocupación en un gráfico por aula y en una tabla accesible con el detalle por franja.
+
 ## Listado de aulas
 
 HU-05 separa `GET /api/aulas` en ruta, controlador, servicio y datos. Requiere sesión y devuelve `id`, `nombre`, `capacidad`, `ubicacion` y `activa`, ordenadas por nombre. Incluye las aulas inactivas; la tarjeta indica su estado. Ya no existe el campo `libre`, porque la ocupación depende del aula, la fecha y la franja.
