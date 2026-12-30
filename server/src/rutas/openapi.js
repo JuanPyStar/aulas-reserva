@@ -82,6 +82,20 @@ const documento = {
         },
       },
     },
+    "/reservas/{id}/cancelar": {
+      patch: {
+        summary: "Cancelar una reserva propia",
+        description: "Requiere sesión. Solo pendientes o aprobadas, hasta el mismo día de uso (RN-06). Conserva decidida_por y decidida_en.",
+        parameters: [{ name: "id", in: "path", required: true, schema: { type: "integer" } }],
+        responses: {
+          200: { description: "La reserva cancelada." },
+          400: { description: "El id no es válido." },
+          401: { description: "Debe iniciar sesión." },
+          404: { description: "La reserva no existe o es de otra persona." },
+          409: { description: "Ya está rechazada o cancelada, o su fecha pasó." },
+        },
+      },
+    },
     "/reservas/mias": {
       get: {
         summary: "Consultar mis reservas",

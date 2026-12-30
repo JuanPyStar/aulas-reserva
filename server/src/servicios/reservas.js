@@ -1,12 +1,27 @@
 import { buscarAula } from "../datos/aulas.js";
-import { buscarReservasDe, FRANJAS, insertarReserva } from "../datos/reservas.js";
+import { buscarReservaDe, buscarReservasDe, FRANJAS, insertarReserva, marcarCancelada } from "../datos/reservas.js";
 import { ErrorApi } from "../middleware/errores.js";
 import { esEnteroPositivo } from "./aulas.js";
 import { fechaValida, hoyEnColombia } from "./fechas.js";
 
+// La fecha se envía como AAAA-MM-DD, sin hora.
+const conFecha = (reserva) => ({ ...reserva, fecha: reserva.fecha.toISOString().slice(0, 10) });
+
 export async function misReservas(usuarioId) {
-  const reservas = await buscarReservasDe(usuarioId);
-  return reservas.map((reserva) => ({ ...reserva, fecha: reserva.fecha.toISOString().slice(0, 10) }));
+  return (await buscarReservasDe(usuarioId)).map(conFecha);
+}
+
+// RN-06. El mismo día todavía se puede cancelar.
+export async function cancelarReserva(usuarioId, id) {
+  if (!esEnteroPositivo(id)) throw new ErrorApi(400, "La reserva indicada no es válida.");
+  try {
+    return conFecha(await marcarCancelada(usuarioId, id, new Date(hoyEnColombia())));
+  } catch (error) {
+    if (error.code !== "P2025") throw error;
+    // Una reserva ajena responde igual que una que no existe.
+    if (!(await buscarReservaDe(usuarioId, id))) throw new ErrorApi(404, "La reserva no existe.");
+    throw new ErrorApi(409, "Solo se puede cancelar una reserva pendiente o aprobada cuya fecha no haya pasado.");
+  }
 }
 
 export async function solicitarReserva(usuarioId, cuerpo) {
@@ -30,10 +45,9 @@ export async function solicitarReserva(usuarioId, cuerpo) {
   }
 
   try {
-    const reserva = await insertarReserva({
+    return conFecha(await insertarReserva({
       usuario_id: usuarioId, aula_id, fecha: new Date(fecha), franja, personas, motivo,
-    });
-    return { ...reserva, fecha };
+    }));
   } catch (error) {
     // RN-02 la decide el índice único: consultar antes no sirve si dos personas la piden a la vez.
     if (error.code === "P2002") throw new ErrorApi(409, "El aula ya está reservada en esa fecha y franja.");

@@ -23,3 +23,13 @@ HU-05 separa `GET /api/aulas` en ruta, controlador, servicio y datos. Requiere s
 HU-06 filtra en el cliente la lista ya cargada (son pocas aulas): por parte del nombre, sin distinguir mayúsculas, y por capacidad mínima. Los dos filtros se combinan.
 
 HU-11: solo el administrador crea y edita aulas. El nombre no se repite (409) sin distinguir mayúsculas, la capacidad es un entero mayor que 0 y desactivar solo cambia `activa`: no hay borrado (RN-07).
+
+## Cancelación de reservas
+
+RN-06 permite cancelar mientras «la fecha no haya pasado». El equipo decidió que el mismo día de uso todavía se puede.
+
+- **Alternativas:** permitirlo solo hasta el día anterior, o hasta la hora de inicio de la franja.
+- **Razón:** es lo que dice la regla, y avisar el mismo día aún libera el aula en el sistema. Llegar hasta la hora de inicio exigiría comparar horas, y la regla solo habla de la fecha.
+- **Límite conocido:** el mismo día se puede cancelar aunque la franja ya haya terminado.
+
+El día se calcula con la hora de Colombia. Al cancelar se conservan `decidida_por` y `decidida_en`, porque los usa la tasa de aprobación.

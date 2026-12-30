@@ -105,6 +105,12 @@ Copia este bloque, pégalo debajo de tu nombre y llénalo:
 - **Qué verifiqué o corregí:** (pendiente: lo escribe Manuel). La IA ejecutó las pruebas en un PostgreSQL temporal, entre ellas que un usuario no ve las reservas de otro, y revisó la pantalla en el navegador, también a 390 px y sin reservas.
 - **Qué aprendí:** (pendiente: lo escribe Manuel)
 
+### 2026-12-30 · Claude Code · Semáforo: Verde
+- **Qué pregunté:** que siguiera con la HU-09 (#94): cancelar una reserva, con confirmación y pruebas, en una rama que saliera de la de la HU-08.
+- **Qué respondió (resumen):** agregó `PATCH /api/reservas/:id/cancelar` y el botón «Cancelar» en «Mis reservas», que pregunta antes. Las condiciones de RN-06 van en el mismo `UPDATE` y se conservan `decidida_por` y `decidida_en`.
+- **Qué verifiqué o corregí:** (pendiente: lo escribe Manuel). La IA ejecutó las pruebas en un PostgreSQL temporal y probó el botón en el navegador. Ahí vio que un error quedaba fuera de la vista al cancelar una reserva del final de la lista, y lo corrigió.
+- **Qué aprendí:** (pendiente: lo escribe Manuel)
+
 ## Juan David Jáuregui
 
 ### Laboratorio 1 (Día 1: Git y GitHub)

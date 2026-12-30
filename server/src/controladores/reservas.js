@@ -1,4 +1,4 @@
-import { misReservas, solicitarReserva } from "../servicios/reservas.js";
+import { cancelarReserva, misReservas, solicitarReserva } from "../servicios/reservas.js";
 
 // El solicitante sale de la sesión: un usuario_id enviado en el cuerpo se ignora.
 export async function crear(req, res) {
@@ -7,4 +7,8 @@ export async function crear(req, res) {
 
 export async function listarMias(req, res) {
   res.json(await misReservas(req.usuario.id));
+}
+
+export async function cancelar(req, res) {
+  res.json(await cancelarReserva(req.usuario.id, Number(req.params.id)));
 }
