@@ -101,7 +101,8 @@ function Estadisticas() {
       {datos.porDia && (
         <article>
           <h2>Reservas por día</h2>
-          <div className="grafico" aria-label="Reservas por día">
+          {/* La tabla de abajo da los mismos datos a los lectores de pantalla. */}
+          <div className="grafico" aria-hidden="true">
             {datos.porDia.dias.map((dia) => (
               <div className="barra-contenedor" key={dia.fecha}>
                 <span className="barra" style={{ height: `${(dia.reservas / maxDia) * 100}%` }} title={`${dia.fecha}: ${dia.reservas}`} />
