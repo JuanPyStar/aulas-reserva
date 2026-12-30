@@ -71,6 +71,53 @@ describe.skipIf(!hayBase)("reservas", () => {
     }
   });
 
+  const decidir = (quien, id, estado) => quien.patch(`/api/reservas/${id}/decision`).send({ estado });
+
+  test.each(["aprobada", "rechazada"])("RN-05: %s guarda quién y cuándo, y el solicitante lo ve", async (estado) => {
+    const { agente: administrador, usuario: admin } = await sesionDe("administrador");
+    const { body } = await pedir();
+    const antes = Date.now();
+    expect((await decidir(administrador, body.id, estado)).status).toBe(200);
+
+    const guardada = await prisma.reservas.findFirst();
+    expect(guardada).toMatchObject({ estado, decidida_por: admin.id, usuario_id: usuario.id });
+    expect(guardada.decidida_en.getTime()).toBeGreaterThanOrEqual(antes);
+    expect(guardada.decidida_en.getTime()).toBeLessThanOrEqual(Date.now());
+    expect((await agente.get("/api/reservas/mias")).body[0].estado).toBe(estado);
+  });
+
+  test.each(["aprobada", "rechazada", "cancelada"])("RN-05: una reserva %s ya no se decide", async (estado) => {
+    const { agente: administrador } = await sesionDe("administrador");
+    const { body } = await pedir();
+    await prisma.reservas.updateMany({ data: { estado } });
+    for (const decision of ["aprobada", "rechazada"]) {
+      expect((await decidir(administrador, body.id, decision)).status).toBe(409);
+    }
+    expect(await prisma.reservas.findFirst()).toMatchObject({ estado, decidida_por: null, decidida_en: null });
+  });
+
+  test("RN-05: de dos decisiones simultáneas vale una sola", async () => {
+    const { agente: administrador } = await sesionDe("administrador");
+    const { body } = await pedir();
+    const respuestas = await Promise.all([
+      decidir(administrador, body.id, "aprobada"), decidir(administrador, body.id, "rechazada"),
+    ]);
+    expect(respuestas.map((r) => r.status).sort()).toEqual([200, 409]);
+    const valida = respuestas.find((r) => r.status === 200);
+    expect((await prisma.reservas.findFirst()).estado).toBe(valida.body.estado);
+  });
+
+  test("RN-05: solo decide un administrador, y solo aprobada o rechazada", async () => {
+    const { agente: administrador } = await sesionDe("administrador");
+    const { body } = await pedir();
+    expect((await decidir(agente, body.id, "aprobada")).status).toBe(403);
+    for (const estado of ["pendiente", "cancelada", "otro", undefined]) {
+      expect((await decidir(administrador, body.id, estado)).status).toBe(400);
+    }
+    expect((await decidir(administrador, 999999, "aprobada")).status).toBe(404);
+    expect((await prisma.reservas.findFirst()).estado).toBe("pendiente");
+  });
+
   const cancelar = (id, quien = agente) => quien.patch(`/api/reservas/${id}/cancelar`);
 
   test("RN-06: al cancelar, la franja se puede volver a reservar", async () => {

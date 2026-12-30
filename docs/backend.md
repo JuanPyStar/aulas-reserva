@@ -57,7 +57,7 @@ rutas.get("/ocupacion", exigirRol("docente", "administrador"), ocupacion);
 | `GET /api/yo` | Sí | Sí | Sí |
 | `GET /api/aulas` | Sí | Sí | Sí |
 | `POST /api/aulas` y `PATCH /api/aulas/:id` | No | No | Sí |
-| `GET /api/reservas?estado=` | No | No | Sí |
+| `GET /api/reservas?estado=` y `PATCH /api/reservas/:id/decision` | No | No | Sí |
 | `GET /api/reservas/mias` | Sí | Sí | Sí |
 | `POST /api/reservas` | Sí | Sí | Sí |
 | `PATCH /api/reservas/:id/cancelar` | Solo las propias | Solo las propias | Solo las propias |
@@ -182,6 +182,26 @@ GET /api/reservas?estado=pendiente
 | 400 | Falta `estado` o no es uno de los cuatro |
 | 401 | No hay sesión |
 | 403 | No es administrador |
+
+`PATCH /api/reservas/:id/decision` aprueba o rechaza una reserva pendiente (RN-05). Solo para el administrador, que queda registrado en `decidida_por`:
+
+```
+PATCH /api/reservas/31/decision
+{ "estado": "aprobada" }
+
+200
+{ "id": 31, "aula_id": 1, "fecha": "2027-03-01", "franja": "F08_10", "personas": 20, "motivo": "Trabajo en grupo", "estado": "aprobada", "decidida_por": 1, "decidida_en": "2026-12-31T15:00:00.000Z" }
+```
+
+| Código | Cuándo |
+|---|---|
+| 400 | El `id` no es válido o `estado` no es `aprobada` ni `rechazada` |
+| 401 | No hay sesión |
+| 403 | No es administrador |
+| 404 | La reserva no existe |
+| 409 | Ya no está pendiente: otra persona la decidió o el solicitante la canceló |
+
+Que siga pendiente se comprueba en el mismo `UPDATE`: de dos decisiones simultáneas vale la primera, y la segunda recibe 409.
 
 ## Variables de entorno
 
