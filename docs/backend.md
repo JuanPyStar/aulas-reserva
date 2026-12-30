@@ -57,6 +57,7 @@ rutas.get("/ocupacion", exigirRol("docente", "administrador"), ocupacion);
 | `GET /api/yo` | Sí | Sí | Sí |
 | `GET /api/aulas` | Sí | Sí | Sí |
 | `POST /api/aulas` y `PATCH /api/aulas/:id` | No | No | Sí |
+| `GET /api/reservas?estado=` | No | No | Sí |
 | `GET /api/reservas/mias` | Sí | Sí | Sí |
 | `POST /api/reservas` | Sí | Sí | Sí |
 | `PATCH /api/reservas/:id/cancelar` | Solo las propias | Solo las propias | Solo las propias |
@@ -166,6 +167,21 @@ Solo da error si no hay sesión (401).
 | 409 | Ya está rechazada o cancelada, o su fecha pasó |
 
 Conserva `decidida_por` y `decidida_en`. Las condiciones van en el mismo `UPDATE`: si un administrador la decide a la vez, un cambio no pisa al otro.
+
+`GET /api/reservas?estado=pendiente` devuelve las reservas de todos en ese estado, ordenadas por fecha y franja. Solo para el administrador. Si no hay ninguna, devuelve una lista vacía.
+
+```
+GET /api/reservas?estado=pendiente
+
+200
+[{ "id": 31, "aula_id": 1, "fecha": "2027-03-01", "franja": "F08_10", "personas": 20, "motivo": "Trabajo en grupo", "estado": "pendiente", "aula": { "nombre": "A103" }, "usuario": { "nombre": "Ana", "correo": "ana@fesc.edu.co" } }]
+```
+
+| Código | Cuándo |
+|---|---|
+| 400 | Falta `estado` o no es uno de los cuatro |
+| 401 | No hay sesión |
+| 403 | No es administrador |
 
 ## Variables de entorno
 

@@ -1,9 +1,6 @@
 import { useState } from 'react'
 import { pedirApi, useApi } from '../api.js'
-import { FRANJAS } from '../franjas.js'
-
-// La fecha llega sin hora: con UTC en los dos lados no se corre el día.
-const formato = new Intl.DateTimeFormat('es-CO', { dateStyle: 'long', timeZone: 'UTC' })
+import { textoCuando } from '../franjas.js'
 
 function MisReservas() {
   const { datos, error, cargando } = useApi('/reservas/mias')
@@ -43,7 +40,7 @@ function MisReservas() {
         <ul className="usuarios">
           {datos.map(({ id, aula, fecha, franja, ...reserva }) => {
             const estado = canceladas.includes(id) ? 'cancelada' : reserva.estado
-            const cuando = `${formato.format(new Date(fecha))} · ${FRANJAS[franja]}`
+            const cuando = textoCuando(fecha, franja)
             return (
               <li key={id} className="tarjeta">
                 <div>

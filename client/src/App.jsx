@@ -7,6 +7,7 @@ import Ingresar from './paginas/Ingresar.jsx'
 import MisReservas from './paginas/MisReservas.jsx'
 import NoEncontrada from './paginas/NoEncontrada.jsx'
 import Reservar from './paginas/Reservar.jsx'
+import ReservasPendientes from './paginas/ReservasPendientes.jsx'
 import Estadisticas from './paginas/Estadisticas.jsx'
 import Usuarios from './paginas/Usuarios.jsx'
 
@@ -20,6 +21,7 @@ function App() {
           <Route path="reservar" element={<Reservar />} />
           <Route path="mis-reservas" element={<MisReservas />} />
           <Route path="estadisticas" element={<Estadisticas />} />
+          <Route path="admin/reservas" element={<ReservasPendientes />} />
           <Route path="admin/aulas" element={<AdminAulas />} />
           <Route path="usuarios" element={<Usuarios />} />
         </Route>

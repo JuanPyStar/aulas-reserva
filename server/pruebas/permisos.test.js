@@ -16,6 +16,7 @@ const PERMISOS = [
   ["Solicitar una reserva", "post", "/api/reservas", ["estudiante", "docente", "administrador"], 400],
   ["Ver mis reservas", "get", "/api/reservas/mias", ["estudiante", "docente", "administrador"]],
   ["Cancelar una reserva", "patch", "/api/reservas/abc/cancelar", ["estudiante", "docente", "administrador"], 400],
+  ["Ver las reservas pendientes", "get", "/api/reservas?estado=pendiente", ["administrador"]],
   ["Consultar quién soy", "get", "/api/yo", ["estudiante", "docente", "administrador"]],
   ["Ver los usuarios", "get", "/api/usuarios", ["administrador"]],
   // Sin cuerpo: quien tiene permiso llega a la validación y recibe 400, sin cambiar nada.
