@@ -82,6 +82,16 @@ const documento = {
         },
       },
     },
+    "/reservas/mias": {
+      get: {
+        summary: "Consultar mis reservas",
+        description: "Requiere sesión. Solo las de quien tiene la sesión, en cualquier estado, ordenadas por fecha y franja.",
+        responses: {
+          200: { description: "Lista de reservas con el nombre del aula. Vacía si no tiene." },
+          401: { description: "Debe iniciar sesión." },
+        },
+      },
+    },
     "/reservas": {
       post: {
         summary: "Solicitar una reserva",

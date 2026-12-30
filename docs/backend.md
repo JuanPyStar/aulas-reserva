@@ -57,6 +57,7 @@ rutas.get("/ocupacion", exigirRol("docente", "administrador"), ocupacion);
 | `GET /api/yo` | Sí | Sí | Sí |
 | `GET /api/aulas` | Sí | Sí | Sí |
 | `POST /api/aulas` y `PATCH /api/aulas/:id` | No | No | Sí |
+| `GET /api/reservas/mias` | Sí | Sí | Sí |
 | `POST /api/reservas` | Sí | Sí | Sí |
 | `GET /api/usuarios` y `PATCH /api/usuarios/:id/rol` | No | No | Sí |
 | `GET /api/estadisticas/ocupacion` y `por-dia` | No | Sí | Sí |
@@ -142,6 +143,17 @@ POST /api/reservas
 | 409 | El aula ya tiene una reserva pendiente o aprobada en esa fecha y franja (RN-02) |
 
 RN-02 no se consulta antes de guardar: dos personas podrían ver la franja libre al mismo tiempo. La decide el índice único `reservas_activa_unica`; el error `P2002` de Prisma se convierte en 409.
+
+`GET /api/reservas/mias` devuelve las reservas de quien tiene la sesión, en cualquier estado, ordenadas por fecha y franja. Si no tiene, devuelve una lista vacía. No recibe ningún usuario: así nadie puede pedir las de otro.
+
+```
+GET /api/reservas/mias
+
+200
+[{ "id": 31, "aula_id": 1, "fecha": "2027-03-01", "franja": "F08_10", "personas": 20, "motivo": "Trabajo en grupo", "estado": "aprobada", "aula": { "nombre": "A103" } }]
+```
+
+Solo da error si no hay sesión (401).
 
 ## Variables de entorno
 

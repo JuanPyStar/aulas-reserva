@@ -5,6 +5,7 @@ const TODOS = ['estudiante', 'docente', 'administrador']
 export const PANTALLAS = [
   { ruta: '/', nombre: 'Aulas', roles: TODOS },
   { ruta: '/reservar', nombre: 'Reservar', roles: TODOS },
+  { ruta: '/mis-reservas', nombre: 'Mis reservas', roles: TODOS },
   { ruta: '/estadisticas', nombre: 'Estadísticas', roles: ['docente', 'administrador'] },
   { ruta: '/admin/aulas', nombre: 'Administrar aulas', roles: ['administrador'] },
   { ruta: '/usuarios', nombre: 'Usuarios', roles: ['administrador'] },

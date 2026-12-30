@@ -1,8 +1,13 @@
 import { buscarAula } from "../datos/aulas.js";
-import { FRANJAS, insertarReserva } from "../datos/reservas.js";
+import { buscarReservasDe, FRANJAS, insertarReserva } from "../datos/reservas.js";
 import { ErrorApi } from "../middleware/errores.js";
 import { esEnteroPositivo } from "./aulas.js";
 import { fechaValida, hoyEnColombia } from "./fechas.js";
+
+export async function misReservas(usuarioId) {
+  const reservas = await buscarReservasDe(usuarioId);
+  return reservas.map((reserva) => ({ ...reserva, fecha: reserva.fecha.toISOString().slice(0, 10) }));
+}
 
 export async function solicitarReserva(usuarioId, cuerpo) {
   const { aula_id, fecha, franja, personas } = cuerpo ?? {};
