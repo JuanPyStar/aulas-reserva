@@ -27,8 +27,17 @@ export function buscarReservasPorEstado(estado) {
   });
 }
 
-export function buscarReservaDe(usuarioId, id) {
-  return prisma.reservas.findFirst({ where: { id, usuario_id: usuarioId }, select: { id: true } });
+export function buscarReserva(filtro) {
+  return prisma.reservas.findFirst({ where: filtro, select: { id: true } });
+}
+
+// Solo si sigue pendiente, en el mismo UPDATE: de dos decisiones a la vez, vale la primera.
+export function guardarDecision(id, estado, administradorId) {
+  return prisma.reservas.update({
+    where: { id, estado: "pendiente" },
+    data: { estado, decidida_por: administradorId, decidida_en: new Date() },
+    select: { ...CAMPOS, decidida_por: true, decidida_en: true },
+  });
 }
 
 // Las condiciones van en el mismo UPDATE: si otra petición la decide a la vez, no se pisan.

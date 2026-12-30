@@ -1,6 +1,7 @@
 import { buscarAula } from "../datos/aulas.js";
 import {
-  buscarReservaDe, buscarReservasDe, buscarReservasPorEstado, ESTADOS, FRANJAS, insertarReserva, marcarCancelada,
+  buscarReserva, buscarReservasDe, buscarReservasPorEstado, ESTADOS, FRANJAS, guardarDecision, insertarReserva,
+  marcarCancelada,
 } from "../datos/reservas.js";
 import { ErrorApi } from "../middleware/errores.js";
 import { esEnteroPositivo } from "./aulas.js";
@@ -18,6 +19,21 @@ export async function listarReservas(estado) {
   return (await buscarReservasPorEstado(estado)).map(conFecha);
 }
 
+// RN-05: queda registrado quién decidió y cuándo.
+export async function decidirReserva(administradorId, id, estado) {
+  if (!esEnteroPositivo(id)) throw new ErrorApi(400, "La reserva indicada no es válida.");
+  if (estado !== "aprobada" && estado !== "rechazada") {
+    throw new ErrorApi(400, "La decisión debe ser aprobada o rechazada.");
+  }
+  try {
+    return conFecha(await guardarDecision(id, estado, administradorId));
+  } catch (error) {
+    if (error.code !== "P2025") throw error;
+    if (!(await buscarReserva({ id }))) throw new ErrorApi(404, "La reserva no existe.");
+    throw new ErrorApi(409, "La reserva ya no está pendiente.");
+  }
+}
+
 // RN-06. El mismo día todavía se puede cancelar.
 export async function cancelarReserva(usuarioId, id) {
   if (!esEnteroPositivo(id)) throw new ErrorApi(400, "La reserva indicada no es válida.");
@@ -26,7 +42,7 @@ export async function cancelarReserva(usuarioId, id) {
   } catch (error) {
     if (error.code !== "P2025") throw error;
     // Una reserva ajena responde igual que una que no existe.
-    if (!(await buscarReservaDe(usuarioId, id))) throw new ErrorApi(404, "La reserva no existe.");
+    if (!(await buscarReserva({ id, usuario_id: usuarioId }))) throw new ErrorApi(404, "La reserva no existe.");
     throw new ErrorApi(409, "Solo se puede cancelar una reserva pendiente o aprobada cuya fecha no haya pasado.");
   }
 }

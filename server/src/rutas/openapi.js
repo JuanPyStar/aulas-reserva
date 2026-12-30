@@ -82,6 +82,33 @@ const documento = {
         },
       },
     },
+    "/reservas/{id}/decision": {
+      patch: {
+        summary: "Aprobar o rechazar una reserva",
+        description: "Solo administrador. Solo si sigue pendiente. Guarda quién decidió y cuándo (RN-05).",
+        parameters: [{ name: "id", in: "path", required: true, schema: { type: "integer" } }],
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": {
+              schema: {
+                type: "object",
+                required: ["estado"],
+                properties: { estado: { type: "string", enum: ["aprobada", "rechazada"] } },
+              },
+            },
+          },
+        },
+        responses: {
+          200: { description: "La reserva con su nuevo estado, decidida_por y decidida_en." },
+          400: { description: "El id o el estado no son válidos." },
+          401: { description: "Debe iniciar sesión." },
+          403: { description: "El rol de la sesión no tiene permiso." },
+          404: { description: "La reserva no existe." },
+          409: { description: "La reserva ya no está pendiente." },
+        },
+      },
+    },
     "/reservas/{id}/cancelar": {
       patch: {
         summary: "Cancelar una reserva propia",

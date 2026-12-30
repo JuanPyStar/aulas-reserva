@@ -117,6 +117,12 @@ Copia este bloque, pégalo debajo de tu nombre y llénalo:
 - **Qué verifiqué o corregí:** (pendiente: lo escribe Manuel). La IA ejecutó las pruebas en un PostgreSQL temporal y revisó la pantalla en el navegador, también a 390 px. Con la sesión de un estudiante, la pantalla dice que no tiene permiso y la API responde 403.
 - **Qué aprendí:** (pendiente: lo escribe Manuel)
 
+### 2026-12-30 · Claude Code · Semáforo: Verde
+- **Qué pregunté:** que siguiera con la HU-13 (#96) en la misma rama: aprobar y rechazar reservas, con pruebas de RN-05.
+- **Qué respondió (resumen):** agregó `PATCH /api/reservas/:id/decision` y los botones «Aprobar» y «Rechazar», que preguntan antes. Guarda quién decidió y cuándo. Que siga pendiente se comprueba en el mismo `UPDATE`: si dos personas deciden a la vez, la segunda recibe 409.
+- **Qué verifiqué o corregí:** (pendiente: lo escribe Manuel). La IA ejecutó las pruebas en un PostgreSQL temporal y probó en el navegador aprobar, rechazar y decidir una reserva que ya se había decidido.
+- **Qué aprendí:** (pendiente: lo escribe Manuel)
+
 ## Juan David Jáuregui
 
 ### Laboratorio 1 (Día 1: Git y GitHub)

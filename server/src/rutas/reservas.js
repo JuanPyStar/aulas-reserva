@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { cancelar, crear, listar, listarMias } from "../controladores/reservas.js";
+import { cancelar, crear, decidir, listar, listarMias } from "../controladores/reservas.js";
 import { exigirRol, exigirSesion } from "../middleware/permisos.js";
 
 const rutas = Router();
@@ -7,6 +7,7 @@ const rutas = Router();
 rutas.get("/", exigirRol("administrador"), listar);
 rutas.get("/mias", exigirSesion, listarMias);
 rutas.post("/", exigirSesion, crear);
+rutas.patch("/:id/decision", exigirRol("administrador"), decidir);
 rutas.patch("/:id/cancelar", exigirSesion, cancelar);
 
 export default rutas;
