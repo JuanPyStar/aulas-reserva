@@ -117,12 +117,25 @@ function Estadisticas() {
         <article>
           <h2>Ocupación por aula y franja</h2>
           {datos.ocupacion.aulas.length === 0 ? <p>Sin datos</p> : (
-            <table>
-              <thead><tr><th>Aula</th><th>Ocupación</th><th>Detalle por franja</th></tr></thead>
-              <tbody>{datos.ocupacion.aulas.map((aula) => (
-                <tr key={aula.id}><td>{aula.nombre}</td><td>{aula.porcentaje}%</td><td>{aula.franjas.map((franja) => `${franja.franja}: ${franja.reservas} (${franja.porcentaje}%)`).join('; ')}</td></tr>
-              ))}</tbody>
-            </table>
+            <>
+              <div className="grafico-ocupacion" role="img" aria-label="Gráfico de ocupación por aula">
+                {datos.ocupacion.aulas.map((aula) => (
+                  <div className="barra-ocupacion-contenedor" key={aula.id}>
+                    <span className="porcentaje-ocupacion">{aula.porcentaje}%</span>
+                    <span className="area-barra-ocupacion">
+                      <span className="barra-ocupacion" style={{ height: `${aula.porcentaje}%` }} title={`${aula.nombre}: ${aula.porcentaje}%`} />
+                    </span>
+                    <span className="nombre-aula">{aula.nombre}</span>
+                  </div>
+                ))}
+              </div>
+              <table>
+                <thead><tr><th>Aula</th><th>Ocupación</th><th>Detalle por franja</th></tr></thead>
+                <tbody>{datos.ocupacion.aulas.map((aula) => (
+                  <tr key={aula.id}><td>{aula.nombre}</td><td>{aula.porcentaje}%</td><td>{aula.franjas.map((franja) => `${franja.franja}: ${franja.reservas} (${franja.porcentaje}%)`).join('; ')}</td></tr>
+                ))}</tbody>
+              </table>
+            </>
           )}
         </article>
       )}

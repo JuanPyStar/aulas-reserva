@@ -67,6 +67,12 @@ Copia este bloque, pégalo debajo de tu nombre y llénalo:
 
 ## Jostin Medina
 
+### 2026-12-30 · Copilot SDK en VS Code · Semáforo: Verde
+- **Qué pregunté:** que completara los pendientes de ocupación por aula, aprobación/cancelación y cobertura automática de las reglas RN-02 a RN-06.
+- **Qué respondió (resumen):** agregó el gráfico de ocupación junto a la tabla, pruebas de aprobación sin datos y aprobado/cancelado, y pruebas unitarias de las reglas de reserva.
+- **Qué verifiqué o corregí:** revisé el cálculo de porcentajes, la zona horaria de aprobación, los estados permitidos y ejecuté las pruebas del servidor y la compilación del cliente.
+- **Qué aprendí:** las pruebas de reglas deben reflejar las transiciones reales y no solo verificar constantes o rutas simuladas.
+
 ### 2026-12-28 · Copilot SDK en VS Code · Semáforo: Verde
 - **Qué pregunté:** que implementara las estadísticas abiertas asignadas a Jostin, sus pruebas, la documentación OpenAPI y el flujo de CI.
 - **Qué respondió (resumen):** creó los endpoints de ocupación, reservas por día, aprobación, top de uso y CSV; agregó la pantalla React, pruebas, OpenAPI, documentación y el workflow de pull requests.
