@@ -255,7 +255,7 @@ nav ul {
 .grafico {
   display: flex;
   align-items: end;
-  gap: 0.25rem;
+  gap: 1px;
   height: 12rem;
   overflow-x: auto;
   border-bottom: 1px solid var(--color-borde);
@@ -265,7 +265,9 @@ nav ul {
   display: flex;
   flex-direction: column;
   justify-content: end;
-  min-width: 2.5rem;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
   height: 100%;
   text-align: center;
 }
@@ -276,7 +278,54 @@ nav ul {
 }
 
 .fecha {
+  flex-shrink: 0;
+  align-self: center;
+  font-size: 0.625rem;
+  line-height: 1;
+  writing-mode: vertical-rl;
+}
+
+.grafico-ocupacion {
+  display: flex;
+  align-items: end;
+  gap: 1rem;
+  min-height: 12rem;
+  overflow-x: auto;
+  border-bottom: 1px solid var(--color-borde);
+}
+
+.barra-ocupacion-contenedor {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 5rem;
+  height: 12rem;
+}
+
+.area-barra-ocupacion {
+  display: flex;
+  align-items: end;
+  width: 3rem;
+  height: 8rem;
+}
+
+.barra-ocupacion {
+  width: 3rem;
+  min-height: 2px;
+  background: var(--color-primario);
+}
+
+.porcentaje-ocupacion {
   font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.nombre-aula {
+  max-width: 6rem;
+  padding-top: 0.25rem;
+  font-size: 0.75rem;
+  text-align: center;
+  overflow-wrap: anywhere;
 }
 
 .estadisticas table {
@@ -376,4 +425,44 @@ nav ul {
 
 .formulario .boton + .boton {
   margin-left: 0.5rem;
+}
+
+/* ===== 12. Celular y accesibilidad (HU-22) ===== */
+/* Foco visible en todo control, también en los que no tenían regla propia */
+:focus-visible {
+  outline: 2px solid var(--color-primario);
+  outline-offset: 2px;
+}
+
+/* Las tarjetas y celdas parten las palabras largas antes que ensanchar la página */
+main {
+  overflow-wrap: anywhere;
+}
+
+.boton:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.boton,
+nav a {
+  min-height: 2.75rem;
+}
+
+nav a {
+  display: inline-flex;
+  align-items: center;
+}
+
+@media (max-width: 480px) {
+  .estadisticas th,
+  .estadisticas td {
+    padding: 0.375rem;
+    font-size: 0.875rem;
+  }
+
+  .rango label,
+  .rango input {
+    width: 100%;
+  }
 }

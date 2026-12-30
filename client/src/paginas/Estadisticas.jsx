@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { pedirApi } from '../api.js'
+import MensajeError from '../MensajeError.jsx'
 import { useSesion } from '../sesion.js'
 
 function hoyLocal() {
@@ -58,10 +59,9 @@ function Estadisticas() {
 
   async function exportar() {
     const params = `?desde=${encodeURIComponent(desde)}&hasta=${encodeURIComponent(hasta)}`
+    setError('')
     try {
-      const respuesta = await fetch(`/api/estadisticas/exportar.csv${params}`)
-      if (!respuesta.ok) throw new Error('No se pudo exportar el rango seleccionado.')
-      const blob = await respuesta.blob()
+      const blob = await pedirApi(`/estadisticas/exportar.csv${params}`, { archivo: true })
       const url = URL.createObjectURL(blob)
       const enlace = document.createElement('a')
       enlace.href = url
@@ -87,7 +87,7 @@ function Estadisticas() {
           <button className="boton" type="button" onClick={() => void exportar()}>Descargar CSV</button>
         )}
       </form>
-      {error && <p role="alert" className="error">{error}</p>}
+      <MensajeError>{error}</MensajeError>
 
       {datos.aprobacion && (
         <article>
@@ -101,7 +101,8 @@ function Estadisticas() {
       {datos.porDia && (
         <article>
           <h2>Reservas por día</h2>
-          <div className="grafico" aria-label="Reservas por día">
+          {/* La tabla de abajo da los mismos datos a los lectores de pantalla. */}
+          <div className="grafico" aria-hidden="true">
             {datos.porDia.dias.map((dia) => (
               <div className="barra-contenedor" key={dia.fecha}>
                 <span className="barra" style={{ height: `${(dia.reservas / maxDia) * 100}%` }} title={`${dia.fecha}: ${dia.reservas}`} />
@@ -117,12 +118,25 @@ function Estadisticas() {
         <article>
           <h2>Ocupación por aula y franja</h2>
           {datos.ocupacion.aulas.length === 0 ? <p>Sin datos</p> : (
-            <table>
-              <thead><tr><th>Aula</th><th>Ocupación</th><th>Detalle por franja</th></tr></thead>
-              <tbody>{datos.ocupacion.aulas.map((aula) => (
-                <tr key={aula.id}><td>{aula.nombre}</td><td>{aula.porcentaje}%</td><td>{aula.franjas.map((franja) => `${franja.franja}: ${franja.reservas} (${franja.porcentaje}%)`).join('; ')}</td></tr>
-              ))}</tbody>
-            </table>
+            <>
+              <div className="grafico-ocupacion" role="img" aria-label="Gráfico de ocupación por aula">
+                {datos.ocupacion.aulas.map((aula) => (
+                  <div className="barra-ocupacion-contenedor" key={aula.id}>
+                    <span className="porcentaje-ocupacion">{aula.porcentaje}%</span>
+                    <span className="area-barra-ocupacion">
+                      <span className="barra-ocupacion" style={{ height: `${aula.porcentaje}%` }} title={`${aula.nombre}: ${aula.porcentaje}%`} />
+                    </span>
+                    <span className="nombre-aula">{aula.nombre}</span>
+                  </div>
+                ))}
+              </div>
+              <table>
+                <thead><tr><th>Aula</th><th>Ocupación</th><th>Detalle por franja</th></tr></thead>
+                <tbody>{datos.ocupacion.aulas.map((aula) => (
+                  <tr key={aula.id}><td>{aula.nombre}</td><td>{aula.porcentaje}%</td><td>{aula.franjas.map((franja) => `${franja.franja}: ${franja.reservas} (${franja.porcentaje}%)`).join('; ')}</td></tr>
+                ))}</tbody>
+              </table>
+            </>
           )}
         </article>
       )}

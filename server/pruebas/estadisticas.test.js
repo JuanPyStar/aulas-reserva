@@ -118,6 +118,23 @@ describe("endpoints de estadísticas", () => {
     expect(res.body).toMatchObject({ decididas: 3, aprobadas: 2, porcentaje: 66.7 });
   });
 
+  test("una reserva aprobada y luego cancelada sigue contando como decidida y aprobada", async () => {
+    prisma.reservas.findMany.mockResolvedValueOnce([{ estado: "aprobada" }]);
+    const aprobada = await request(appCon("administrador")).get("/api/estadisticas/aprobacion?desde=2027-01-01&hasta=2027-01-01");
+
+    prisma.reservas.findMany.mockResolvedValueOnce([{ estado: "cancelada" }]);
+    const cancelada = await request(appCon("administrador")).get("/api/estadisticas/aprobacion?desde=2027-01-01&hasta=2027-01-01");
+
+    expect(aprobada.body).toMatchObject({ decididas: 1, aprobadas: 1, porcentaje: 100 });
+    expect(cancelada.body).toMatchObject({ decididas: 1, aprobadas: 1, porcentaje: 100 });
+  });
+
+  test("sin reservas decididas devuelve Sin datos sin porcentaje cero", async () => {
+    const res = await request(appCon("administrador")).get("/api/estadisticas/aprobacion?desde=2027-01-01&hasta=2027-01-01");
+
+    expect(res.body).toMatchObject({ decididas: 0, aprobadas: 0, porcentaje: null, mensaje: "Sin datos" });
+  });
+
   test("OpenAPI está disponible", async () => {
     const res = await request(appCon()).get("/api/docs/openapi.json");
     expect(res.status).toBe(200);

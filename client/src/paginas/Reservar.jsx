@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { pedirApi, useApi } from '../api.js'
 import { FRANJAS } from '../franjas.js'
+import MensajeError from '../MensajeError.jsx'
 
 const DIA_MS = 86400000
 
@@ -45,7 +46,7 @@ function Reservar() {
       <title>ReservaFESC · Reservar un aula</title>
       <h1>Reservar un aula</h1>
       {cargando && <p role="status">Cargando aulas...</p>}
-      {error && <p role="alert" className="error">{error}</p>}
+      <MensajeError>{error}</MensajeError>
       {datos && activas.length === 0 && <p>No hay aulas disponibles para reservar.</p>}
       {activas.length > 0 && (
         <form className="formulario" key={enviadas} onSubmit={(evento) => void enviar(evento)}>
@@ -83,7 +84,7 @@ function Reservar() {
         </form>
       )}
       <p><output>{aviso && !aviso.error && aviso.texto}</output></p>
-      {aviso?.error && <p role="alert" className="error">{aviso.texto}</p>}
+      <MensajeError>{aviso?.error && aviso.texto}</MensajeError>
     </>
   )
 }
