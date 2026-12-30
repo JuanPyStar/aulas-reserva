@@ -206,6 +206,7 @@ const documento = {
     "/yo": {
       get: {
         summary: "Consultar quién tiene la sesión abierta",
+        description: "Requiere sesión. Devuelve los datos básicos del usuario leído de la base de datos.",
         responses: {
           200: { description: "id, nombre, correo y rol." },
           401: { description: "Debe iniciar sesión." },
@@ -306,6 +307,7 @@ const documento = {
     "/docs/openapi.json": {
       get: {
         summary: "Obtener esta especificación OpenAPI",
+        description: "Devuelve públicamente el documento OpenAPI usado por Swagger UI.",
         responses: { 200: { description: "Documento OpenAPI en formato JSON." } },
       },
     },

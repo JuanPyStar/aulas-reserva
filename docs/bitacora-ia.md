@@ -68,6 +68,12 @@ Copia este bloque, pégalo debajo de tu nombre y llénalo:
 ## Jostin Medina
 
 ### 2026-12-30 · Copilot SDK en VS Code · Semáforo: Verde
+- **Qué pregunté:** que completara la documentación OpenAPI asignada en el issue #103 y verificara el documento contra los endpoints reales.
+- **Qué respondió (resumen):** agregó pruebas que comprueban Swagger UI, el JSON OpenAPI, todas las operaciones de `/api` y el flujo de ingreso y salida.
+- **Qué verifiqué o corregí:** comparé el documento con las rutas registradas en el servidor y comprobé que cada operación tuviera resumen, descripción y respuestas.
+- **Qué aprendí:** una especificación OpenAPI debe probarse contra el servidor real, no solo abrirse para revisar el formato.
+
+### 2026-12-30 · Copilot SDK en VS Code · Semáforo: Verde
 - **Qué pregunté:** que completara los pendientes de ocupación por aula, aprobación/cancelación y cobertura automática de las reglas RN-02 a RN-06.
 - **Qué respondió (resumen):** agregó el gráfico de ocupación junto a la tabla, pruebas de aprobación sin datos y aprobado/cancelado, y pruebas unitarias de las reglas de reserva.
 - **Qué verifiqué o corregí:** revisé el cálculo de porcentajes, la zona horaria de aprobación, los estados permitidos y ejecuté las pruebas del servidor y la compilación del cliente.

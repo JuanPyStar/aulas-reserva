@@ -35,3 +35,9 @@ RN-06 permite cancelar mientras «la fecha no haya pasado». El equipo decidió 
 - **Límite conocido:** el mismo día se puede cancelar aunque la franja ya haya terminado.
 
 El día se calcula con la hora de Colombia. Al cancelar se conservan `decidida_por` y `decidida_en`, porque los usa la tasa de aprobación.
+
+## Documentación OpenAPI
+
+La especificación completa está disponible en `GET /api/docs/openapi.json` y Swagger UI en `GET /api/docs`. La lista incluye las rutas de salud, ingreso, aulas, reservas, usuarios y estadísticas, con método, rol, entrada, respuestas y errores.
+
+Las pruebas verifican que Swagger responda HTML y que cada operación de la API real exista en el documento OpenAPI con resumen, descripción y respuestas.
