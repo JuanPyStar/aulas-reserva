@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { NavLink, Outlet } from 'react-router'
 import { menuDe } from './permisos.js'
 import { useSesion } from './sesion.js'
+import MensajeError from './MensajeError.jsx'
 
 function Diseno() {
   const { usuario, salir } = useSesion()
@@ -38,7 +39,7 @@ function Diseno() {
       </header>
 
       <main>
-        {error && <p role="alert" className="error">{error}</p>}
+        <MensajeError>{error}</MensajeError>
         <Outlet />
       </main>
 

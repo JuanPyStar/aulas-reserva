@@ -1,4 +1,5 @@
 import { Navigate, useSearchParams } from 'react-router'
+import MensajeError from '../MensajeError.jsx'
 import { useSesion } from '../sesion.js'
 
 // El servidor vuelve a /ingresar?error=código cuando no puede abrir la sesión.
@@ -11,7 +12,7 @@ const MENSAJES = {
 function Ingresar() {
   const [parametros] = useSearchParams()
   const codigo = parametros.get('error')
-  const { usuario } = useSesion()
+  const { usuario, vencida } = useSesion()
 
   if (usuario) return <Navigate to="/" replace />
 
@@ -19,11 +20,11 @@ function Ingresar() {
     <section className="tarjeta login">
       <title>ReservaFESC · Iniciar sesión</title>
       <h1>Iniciar sesión</h1>
-      {codigo && (
-        <p role="alert" className="error">
-          {MENSAJES[codigo] ?? 'No se pudo ingresar con Google. Intente de nuevo.'}
-        </p>
-      )}
+      <MensajeError>
+        {codigo
+          ? MENSAJES[codigo] ?? 'No se pudo ingresar con Google. Intente de nuevo.'
+          : vencida && 'Su sesión venció. Ingrese de nuevo.'}
+      </MensajeError>
       <p>Use su cuenta institucional de la FESC.</p>
       {/* Enlace normal y no <Link>: sale de la aplicación hacia el servidor. */}
       <a className="boton" href="/auth/google">Ingresar con Google</a>

@@ -238,3 +238,9 @@ Copia este bloque, pégalo debajo de tu nombre y llénalo:
 - **Qué respondió (resumen):** agregó `POST` y `PATCH` solo para el administrador, la pantalla de administración y pruebas de permisos, validación y nombre repetido.
 - **Qué verifiqué o corregí:** la IA corrió las pruebas en un PostgreSQL desechable y probó la pantalla en el navegador. (pendiente: mi revisión en local)
 - **Qué aprendí:** (pendiente: lo escribo)
+
+#### 2026-12-30 · Claude Code · Semáforo: Verde
+- **Qué pregunté:** que hiciera la HU-23 (#101): mensajes de error claros.
+- **Qué respondió (resumen):** agregó el componente `MensajeError`, los textos de error y el aviso de sesión vencida.
+- **Qué verifiqué o corregí:** la IA corrió lint, build y las pruebas, y probó en el navegador el servidor apagado y la sesión vencida. (pendiente: mi revisión en local)
+- **Qué aprendí:** (pendiente: lo escribo)

@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { pedirApi, useApi } from '../api.js'
 import { textoCuando } from '../franjas.js'
+import MensajeError from '../MensajeError.jsx'
 
 function ReservasPendientes() {
   const { datos, error, cargando } = useApi('/reservas?estado=pendiente')
@@ -33,9 +34,9 @@ function ReservasPendientes() {
       <title>ReservaFESC · Reservas pendientes</title>
       <h1>Reservas pendientes</h1>
       <p><output>{aviso && !aviso.error && aviso.texto}</output></p>
-      {aviso?.error && <p role="alert" className="error">{aviso.texto}</p>}
+      <MensajeError>{aviso?.error && aviso.texto}</MensajeError>
       {cargando && <p role="status">Cargando reservas...</p>}
-      {error && <p role="alert" className="error">{error}</p>}
+      <MensajeError>{error}</MensajeError>
       {pendientes?.length === 0 && <p>No hay reservas pendientes.</p>}
       {pendientes?.length > 0 && (
         <ul className="usuarios">

@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { pedirApi, useApi } from '../api.js'
+import MensajeError from '../MensajeError.jsx'
 
 function AdminAulas() {
   const { datos, error, cargando } = useApi('/aulas')
@@ -68,9 +69,9 @@ function AdminAulas() {
       </form>
 
       <p><output>{aviso && !aviso.error && aviso.texto}</output></p>
-      {aviso?.error && <p role="alert" className="error">{aviso.texto}</p>}
+      <MensajeError>{aviso?.error && aviso.texto}</MensajeError>
       {cargando && <p>Cargando aulas...</p>}
-      {error && <p role="alert" className="error">{error}</p>}
+      <MensajeError>{error}</MensajeError>
       <ul className="usuarios">
         {aulas.map((aula) => (
           <li key={aula.id} className="tarjeta">

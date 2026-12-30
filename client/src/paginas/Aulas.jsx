@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useApi } from '../api.js'
 import { filtrarAulas, textoContador } from '../filtroAulas.js'
+import MensajeError from '../MensajeError.jsx'
 
 function Aulas() {
   const { datos, error, cargando } = useApi('/aulas')
@@ -13,7 +14,7 @@ function Aulas() {
       <title>ReservaFESC · Aulas</title>
       <h1>Aulas disponibles</h1>
       {cargando && <p role="status">Cargando aulas...</p>}
-      {error && <p role="alert" className="error">{error}</p>}
+      <MensajeError>{error}</MensajeError>
       {datos?.length === 0 && <p>Todavía no hay aulas registradas.</p>}
       {datos?.length > 0 && (
         <>

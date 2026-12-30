@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { pedirApi, useApi } from '../api.js'
 import { useSesion } from '../sesion.js'
+import MensajeError from '../MensajeError.jsx'
 
 const ROLES = ['estudiante', 'docente', 'administrador']
 
@@ -34,9 +35,9 @@ function Usuarios() {
       <h1>Usuarios</h1>
       <p>El cambio de rol se guarda al escogerlo.</p>
       <p role="status">{aviso && !aviso.error && aviso.texto}</p>
-      {aviso?.error && <p role="alert" className="error">{aviso.texto}</p>}
+      <MensajeError>{aviso?.error && aviso.texto}</MensajeError>
       {cargando && <p>Cargando usuarios...</p>}
-      {error && <p role="alert" className="error">{error}</p>}
+      <MensajeError>{error}</MensajeError>
       {datos && (
         <ul className="usuarios">
           {datos.map((usuario) => (
