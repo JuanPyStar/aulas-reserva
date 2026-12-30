@@ -256,3 +256,9 @@ Copia este bloque, pégalo debajo de tu nombre y llénalo:
 - **Qué respondió (resumen):** ajustó el gráfico de estadísticas a 390 px, agregó foco visible y botones de 44 px, y cambió el rol de usuario para que se guarde con un botón.
 - **Qué verifiqué o corregí:** la IA corrió lint, build y las pruebas del cliente, y revisó en el navegador que las pantallas no se desplacen de lado a 390, 768 y 1280 px. (pendiente: Firefox y mi revisión en local)
 - **Qué aprendí:** (pendiente: lo escribo)
+
+#### 2026-12-30 · Claude Code · Semáforo: Verde
+- **Qué pregunté:** que escribiera mi documento de frontend (#106).
+- **Qué respondió (resumen):** creó `docs/frontend.md` a partir del código del cliente.
+- **Qué verifiqué o corregí:** la IA contrastó el documento con `App.jsx`, `permisos.js`, `api.js` y los estilos. (pendiente: mi revisión)
+- **Qué aprendí:** (pendiente: lo escribo)
