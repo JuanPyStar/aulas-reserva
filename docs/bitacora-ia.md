@@ -238,3 +238,9 @@ Copia este bloque, pégalo debajo de tu nombre y llénalo:
 - **Qué respondió (resumen):** agregó `POST` y `PATCH` solo para el administrador, la pantalla de administración y pruebas de permisos, validación y nombre repetido.
 - **Qué verifiqué o corregí:** la IA corrió las pruebas en un PostgreSQL desechable y probó la pantalla en el navegador. (pendiente: mi revisión en local)
 - **Qué aprendí:** (pendiente: lo escribo)
+
+#### 2026-12-30 · Claude Code · Semáforo: Verde
+- **Qué pregunté:** que escribiera mi documento de frontend (#106).
+- **Qué respondió (resumen):** creó `docs/frontend.md` a partir del código del cliente.
+- **Qué verifiqué o corregí:** la IA contrastó el documento con `App.jsx`, `permisos.js`, `api.js` y los estilos. (pendiente: mi revisión)
+- **Qué aprendí:** (pendiente: lo escribo)
