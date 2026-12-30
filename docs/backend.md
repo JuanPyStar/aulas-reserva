@@ -59,6 +59,7 @@ rutas.get("/ocupacion", exigirRol("docente", "administrador"), ocupacion);
 | `POST /api/aulas` y `PATCH /api/aulas/:id` | No | No | Sí |
 | `GET /api/reservas/mias` | Sí | Sí | Sí |
 | `POST /api/reservas` | Sí | Sí | Sí |
+| `PATCH /api/reservas/:id/cancelar` | Solo las propias | Solo las propias | Solo las propias |
 | `GET /api/usuarios` y `PATCH /api/usuarios/:id/rol` | No | No | Sí |
 | `GET /api/estadisticas/ocupacion` y `por-dia` | No | Sí | Sí |
 | `GET /api/estadisticas/aprobacion`, `top` y `exportar.csv` | No | No | Sí |
@@ -154,6 +155,17 @@ GET /api/reservas/mias
 ```
 
 Solo da error si no hay sesión (401).
+
+`PATCH /api/reservas/:id/cancelar` cancela una reserva propia (RN-06). No recibe cuerpo y devuelve la reserva con `estado` en `cancelada` (200). La franja queda libre.
+
+| Código | Cuándo |
+|---|---|
+| 400 | El `id` no es válido |
+| 401 | No hay sesión |
+| 404 | La reserva no existe o es de otra persona. Se responde igual para no revelar las ajenas |
+| 409 | Ya está rechazada o cancelada, o su fecha pasó |
+
+Conserva `decidida_por` y `decidida_en`. Las condiciones van en el mismo `UPDATE`: si un administrador la decide a la vez, un cambio no pisa al otro.
 
 ## Variables de entorno
 

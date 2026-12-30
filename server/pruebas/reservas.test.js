@@ -2,6 +2,7 @@ import request from "supertest";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import app from "../src/app.js";
 import prisma from "../src/datos/prisma.js";
+import { hoyEnColombia } from "../src/servicios/fechas.js";
 import { hayBase, limpiarBase, sesionDe } from "./ayudante.js";
 
 describe.skipIf(!hayBase)("reservas", () => {
@@ -48,6 +49,48 @@ describe.skipIf(!hayBase)("reservas", () => {
       ["A103", "2099-03-02", "F06_08", "pendiente"],
     ]);
     expect((await docente.get("/api/reservas/mias")).body.map((r) => r.fecha)).toEqual(["2099-03-05"]);
+  });
+
+  const cancelar = (id, quien = agente) => quien.patch(`/api/reservas/${id}/cancelar`);
+
+  test("RN-06: al cancelar, la franja se puede volver a reservar", async () => {
+    const { body } = await pedir();
+    const res = await cancelar(body.id);
+    expect(res.status).toBe(200);
+    expect(res.body).toEqual({ ...body, estado: "cancelada" });
+    expect((await pedir()).status).toBe(201);
+  });
+
+  test("RN-06: cancelar una aprobada conserva quién la decidió y cuándo", async () => {
+    const { body } = await pedir();
+    const decision = { decidida_por: usuario.id, decidida_en: new Date("2026-12-01T15:00:00Z") };
+    await prisma.reservas.update({ where: { id: body.id }, data: { estado: "aprobada", ...decision } });
+    expect((await cancelar(body.id)).status).toBe(200);
+    expect(await prisma.reservas.findFirst()).toMatchObject({ estado: "cancelada", ...decision });
+  });
+
+  test.each(["rechazada", "cancelada"])("RN-06: una reserva %s no se puede cancelar", async (estado) => {
+    const { body } = await pedir();
+    await prisma.reservas.updateMany({ data: { estado } });
+    expect((await cancelar(body.id)).status).toBe(409);
+    expect((await prisma.reservas.findFirst()).estado).toBe(estado);
+  });
+
+  test("RN-06: el mismo día se puede; si la fecha ya pasó, no", async () => {
+    const { body } = await pedir();
+    const hoy = new Date(hoyEnColombia());
+    await prisma.reservas.updateMany({ data: { fecha: new Date(hoy.getTime() - 86400000) } });
+    expect((await cancelar(body.id)).status).toBe(409);
+    await prisma.reservas.updateMany({ data: { fecha: hoy } });
+    expect((await cancelar(body.id)).status).toBe(200);
+  });
+
+  test("RN-06: solo la cancela quien la solicitó, ni siquiera un administrador", async () => {
+    const { agente: administrador } = await sesionDe("administrador");
+    const { body } = await pedir();
+    expect((await cancelar(body.id, administrador)).status).toBe(404);
+    expect((await cancelar(999999)).status).toBe(404);
+    expect((await prisma.reservas.findFirst()).estado).toBe("pendiente");
   });
 
   test("RN-02: un aula ocupada da 409, y otra franja no", async () => {
