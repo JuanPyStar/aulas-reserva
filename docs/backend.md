@@ -57,6 +57,7 @@ rutas.get("/ocupacion", exigirRol("docente", "administrador"), ocupacion);
 | `GET /api/yo` | Sí | Sí | Sí |
 | `GET /api/aulas` | Sí | Sí | Sí |
 | `POST /api/aulas` y `PATCH /api/aulas/:id` | No | No | Sí |
+| `POST /api/reservas` | Sí | Sí | Sí |
 | `GET /api/usuarios` y `PATCH /api/usuarios/:id/rol` | No | No | Sí |
 | `GET /api/estadisticas/ocupacion` y `por-dia` | No | Sí | Sí |
 | `GET /api/estadisticas/aprobacion`, `top` y `exportar.csv` | No | No | Sí |
@@ -118,6 +119,29 @@ PATCH /api/aulas/6
 | 409 | Ya existe un aula con ese nombre, sin distinguir mayúsculas |
 
 No hay borrado. Un aula desactivada conserva su historial (RN-07); el formulario de reserva (HU-07) solo debe ofrecer las activas.
+
+## Reservas
+
+`POST /api/reservas` solicita una reserva (201). Queda pendiente y a nombre de quien tiene la sesión; si el cuerpo trae `usuario_id` o `estado`, se ignoran:
+
+```
+POST /api/reservas
+{ "aula_id": 1, "fecha": "2027-03-01", "franja": "F08_10", "personas": 20, "motivo": "Trabajo en grupo" }
+
+201
+{ "id": 31, "aula_id": 1, "fecha": "2027-03-01", "franja": "F08_10", "personas": 20, "motivo": "Trabajo en grupo", "estado": "pendiente" }
+```
+
+| Código | Cuándo |
+|---|---|
+| 400 | La fecha no existe o no es posterior a hoy en Colombia (RN-03) |
+| 400 | Las personas no son un entero mayor que 0 o superan la capacidad (RN-04) |
+| 400 | La franja no existe, falta el motivo o tiene más de 200 caracteres |
+| 400 | El aula no existe o está desactivada (RN-07) |
+| 401 | No hay sesión |
+| 409 | El aula ya tiene una reserva pendiente o aprobada en esa fecha y franja (RN-02) |
+
+RN-02 no se consulta antes de guardar: dos personas podrían ver la franja libre al mismo tiempo. La decide el índice único `reservas_activa_unica`; el error `P2002` de Prisma se convierte en 409.
 
 ## Variables de entorno
 

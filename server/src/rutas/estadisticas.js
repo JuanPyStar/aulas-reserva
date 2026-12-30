@@ -2,10 +2,10 @@ import { Router } from "express";
 import prisma from "../datos/prisma.js";
 import { ErrorApi } from "../middleware/errores.js";
 import { exigirRol } from "../middleware/permisos.js";
+import { fechaValida } from "../servicios/fechas.js";
 
 const rutas = Router();
 const FRANJAS = ["F06_08", "F08_10", "F10_12", "F14_16", "F16_18", "F18_20", "F20_22"];
-const FECHA = /^\d{4}-\d{2}-\d{2}$/;
 const DIA_MS = 86400000;
 
 function rango(query) {
@@ -23,12 +23,6 @@ function rango(query) {
     hasta: new Date(diaSiguiente.getTime() - 1),
     dias: Math.round((diaSiguiente.getTime() - inicio.getTime()) / DIA_MS),
   };
-}
-
-function fechaValida(valor) {
-  if (!FECHA.test(valor)) return false;
-  const fecha = new Date(`${valor}T00:00:00.000Z`);
-  return Number.isFinite(fecha.getTime()) && fecha.toISOString().slice(0, 10) === valor;
 }
 
 function rangoColombia(desde, hasta) {

@@ -1,4 +1,5 @@
 import { Router } from "express";
+import { FRANJAS } from "../datos/reservas.js";
 
 const rutas = Router();
 const rangoParametros = [
@@ -78,6 +79,36 @@ const documento = {
           403: { description: "El rol de la sesión no tiene permiso." },
           404: { description: "El aula no existe." },
           409: { description: "Ya existe un aula con ese nombre." },
+        },
+      },
+    },
+    "/reservas": {
+      post: {
+        summary: "Solicitar una reserva",
+        description: "Requiere sesión. La reserva queda pendiente y a nombre de quien tiene la sesión.",
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": {
+              schema: {
+                type: "object",
+                required: ["aula_id", "fecha", "franja", "personas", "motivo"],
+                properties: {
+                  aula_id: { type: "integer" },
+                  fecha: { type: "string", format: "date", description: "Posterior a hoy en Colombia (RN-03)." },
+                  franja: { type: "string", enum: FRANJAS },
+                  personas: { type: "integer", minimum: 1, description: "No supera la capacidad del aula (RN-04)." },
+                  motivo: { type: "string", maxLength: 200 },
+                },
+              },
+            },
+          },
+        },
+        responses: {
+          201: { description: "La reserva creada, en estado pendiente." },
+          400: { description: "Algún dato no es válido o el aula está desactivada." },
+          401: { description: "Debe iniciar sesión." },
+          409: { description: "El aula ya está reservada en esa fecha y franja (RN-02)." },
         },
       },
     },

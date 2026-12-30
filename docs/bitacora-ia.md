@@ -93,6 +93,12 @@ Copia este bloque, pégalo debajo de tu nombre y llénalo:
 - **Qué verifiqué o corregí:** la IA no encontraba las franjas de RN-01 y proponía horarios inventados; le pasé la especificación y usó las reales, además del campo `ubicacion` que le faltaba. Las pruebas las ejecutó la IA en un PostgreSQL temporal: la segunda reserva activa igual falla y, con la primera cancelada, funciona.
 - **Qué aprendí:** (pendiente: lo escribe Manuel)
 
+### 2026-12-30 · Claude Code · Semáforo: Verde
+- **Qué pregunté:** que hiciera la HU-07 (#92): `POST /api/reservas`, el formulario en React, las pruebas y el PR.
+- **Qué respondió (resumen):** creó la ruta con sus capas, el formulario con las 7 franjas y `server/pruebas/reservas.test.js`. El 409 de RN-02 sale del índice único y no de una consulta previa. También movió `fechaValida` de las estadísticas a `server/src/servicios/fechas.js` para usarla en los dos lados.
+- **Qué verifiqué o corregí:** (pendiente: lo escribe Manuel). La IA ejecutó las pruebas en un PostgreSQL temporal y probó el formulario en el navegador, también a 390 px. Una prueba suya de RN-03 falló al principio porque la cookie vencía al cambiar el reloj, y la corrigió.
+- **Qué aprendí:** (pendiente: lo escribe Manuel)
+
 ## Juan David Jáuregui
 
 ### Laboratorio 1 (Día 1: Git y GitHub)

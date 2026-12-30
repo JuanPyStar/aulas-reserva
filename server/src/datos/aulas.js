@@ -6,6 +6,10 @@ export function buscarAulas() {
   return prisma.aulas.findMany({ select: CAMPOS, orderBy: { nombre: "asc" } });
 }
 
+export function buscarAula(id) {
+  return prisma.aulas.findUnique({ where: { id }, select: CAMPOS });
+}
+
 // El índice único distingue mayúsculas; para el usuario «a103» y «A103» son la misma aula.
 export function buscarPorNombre(nombre, excepto) {
   return prisma.aulas.findFirst({

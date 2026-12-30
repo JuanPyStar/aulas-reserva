@@ -2,7 +2,7 @@ import { buscarAulas, buscarPorNombre, guardarAula, insertarAula } from "../dato
 import { ErrorApi } from "../middleware/errores.js";
 
 const ENTERO_MAXIMO = 2147483647; // integer de PostgreSQL
-const esEnteroPositivo = (valor) => Number.isInteger(valor) && valor > 0 && valor <= ENTERO_MAXIMO;
+export const esEnteroPositivo = (valor) => Number.isInteger(valor) && valor > 0 && valor <= ENTERO_MAXIMO;
 const REPETIDO = "Ya existe un aula con ese nombre.";
 
 // Las reglas de las aulas van aquí. El listado muestra todas, también las inactivas.
