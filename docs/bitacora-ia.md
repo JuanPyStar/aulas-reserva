@@ -250,3 +250,9 @@ Copia este bloque, pégalo debajo de tu nombre y llénalo:
 - **Qué respondió (resumen):** agregó el componente `MensajeError`, los textos de error y el aviso de sesión vencida.
 - **Qué verifiqué o corregí:** la IA corrió lint, build y las pruebas, y probó en el navegador el servidor apagado y la sesión vencida. (pendiente: mi revisión en local)
 - **Qué aprendí:** (pendiente: lo escribo)
+
+#### 2026-12-30 · Claude Code · Semáforo: Verde
+- **Qué pregunté:** que hiciera la HU-22 (#102): uso desde el celular y accesibilidad.
+- **Qué respondió (resumen):** ajustó el gráfico de estadísticas a 390 px, agregó foco visible y botones de 44 px, y cambió el rol de usuario para que se guarde con un botón.
+- **Qué verifiqué o corregí:** la IA corrió lint, build y las pruebas del cliente, y revisó en el navegador que las pantallas no se desplacen de lado a 390, 768 y 1280 px. (pendiente: Firefox y mi revisión en local)
+- **Qué aprendí:** (pendiente: lo escribo)
