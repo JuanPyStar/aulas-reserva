@@ -6,9 +6,9 @@ import { menuDe, puedeAbrir } from '../src/permisos.js'
 const nombres = (rol) => menuDe(rol).map((pantalla) => pantalla.nombre)
 
 test('el menú cambia según el rol', () => {
-  assert.deepEqual(nombres('estudiante'), ['Aulas', 'Reservar'])
-  assert.deepEqual(nombres('docente'), ['Aulas', 'Reservar', 'Estadísticas'])
-  assert.deepEqual(nombres('administrador'), ['Aulas', 'Reservar', 'Estadísticas', 'Administrar aulas', 'Usuarios'])
+  assert.deepEqual(nombres('estudiante'), ['Aulas', 'Reservar', 'Mis reservas'])
+  assert.deepEqual(nombres('docente'), ['Aulas', 'Reservar', 'Mis reservas', 'Estadísticas'])
+  assert.deepEqual(nombres('administrador'), ['Aulas', 'Reservar', 'Mis reservas', 'Estadísticas', 'Administrar aulas', 'Usuarios'])
   assert.deepEqual(nombres('otro'), [])
 })
 

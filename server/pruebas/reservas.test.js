@@ -4,7 +4,7 @@ import app from "../src/app.js";
 import prisma from "../src/datos/prisma.js";
 import { hayBase, limpiarBase, sesionDe } from "./ayudante.js";
 
-describe.skipIf(!hayBase)("solicitar una reserva", () => {
+describe.skipIf(!hayBase)("reservas", () => {
   let agente, usuario, cookie, aula;
   beforeEach(async () => {
     vi.spyOn(console, "log").mockImplementation(() => {});
@@ -31,6 +31,23 @@ describe.skipIf(!hayBase)("solicitar una reserva", () => {
     expect(await prisma.reservas.findFirst()).toMatchObject({
       usuario_id: usuario.id, estado: "pendiente", decidida_por: null, fecha: new Date("2099-03-01"),
     });
+  });
+
+  test("mis reservas: solo las propias, por fecha y franja, con su estado", async () => {
+    const { agente: docente } = await sesionDe("docente");
+    await pedir({ fecha: "2099-03-02", franja: "F06_08" });
+    await pedir({ fecha: "2099-03-01", franja: "F20_22" });
+    await pedir({ fecha: "2099-03-01", franja: "F08_10" });
+    await pedir({ fecha: "2099-03-05" }, docente);
+    await prisma.reservas.updateMany({ where: { franja: "F20_22" }, data: { estado: "aprobada" } });
+
+    const { body } = await agente.get("/api/reservas/mias");
+    expect(body.map((r) => [r.aula.nombre, r.fecha, r.franja, r.estado])).toEqual([
+      ["A103", "2099-03-01", "F08_10", "pendiente"],
+      ["A103", "2099-03-01", "F20_22", "aprobada"],
+      ["A103", "2099-03-02", "F06_08", "pendiente"],
+    ]);
+    expect((await docente.get("/api/reservas/mias")).body.map((r) => r.fecha)).toEqual(["2099-03-05"]);
   });
 
   test("RN-02: un aula ocupada da 409, y otra franja no", async () => {

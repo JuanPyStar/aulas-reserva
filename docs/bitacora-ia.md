@@ -99,6 +99,12 @@ Copia este bloque, pégalo debajo de tu nombre y llénalo:
 - **Qué verifiqué o corregí:** (pendiente: lo escribe Manuel). La IA ejecutó las pruebas en un PostgreSQL temporal y probó el formulario en el navegador, también a 390 px. Una prueba suya de RN-03 falló al principio porque la cookie vencía al cambiar el reloj, y la corrigió.
 - **Qué aprendí:** (pendiente: lo escribe Manuel)
 
+### 2026-12-30 · Claude Code · Semáforo: Verde
+- **Qué pregunté:** que hiciera la HU-08 (#93): `GET /api/reservas/mias`, la pantalla «Mis reservas», la prueba y el PR.
+- **Qué respondió (resumen):** agregó la ruta, que toma el usuario de la sesión y no de un parámetro, y la pantalla con aula, fecha, franja y estado. La fecha se muestra en UTC para que no salga el día anterior.
+- **Qué verifiqué o corregí:** (pendiente: lo escribe Manuel). La IA ejecutó las pruebas en un PostgreSQL temporal, entre ellas que un usuario no ve las reservas de otro, y revisó la pantalla en el navegador, también a 390 px y sin reservas.
+- **Qué aprendí:** (pendiente: lo escribe Manuel)
+
 ## Juan David Jáuregui
 
 ### Laboratorio 1 (Día 1: Git y GitHub)

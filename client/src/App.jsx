@@ -4,6 +4,7 @@ import Protegida from './Protegida.jsx'
 import AdminAulas from './paginas/AdminAulas.jsx'
 import Aulas from './paginas/Aulas.jsx'
 import Ingresar from './paginas/Ingresar.jsx'
+import MisReservas from './paginas/MisReservas.jsx'
 import NoEncontrada from './paginas/NoEncontrada.jsx'
 import Reservar from './paginas/Reservar.jsx'
 import Estadisticas from './paginas/Estadisticas.jsx'
@@ -17,6 +18,7 @@ function App() {
         <Route element={<Protegida />}>
           <Route index element={<Aulas />} />
           <Route path="reservar" element={<Reservar />} />
+          <Route path="mis-reservas" element={<MisReservas />} />
           <Route path="estadisticas" element={<Estadisticas />} />
           <Route path="admin/aulas" element={<AdminAulas />} />
           <Route path="usuarios" element={<Usuarios />} />
