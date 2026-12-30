@@ -111,6 +111,12 @@ Copia este bloque, pégalo debajo de tu nombre y llénalo:
 - **Qué verifiqué o corregí:** (pendiente: lo escribe Manuel). La IA ejecutó las pruebas en un PostgreSQL temporal y probó el botón en el navegador. Ahí vio que un error quedaba fuera de la vista al cancelar una reserva del final de la lista, y lo corrigió.
 - **Qué aprendí:** (pendiente: lo escribe Manuel)
 
+### 2026-12-30 · Claude Code · Semáforo: Verde
+- **Qué pregunté:** que hiciera la HU-12 (#95): la bandeja de reservas pendientes para el administrador, con su prueba y el PR.
+- **Qué respondió (resumen):** agregó `GET /api/reservas?estado=pendiente`, solo para administrador, y la pantalla «Reservas pendientes» con aula, fecha, solicitante, personas y motivo. Pasó el texto de la fecha a `client/src/franjas.js` para usarlo también en «Mis reservas».
+- **Qué verifiqué o corregí:** (pendiente: lo escribe Manuel). La IA ejecutó las pruebas en un PostgreSQL temporal y revisó la pantalla en el navegador, también a 390 px. Con la sesión de un estudiante, la pantalla dice que no tiene permiso y la API responde 403.
+- **Qué aprendí:** (pendiente: lo escribe Manuel)
+
 ## Juan David Jáuregui
 
 ### Laboratorio 1 (Día 1: Git y GitHub)

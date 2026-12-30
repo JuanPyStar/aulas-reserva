@@ -51,6 +51,26 @@ describe.skipIf(!hayBase)("reservas", () => {
     expect((await docente.get("/api/reservas/mias")).body.map((r) => r.fecha)).toEqual(["2099-03-05"]);
   });
 
+  test("pendientes: las de todos, por fecha, con aula, solicitante y motivo", async () => {
+    const { agente: administrador } = await sesionDe("administrador");
+    const ruta = "/api/reservas?estado=pendiente";
+    expect((await administrador.get(ruta)).body).toEqual([]);
+
+    await pedir({ fecha: "2099-03-02", motivo: "Clase de refuerzo" });
+    await pedir({ fecha: "2099-03-01", motivo: "Reunión" }, administrador);
+    const { body: decidida } = await pedir({ fecha: "2099-03-03" });
+    await prisma.reservas.update({ where: { id: decidida.id }, data: { estado: "aprobada" } });
+
+    const { body } = await administrador.get(ruta);
+    expect(body.map((r) => [r.fecha, r.aula.nombre, r.usuario, r.motivo])).toEqual([
+      ["2099-03-01", "A103", { nombre: "administrador", correo: "administrador@fesc.edu.co" }, "Reunión"],
+      ["2099-03-02", "A103", { nombre: "estudiante", correo: "estudiante@fesc.edu.co" }, "Clase de refuerzo"],
+    ]);
+    for (const consulta of ["", "?estado=otro", "?estado=pendiente&estado=aprobada"]) {
+      expect((await administrador.get(`/api/reservas${consulta}`)).status).toBe(400);
+    }
+  });
+
   const cancelar = (id, quien = agente) => quien.patch(`/api/reservas/${id}/cancelar`);
 
   test("RN-06: al cancelar, la franja se puede volver a reservar", async () => {

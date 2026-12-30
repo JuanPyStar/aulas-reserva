@@ -8,3 +8,10 @@ export const FRANJAS = {
   F18_20: '18:00 a 20:00',
   F20_22: '20:00 a 22:00',
 }
+
+// La fecha llega sin hora: con UTC en los dos lados no se corre el día.
+const formato = new Intl.DateTimeFormat('es-CO', { dateStyle: 'long', timeZone: 'UTC' })
+
+export function textoCuando(fecha, franja) {
+  return `${formato.format(new Date(fecha))} · ${FRANJAS[franja]}`
+}

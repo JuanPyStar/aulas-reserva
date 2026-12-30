@@ -7,6 +7,7 @@ export const PANTALLAS = [
   { ruta: '/reservar', nombre: 'Reservar', roles: TODOS },
   { ruta: '/mis-reservas', nombre: 'Mis reservas', roles: TODOS },
   { ruta: '/estadisticas', nombre: 'Estadísticas', roles: ['docente', 'administrador'] },
+  { ruta: '/admin/reservas', nombre: 'Reservas pendientes', roles: ['administrador'] },
   { ruta: '/admin/aulas', nombre: 'Administrar aulas', roles: ['administrador'] },
   { ruta: '/usuarios', nombre: 'Usuarios', roles: ['administrador'] },
 ]

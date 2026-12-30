@@ -1,5 +1,7 @@
 import { buscarAula } from "../datos/aulas.js";
-import { buscarReservaDe, buscarReservasDe, FRANJAS, insertarReserva, marcarCancelada } from "../datos/reservas.js";
+import {
+  buscarReservaDe, buscarReservasDe, buscarReservasPorEstado, ESTADOS, FRANJAS, insertarReserva, marcarCancelada,
+} from "../datos/reservas.js";
 import { ErrorApi } from "../middleware/errores.js";
 import { esEnteroPositivo } from "./aulas.js";
 import { fechaValida, hoyEnColombia } from "./fechas.js";
@@ -9,6 +11,11 @@ const conFecha = (reserva) => ({ ...reserva, fecha: reserva.fecha.toISOString().
 
 export async function misReservas(usuarioId) {
   return (await buscarReservasDe(usuarioId)).map(conFecha);
+}
+
+export async function listarReservas(estado) {
+  if (!ESTADOS.includes(estado)) throw new ErrorApi(400, "Indique un estado válido.");
+  return (await buscarReservasPorEstado(estado)).map(conFecha);
 }
 
 // RN-06. El mismo día todavía se puede cancelar.

@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { FRANJAS } from "../datos/reservas.js";
+import { ESTADOS, FRANJAS } from "../datos/reservas.js";
 
 const rutas = Router();
 const rangoParametros = [
@@ -107,6 +107,17 @@ const documento = {
       },
     },
     "/reservas": {
+      get: {
+        summary: "Consultar las reservas de un estado",
+        description: "Solo administrador. Ordenadas por fecha y franja, con el aula y el solicitante.",
+        parameters: [{ name: "estado", in: "query", required: true, schema: { type: "string", enum: ESTADOS } }],
+        responses: {
+          200: { description: "Lista de reservas. Vacía si no hay ninguna." },
+          400: { description: "Falta el estado o no es válido." },
+          401: { description: "Debe iniciar sesión." },
+          403: { description: "El rol de la sesión no tiene permiso." },
+        },
+      },
       post: {
         summary: "Solicitar una reserva",
         description: "Requiere sesión. La reserva queda pendiente y a nombre de quien tiene la sesión.",
