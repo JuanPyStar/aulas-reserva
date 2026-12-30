@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { pedirApi } from '../api.js'
+import MensajeError from '../MensajeError.jsx'
 import { useSesion } from '../sesion.js'
 
 function hoyLocal() {
@@ -58,10 +59,9 @@ function Estadisticas() {
 
   async function exportar() {
     const params = `?desde=${encodeURIComponent(desde)}&hasta=${encodeURIComponent(hasta)}`
+    setError('')
     try {
-      const respuesta = await fetch(`/api/estadisticas/exportar.csv${params}`)
-      if (!respuesta.ok) throw new Error('No se pudo exportar el rango seleccionado.')
-      const blob = await respuesta.blob()
+      const blob = await pedirApi(`/estadisticas/exportar.csv${params}`, { archivo: true })
       const url = URL.createObjectURL(blob)
       const enlace = document.createElement('a')
       enlace.href = url
@@ -87,7 +87,7 @@ function Estadisticas() {
           <button className="boton" type="button" onClick={() => void exportar()}>Descargar CSV</button>
         )}
       </form>
-      {error && <p role="alert" className="error">{error}</p>}
+      <MensajeError>{error}</MensajeError>
 
       {datos.aprobacion && (
         <article>

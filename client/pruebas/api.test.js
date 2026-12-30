@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { pedirApi } from '../src/api.js'
+import { alVencerSesion, pedirApi } from '../src/api.js'
 
 const responder = (respuesta) => {
   globalThis.fetch = async () => respuesta
@@ -38,4 +38,21 @@ test('servidor apagado, respuesta vacía o que no es JSON', async () => {
   await assert.rejects(pedirApi('/x'), sinConexion)
   responder(new Response('<html>', { status: 200 }))
   await assert.rejects(pedirApi('/x'), sinConexion)
+})
+
+test('un 401 avisa que la sesión venció', async () => {
+  let avisos = 0
+  alVencerSesion(() => avisos++)
+  responder(Response.json({ error: 'Debe iniciar sesión.' }, { status: 401 }))
+  await assert.rejects(pedirApi('/x'), { estado: 401 })
+  responder(Response.json({ error: 'No tiene permiso.' }, { status: 403 }))
+  await assert.rejects(pedirApi('/x'), { estado: 403 })
+  assert.equal(avisos, 1)
+})
+
+test('archivo: true devuelve la descarga y conserva el error del servidor', async () => {
+  responder(new Response('a,b', { status: 200 }))
+  assert.equal(await (await pedirApi('/x', { archivo: true })).text(), 'a,b')
+  responder(Response.json({ error: 'El rango no es válido.' }, { status: 400 }))
+  await assert.rejects(pedirApi('/x', { archivo: true }), { message: 'El rango no es válido.' })
 })
