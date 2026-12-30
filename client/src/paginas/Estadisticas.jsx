@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { pedirApi } from '../api.js'
+import { useSesion } from '../sesion.js'
 
 function hoyLocal() {
   const hoy = new Date()
@@ -13,6 +14,7 @@ function haceDias(dias) {
 }
 
 function Estadisticas() {
+  const { usuario } = useSesion()
   const [desde, setDesde] = useState(haceDias(30))
   const [hasta, setHasta] = useState(hoyLocal())
   const [datos, setDatos] = useState({})
@@ -81,7 +83,9 @@ function Estadisticas() {
         <label>Desde <input type="date" value={desde} onChange={(e) => setDesde(e.target.value)} /></label>
         <label>Hasta <input type="date" value={hasta} onChange={(e) => setHasta(e.target.value)} /></label>
         <button className="boton" type="submit" disabled={cargando}>{cargando ? 'Consultando...' : 'Consultar'}</button>
-        <button className="boton" type="button" onClick={() => void exportar()}>Descargar CSV</button>
+        {usuario.rol === 'administrador' && (
+          <button className="boton" type="button" onClick={() => void exportar()}>Descargar CSV</button>
+        )}
       </form>
       {error && <p role="alert" className="error">{error}</p>}
 
@@ -118,7 +122,9 @@ function Estadisticas() {
                 {datos.ocupacion.aulas.map((aula) => (
                   <div className="barra-ocupacion-contenedor" key={aula.id}>
                     <span className="porcentaje-ocupacion">{aula.porcentaje}%</span>
-                    <span className="barra-ocupacion" style={{ height: `${aula.porcentaje}%` }} title={`${aula.nombre}: ${aula.porcentaje}%`} />
+                    <span className="area-barra-ocupacion">
+                      <span className="barra-ocupacion" style={{ height: `${aula.porcentaje}%` }} title={`${aula.nombre}: ${aula.porcentaje}%`} />
+                    </span>
                     <span className="nombre-aula">{aula.nombre}</span>
                   </div>
                 ))}

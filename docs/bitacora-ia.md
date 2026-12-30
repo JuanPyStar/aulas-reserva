@@ -99,6 +99,36 @@ Copia este bloque, pégalo debajo de tu nombre y llénalo:
 - **Qué verifiqué o corregí:** la IA no encontraba las franjas de RN-01 y proponía horarios inventados; le pasé la especificación y usó las reales, además del campo `ubicacion` que le faltaba. Las pruebas las ejecutó la IA en un PostgreSQL temporal: la segunda reserva activa igual falla y, con la primera cancelada, funciona.
 - **Qué aprendí:** (pendiente: lo escribe Manuel)
 
+### 2026-12-30 · Claude Code · Semáforo: Verde
+- **Qué pregunté:** que hiciera la HU-07 (#92): `POST /api/reservas`, el formulario en React, las pruebas y el PR.
+- **Qué respondió (resumen):** creó la ruta con sus capas, el formulario con las 7 franjas y `server/pruebas/reservas.test.js`. El 409 de RN-02 sale del índice único y no de una consulta previa. También movió `fechaValida` de las estadísticas a `server/src/servicios/fechas.js` para usarla en los dos lados.
+- **Qué verifiqué o corregí:** (pendiente: lo escribe Manuel). La IA ejecutó las pruebas en un PostgreSQL temporal y probó el formulario en el navegador, también a 390 px. Una prueba suya de RN-03 falló al principio porque la cookie vencía al cambiar el reloj, y la corrigió.
+- **Qué aprendí:** (pendiente: lo escribe Manuel)
+
+### 2026-12-30 · Claude Code · Semáforo: Verde
+- **Qué pregunté:** que hiciera la HU-08 (#93): `GET /api/reservas/mias`, la pantalla «Mis reservas», la prueba y el PR.
+- **Qué respondió (resumen):** agregó la ruta, que toma el usuario de la sesión y no de un parámetro, y la pantalla con aula, fecha, franja y estado. La fecha se muestra en UTC para que no salga el día anterior.
+- **Qué verifiqué o corregí:** (pendiente: lo escribe Manuel). La IA ejecutó las pruebas en un PostgreSQL temporal, entre ellas que un usuario no ve las reservas de otro, y revisó la pantalla en el navegador, también a 390 px y sin reservas.
+- **Qué aprendí:** (pendiente: lo escribe Manuel)
+
+### 2026-12-30 · Claude Code · Semáforo: Verde
+- **Qué pregunté:** que siguiera con la HU-09 (#94): cancelar una reserva, con confirmación y pruebas, en una rama que saliera de la de la HU-08.
+- **Qué respondió (resumen):** agregó `PATCH /api/reservas/:id/cancelar` y el botón «Cancelar» en «Mis reservas», que pregunta antes. Las condiciones de RN-06 van en el mismo `UPDATE` y se conservan `decidida_por` y `decidida_en`.
+- **Qué verifiqué o corregí:** (pendiente: lo escribe Manuel). La IA ejecutó las pruebas en un PostgreSQL temporal y probó el botón en el navegador. Ahí vio que un error quedaba fuera de la vista al cancelar una reserva del final de la lista, y lo corrigió.
+- **Qué aprendí:** (pendiente: lo escribe Manuel)
+
+### 2026-12-30 · Claude Code · Semáforo: Verde
+- **Qué pregunté:** que hiciera la HU-12 (#95): la bandeja de reservas pendientes para el administrador, con su prueba y el PR.
+- **Qué respondió (resumen):** agregó `GET /api/reservas?estado=pendiente`, solo para administrador, y la pantalla «Reservas pendientes» con aula, fecha, solicitante, personas y motivo. Pasó el texto de la fecha a `client/src/franjas.js` para usarlo también en «Mis reservas».
+- **Qué verifiqué o corregí:** (pendiente: lo escribe Manuel). La IA ejecutó las pruebas en un PostgreSQL temporal y revisó la pantalla en el navegador, también a 390 px. Con la sesión de un estudiante, la pantalla dice que no tiene permiso y la API responde 403.
+- **Qué aprendí:** (pendiente: lo escribe Manuel)
+
+### 2026-12-30 · Claude Code · Semáforo: Verde
+- **Qué pregunté:** que siguiera con la HU-13 (#96) en la misma rama: aprobar y rechazar reservas, con pruebas de RN-05.
+- **Qué respondió (resumen):** agregó `PATCH /api/reservas/:id/decision` y los botones «Aprobar» y «Rechazar», que preguntan antes. Guarda quién decidió y cuándo. Que siga pendiente se comprueba en el mismo `UPDATE`: si dos personas deciden a la vez, la segunda recibe 409.
+- **Qué verifiqué o corregí:** (pendiente: lo escribe Manuel). La IA ejecutó las pruebas en un PostgreSQL temporal y probó en el navegador aprobar, rechazar y decidir una reserva que ya se había decidido.
+- **Qué aprendí:** (pendiente: lo escribe Manuel)
+
 ## Juan David Jáuregui
 
 ### Laboratorio 1 (Día 1: Git y GitHub)
@@ -176,3 +206,41 @@ Copia este bloque, pégalo debajo de tu nombre y llénalo:
 - **Qué respondió (resumen):** probó cada carpeta de React con `npm ci`, `oxlint` y `vite build`, repitió las búsquedas de la guía y comparó los documentos con el código de `main`. En el sitio dijo que `favicon.ico` daba 404 y abrió el PR #75 para agregarlo.
 - **Qué verifiqué o corregí:** el 404 del favicon solo salía al pedir el archivo a mano. Chrome lo busca en la raíz del dominio y no en `/aulas-reserva/`, así que el archivo no arreglaba nada. Recargué el sitio con la pestaña Network abierta, no apareció ningún 404 y cerré el #75 sin fusionar. Aprobé #71 a #74 yo mismo en GitHub.
 - **Qué aprendí:** antes de arreglar un error hay que reproducirlo como lo vería un usuario; si no aparece al cargar la página, no hay nada que arreglar.
+
+### Proyecto final
+
+#### 2026-12-28 · Claude Code · Semáforo: Verde
+- **Qué pregunté:** que desarrollara mis tareas #84 y #85: ingreso con Google y solo cuentas institucionales.
+- **Qué respondió (resumen):** escribió el flujo con `state`, la sesión en PostgreSQL, `GET /api/yo`, la pantalla de ingreso, las pruebas y `docs/backend.md`.
+- **Qué verifiqué o corregí:** la IA ejecutó las pruebas en un PostgreSQL temporal con Google simulado. (pendiente: ingreso real con una cuenta `@fesc.edu.co`, lo hace Juan David)
+- **Qué aprendí:** (pendiente: lo escribe Juan David)
+
+#### 2026-12-28 · Claude Code · Semáforo: Verde
+- **Qué pregunté:** que desarrollara mis tareas #86 y #87: cerrar sesión, menú y permisos por rol.
+- **Qué respondió (resumen):** agregó `POST /auth/salir`, el proveedor de sesión y las rutas protegidas en React, el menú por rol y una prueba que recorre la tabla de permisos.
+- **Qué verifiqué o corregí:** la IA probó los tres roles contra un PostgreSQL temporal. (pendiente: mi revisión en local)
+- **Qué aprendí:** (pendiente: lo escribe Juan David)
+
+#### 2026-12-28 · Claude Code · Semáforo: Verde
+- **Qué pregunté:** que desarrollara mi tarea #88: usuarios y cambio de rol.
+- **Qué respondió (resumen):** agregó la lista de usuarios, el cambio de rol con RN-08 dentro de una transacción, la pantalla y las pruebas.
+- **Qué verifiqué o corregí:** la IA probó diez veces seguidas dos cambios simultáneos en un PostgreSQL temporal: siempre quedó un administrador. (pendiente: mi revisión en local)
+- **Qué aprendí:** (pendiente: lo escribe Juan David)
+
+#### 2026-12-28 · Claude Code · Semáforo: Amarillo
+- **Qué pregunté:** que hiciera la HU-05 (#89): `GET /api/aulas` por capas y la pantalla de tarjetas.
+- **Qué respondió (resumen):** escribió primero la prueba, luego las cuatro capas, la documentación OpenAPI y la pantalla con mensajes de carga, error y lista vacía. La probó en el navegador con los datos de la semilla y una sesión simulada, porque el ingreso aún no está en `main`.
+- **Qué verifiqué o corregí:** pedí el commit y el PR solo a mi nombre. Inicié sesión en GitHub para que la captura quedara en el PR #122 y revisé con la IA qué faltaba: pasan `server`, `client` y SonarCloud; falta la aprobación de un compañero.
+- **Qué aprendí:** una petición pasa por ruta, controlador, servicio y datos, y cada capa hace una sola cosa. El 401 lo pone `exigirSesion` antes de tocar la base. El campo `libre` no sirve, porque que un aula esté ocupada depende de la fecha y la franja.
+
+#### 2026-12-29 · Claude Code · Semáforo: Verde
+- **Qué pregunté:** que hiciera la HU-06 (#90): filtrar las aulas por nombre y capacidad mínima.
+- **Qué respondió (resumen):** agregó los dos filtros, el contador y el mensaje sin resultados, con pruebas de la función de filtrado.
+- **Qué verifiqué o corregí:** la IA corrió lint, build y las pruebas, y probó los filtros en el navegador a 375 px. (pendiente: mi revisión en local)
+- **Qué aprendí:** (pendiente: lo escribo)
+
+#### 2026-12-29 · Claude Code · Semáforo: Verde
+- **Qué pregunté:** que hiciera la HU-11 (#91): crear, editar y desactivar aulas.
+- **Qué respondió (resumen):** agregó `POST` y `PATCH` solo para el administrador, la pantalla de administración y pruebas de permisos, validación y nombre repetido.
+- **Qué verifiqué o corregí:** la IA corrió las pruebas en un PostgreSQL desechable y probó la pantalla en el navegador. (pendiente: mi revisión en local)
+- **Qué aprendí:** (pendiente: lo escribo)

@@ -18,6 +18,20 @@ El detalle por franja usa reservas aprobadas en esa franja divididas entre los d
 
 La pantalla muestra la misma ocupación en un gráfico por aula y en una tabla accesible con el detalle por franja.
 
-## Pruebas de reglas
+## Listado de aulas
 
-Las pruebas automáticas del servidor cubren RN-02 (duplicados activos), RN-03 (fecha posterior), RN-04 (personas válidas y capacidad), RN-05 (transición desde pendiente) y RN-06 (cancelación pendiente o aprobada hasta la fecha). También cubren los permisos de estudiante, docente y administrador, y el acceso sin sesión con un solo comando `npm test` dentro de `server/`.
+HU-05 separa `GET /api/aulas` en ruta, controlador, servicio y datos. Requiere sesión y devuelve `id`, `nombre`, `capacidad`, `ubicacion` y `activa`, ordenadas por nombre. Incluye las aulas inactivas; la tarjeta indica su estado. Ya no existe el campo `libre`, porque la ocupación depende del aula, la fecha y la franja.
+
+HU-06 filtra en el cliente la lista ya cargada (son pocas aulas): por parte del nombre, sin distinguir mayúsculas, y por capacidad mínima. Los dos filtros se combinan.
+
+HU-11: solo el administrador crea y edita aulas. El nombre no se repite (409) sin distinguir mayúsculas, la capacidad es un entero mayor que 0 y desactivar solo cambia `activa`: no hay borrado (RN-07).
+
+## Cancelación de reservas
+
+RN-06 permite cancelar mientras «la fecha no haya pasado». El equipo decidió que el mismo día de uso todavía se puede.
+
+- **Alternativas:** permitirlo solo hasta el día anterior, o hasta la hora de inicio de la franja.
+- **Razón:** es lo que dice la regla, y avisar el mismo día aún libera el aula en el sistema. Llegar hasta la hora de inicio exigiría comparar horas, y la regla solo habla de la fecha.
+- **Límite conocido:** el mismo día se puede cancelar aunque la franja ya haya terminado.
+
+El día se calcula con la hora de Colombia. Al cancelar se conservan `decidida_por` y `decidida_en`, porque los usa la tasa de aprobación.

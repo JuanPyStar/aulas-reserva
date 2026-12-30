@@ -1,4 +1,5 @@
 import { Router } from "express";
+import { ESTADOS, FRANJAS } from "../datos/reservas.js";
 
 const rutas = Router();
 const rangoParametros = [
@@ -12,6 +13,24 @@ const erroresRango = {
   500: { description: "Error inesperado del servidor." },
 };
 
+const cuerpoAula = (obligatorios) => ({
+  required: true,
+  content: {
+    "application/json": {
+      schema: {
+        type: "object",
+        ...(obligatorios.length && { required: obligatorios }),
+        properties: {
+          nombre: { type: "string", maxLength: 100 },
+          capacidad: { type: "integer", minimum: 1 },
+          ubicacion: { type: "string", maxLength: 100 },
+          activa: { type: "boolean" },
+        },
+      },
+    },
+  },
+});
+
 const documento = {
   openapi: "3.0.3",
   info: { title: "ReservaFESC API", version: "1.0.0" },
@@ -22,6 +41,213 @@ const documento = {
         summary: "Consultar la salud del servidor",
         description: "Endpoint público para comprobar que el servidor está disponible.",
         responses: { 200: { description: "Servidor disponible." } },
+      },
+    },
+    "/aulas": {
+      get: {
+        summary: "Listar las aulas",
+        description: "Requiere sesión. Devuelve id, nombre, capacidad, ubicacion y activa de cada aula, ordenadas por nombre.",
+        responses: {
+          200: { description: "Lista de aulas." },
+          401: { description: "Debe iniciar sesión." },
+          500: { description: "Error inesperado del servidor." },
+        },
+      },
+      post: {
+        summary: "Crear un aula",
+        description: "Solo administrador.",
+        requestBody: cuerpoAula(["nombre", "capacidad", "ubicacion"]),
+        responses: {
+          201: { description: "El aula creada." },
+          400: { description: "Algún dato no es válido." },
+          401: { description: "Debe iniciar sesión." },
+          403: { description: "El rol de la sesión no tiene permiso." },
+          409: { description: "Ya existe un aula con ese nombre." },
+        },
+      },
+    },
+    "/aulas/{id}": {
+      patch: {
+        summary: "Editar, desactivar o activar un aula",
+        description: "Solo administrador. Cambia solo los campos enviados. Desactivar no borra (RN-07).",
+        parameters: [{ name: "id", in: "path", required: true, schema: { type: "integer" } }],
+        requestBody: cuerpoAula([]),
+        responses: {
+          200: { description: "El aula actualizada." },
+          400: { description: "El id o algún dato no son válidos." },
+          401: { description: "Debe iniciar sesión." },
+          403: { description: "El rol de la sesión no tiene permiso." },
+          404: { description: "El aula no existe." },
+          409: { description: "Ya existe un aula con ese nombre." },
+        },
+      },
+    },
+    "/reservas/{id}/decision": {
+      patch: {
+        summary: "Aprobar o rechazar una reserva",
+        description: "Solo administrador. Solo si sigue pendiente. Guarda quién decidió y cuándo (RN-05).",
+        parameters: [{ name: "id", in: "path", required: true, schema: { type: "integer" } }],
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": {
+              schema: {
+                type: "object",
+                required: ["estado"],
+                properties: { estado: { type: "string", enum: ["aprobada", "rechazada"] } },
+              },
+            },
+          },
+        },
+        responses: {
+          200: { description: "La reserva con su nuevo estado, decidida_por y decidida_en." },
+          400: { description: "El id o el estado no son válidos." },
+          401: { description: "Debe iniciar sesión." },
+          403: { description: "El rol de la sesión no tiene permiso." },
+          404: { description: "La reserva no existe." },
+          409: { description: "La reserva ya no está pendiente." },
+        },
+      },
+    },
+    "/reservas/{id}/cancelar": {
+      patch: {
+        summary: "Cancelar una reserva propia",
+        description: "Requiere sesión. Solo pendientes o aprobadas, hasta el mismo día de uso (RN-06). Conserva decidida_por y decidida_en.",
+        parameters: [{ name: "id", in: "path", required: true, schema: { type: "integer" } }],
+        responses: {
+          200: { description: "La reserva cancelada." },
+          400: { description: "El id no es válido." },
+          401: { description: "Debe iniciar sesión." },
+          404: { description: "La reserva no existe o es de otra persona." },
+          409: { description: "Ya está rechazada o cancelada, o su fecha pasó." },
+        },
+      },
+    },
+    "/reservas/mias": {
+      get: {
+        summary: "Consultar mis reservas",
+        description: "Requiere sesión. Solo las de quien tiene la sesión, en cualquier estado, ordenadas por fecha y franja.",
+        responses: {
+          200: { description: "Lista de reservas con el nombre del aula. Vacía si no tiene." },
+          401: { description: "Debe iniciar sesión." },
+        },
+      },
+    },
+    "/reservas": {
+      get: {
+        summary: "Consultar las reservas de un estado",
+        description: "Solo administrador. Ordenadas por fecha y franja, con el aula y el solicitante.",
+        parameters: [{ name: "estado", in: "query", required: true, schema: { type: "string", enum: ESTADOS } }],
+        responses: {
+          200: { description: "Lista de reservas. Vacía si no hay ninguna." },
+          400: { description: "Falta el estado o no es válido." },
+          401: { description: "Debe iniciar sesión." },
+          403: { description: "El rol de la sesión no tiene permiso." },
+        },
+      },
+      post: {
+        summary: "Solicitar una reserva",
+        description: "Requiere sesión. La reserva queda pendiente y a nombre de quien tiene la sesión.",
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": {
+              schema: {
+                type: "object",
+                required: ["aula_id", "fecha", "franja", "personas", "motivo"],
+                properties: {
+                  aula_id: { type: "integer" },
+                  fecha: { type: "string", format: "date", description: "Posterior a hoy en Colombia (RN-03)." },
+                  franja: { type: "string", enum: FRANJAS },
+                  personas: { type: "integer", minimum: 1, description: "No supera la capacidad del aula (RN-04)." },
+                  motivo: { type: "string", maxLength: 200 },
+                },
+              },
+            },
+          },
+        },
+        responses: {
+          201: { description: "La reserva creada, en estado pendiente." },
+          400: { description: "Algún dato no es válido o el aula está desactivada." },
+          401: { description: "Debe iniciar sesión." },
+          409: { description: "El aula ya está reservada en esa fecha y franja (RN-02)." },
+        },
+      },
+    },
+    "/auth/google": {
+      servers: [{ url: "/" }],
+      get: {
+        summary: "Ingresar con Google",
+        description: "Pública. La abre el navegador, no se llama con fetch.",
+        responses: { 302: { description: "Lleva a Google o, si falla, a /ingresar?error=google." } },
+      },
+    },
+    "/auth/google/callback": {
+      servers: [{ url: "/" }],
+      get: {
+        summary: "Regreso de Google",
+        description: "Pública. Comprueba state, el correo verificado y el dominio (RN-09), crea el usuario si no existe y abre la sesión.",
+        parameters: [
+          { name: "state", in: "query", required: true, schema: { type: "string" } },
+          { name: "code", in: "query", schema: { type: "string" } },
+          { name: "error", in: "query", schema: { type: "string" } },
+        ],
+        responses: { 302: { description: "Lleva a / con la sesión abierta, o a /ingresar?error=dominio, inactivo, cancelado o google." } },
+      },
+    },
+    "/auth/salir": {
+      servers: [{ url: "/" }],
+      post: {
+        summary: "Cerrar la sesión",
+        description: "Borra la sesión en el servidor y la cookie. Sin sesión responde igual.",
+        responses: { 204: { description: "Sesión cerrada." } },
+      },
+    },
+    "/yo": {
+      get: {
+        summary: "Consultar quién tiene la sesión abierta",
+        responses: {
+          200: { description: "id, nombre, correo y rol." },
+          401: { description: "Debe iniciar sesión." },
+        },
+      },
+    },
+    "/usuarios": {
+      get: {
+        summary: "Listar los usuarios con su rol",
+        description: "Solo administrador.",
+        responses: {
+          200: { description: "Lista con id, correo, nombre, rol y activo, ordenada por nombre." },
+          401: { description: "Debe iniciar sesión." },
+          403: { description: "El rol de la sesión no tiene permiso." },
+        },
+      },
+    },
+    "/usuarios/{id}/rol": {
+      patch: {
+        summary: "Cambiar el rol de un usuario",
+        description: "Solo administrador. No permite quitar el último administrador activo (RN-08).",
+        parameters: [{ name: "id", in: "path", required: true, schema: { type: "integer" } }],
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": {
+              schema: {
+                type: "object",
+                required: ["rol"],
+                properties: { rol: { type: "string", enum: ["estudiante", "docente", "administrador"] } },
+              },
+            },
+          },
+        },
+        responses: {
+          200: { description: "El usuario con su nuevo rol." },
+          400: { description: "El id o el rol no son válidos." },
+          401: { description: "Debe iniciar sesión." },
+          403: { description: "El rol de la sesión no tiene permiso." },
+          404: { description: "El usuario no existe." },
+          409: { description: "Es el último administrador." },
+        },
       },
     },
     "/estadisticas/ocupacion": {

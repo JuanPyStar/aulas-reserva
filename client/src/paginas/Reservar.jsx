@@ -1,9 +1,89 @@
+import { useState } from 'react'
+import { pedirApi, useApi } from '../api.js'
+import { FRANJAS } from '../franjas.js'
+
+const DIA_MS = 86400000
+
 function Reservar() {
+  const { datos, error, cargando } = useApi('/aulas')
+  const [aulaId, setAulaId] = useState('')
+  const [enviando, setEnviando] = useState(false)
+  const [aviso, setAviso] = useState(null)
+  const [enviadas, setEnviadas] = useState(0)
+  // Mañana en Colombia (RN-03). El servidor repite todas las validaciones.
+  const [manana] = useState(() => new Date(Date.now() + DIA_MS).toLocaleDateString('en-CA', { timeZone: 'America/Bogota' }))
+
+  const activas = (datos ?? []).filter((aula) => aula.activa)
+  const aula = activas.find(({ id }) => id === Number(aulaId))
+
+  async function enviar(evento) {
+    evento.preventDefault()
+    const campos = new FormData(evento.currentTarget)
+    const cuerpo = {
+      aula_id: Number(aulaId),
+      fecha: campos.get('fecha'),
+      franja: campos.get('franja'),
+      personas: Number(campos.get('personas')),
+      motivo: campos.get('motivo'),
+    }
+    setEnviando(true)
+    setAviso(null)
+    try {
+      await pedirApi('/reservas', { method: 'POST', cuerpo })
+      setAviso({ texto: `Solicitud enviada: aula ${aula.nombre}, ${cuerpo.fecha}, ${FRANJAS[cuerpo.franja]}. Queda pendiente de aprobación.` })
+      setAulaId('')
+      setEnviadas((n) => n + 1) // vacía el formulario
+    } catch (fallo) {
+      setAviso({ texto: fallo.message, error: true })
+    } finally {
+      setEnviando(false)
+    }
+  }
+
   return (
     <>
       <title>ReservaFESC · Reservar un aula</title>
       <h1>Reservar un aula</h1>
-      <p>El formulario de reserva está en construcción.</p>
+      {cargando && <p role="status">Cargando aulas...</p>}
+      {error && <p role="alert" className="error">{error}</p>}
+      {datos && activas.length === 0 && <p>No hay aulas disponibles para reservar.</p>}
+      {activas.length > 0 && (
+        <form className="formulario" key={enviadas} onSubmit={(evento) => void enviar(evento)}>
+          <p>
+            <label htmlFor="aula">Aula</label>
+            <select id="aula" required value={aulaId} onChange={(evento) => setAulaId(evento.target.value)}>
+              <option value="">Escoja un aula</option>
+              {activas.map(({ id, nombre, capacidad }) => (
+                <option key={id} value={id}>{nombre} ({capacidad} personas)</option>
+              ))}
+            </select>
+          </p>
+          <p>
+            <label htmlFor="fecha">Fecha</label>
+            <input id="fecha" name="fecha" type="date" required min={manana} />
+          </p>
+          <p>
+            <label htmlFor="franja">Franja</label>
+            <select id="franja" name="franja" required defaultValue="">
+              <option value="">Escoja una franja</option>
+              {Object.entries(FRANJAS).map(([codigo, horario]) => (
+                <option key={codigo} value={codigo}>{horario}</option>
+              ))}
+            </select>
+          </p>
+          <p>
+            <label htmlFor="personas">Personas</label>
+            <input id="personas" name="personas" type="number" min="1" max={aula?.capacidad} step="1" required />
+          </p>
+          <p>
+            <label htmlFor="motivo">Motivo</label>
+            <input id="motivo" name="motivo" required maxLength={200} />
+          </p>
+          <button className="boton" type="submit" disabled={enviando}>Solicitar reserva</button>
+        </form>
+      )}
+      <p><output>{aviso && !aviso.error && aviso.texto}</output></p>
+      {aviso?.error && <p role="alert" className="error">{aviso.texto}</p>}
     </>
   )
 }
