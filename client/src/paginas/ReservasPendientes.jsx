@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { pedirApi, useApi } from '../api.js'
 import { textoCuando } from '../franjas.js'
+import { confirmar } from '../confirmar.js'
 import MensajeError from '../MensajeError.jsx'
 
 function ReservasPendientes() {
@@ -14,7 +15,7 @@ function ReservasPendientes() {
   const pendientes = datos?.filter(({ id }) => !decididas.includes(id))
 
   async function decidir(id, estado, texto) {
-    if (!window.confirm(`¿Marcar como ${estado} la reserva del ${texto}?`)) return
+    if (!(await confirmar(`¿Marcar como ${estado} la reserva del ${texto}?`, estado === 'aprobada' ? 'Aprobar' : 'Rechazar'))) return
     setGuardando(true)
     setAviso(null)
     try {
@@ -35,7 +36,7 @@ function ReservasPendientes() {
     <>
       <title>ReservaFESC · Reservas pendientes</title>
       <h1>Reservas pendientes</h1>
-      <p><output>{aviso && !aviso.error && aviso.texto}</output></p>
+      <output className="exito">{aviso && !aviso.error && aviso.texto}</output>
       <MensajeError>{aviso?.error && aviso.texto}</MensajeError>
       {cargando && <p role="status">Cargando reservas...</p>}
       <MensajeError>{error}</MensajeError>
@@ -63,7 +64,7 @@ function ReservasPendientes() {
                   <button className="boton" type="button" aria-label={`Aprobar ${texto}`} disabled={guardando || fecha < hoy} onClick={() => void decidir(id, 'aprobada', texto)}>
                     Aprobar
                   </button>
-                  <button className="boton" type="button" aria-label={`Rechazar ${texto}`} disabled={guardando} onClick={() => void decidir(id, 'rechazada', texto)}>
+                  <button className="boton peligro" type="button" aria-label={`Rechazar ${texto}`} disabled={guardando} onClick={() => void decidir(id, 'rechazada', texto)}>
                     Rechazar
                   </button>
                 </div>

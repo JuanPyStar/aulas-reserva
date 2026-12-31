@@ -58,7 +58,7 @@ function Historial() {
                 Solicita: {usuario.nombre} ({usuario.correo})
               </div>
               <div className="acciones">
-                <button className="boton" type="button" aria-expanded={abierta === id} aria-label={`${abierta === id ? 'Ocultar' : 'Ver'} historial del aula ${aula.nombre}, ${cuando}`} onClick={() => setAbierta(abierta === id ? null : id)}>
+                <button className="boton secundario" type="button" aria-expanded={abierta === id} aria-label={`${abierta === id ? 'Ocultar' : 'Ver'} historial del aula ${aula.nombre}, ${cuando}`} onClick={() => setAbierta(abierta === id ? null : id)}>
                   {abierta === id ? 'Ocultar' : 'Ver historial'}
                 </button>
               </div>

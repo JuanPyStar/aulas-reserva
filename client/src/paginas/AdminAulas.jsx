@@ -65,10 +65,10 @@ function AdminAulas() {
           <input id="ubicacion" name="ubicacion" required maxLength={100} defaultValue={editando?.ubicacion} />
         </p>
         <button className="boton" type="submit" disabled={guardando}>{editando ? 'Guardar cambios' : 'Crear aula'}</button>
-        {editando && <button className="boton" type="button" onClick={() => setEditando(null)}>Cancelar</button>}
+        {editando && <button className="boton secundario" type="button" onClick={() => setEditando(null)}>Cancelar</button>}
       </form>
 
-      <p><output>{aviso && !aviso.error && aviso.texto}</output></p>
+      <output className="exito">{aviso && !aviso.error && aviso.texto}</output>
       <MensajeError>{aviso?.error && aviso.texto}</MensajeError>
       {cargando && <p>Cargando aulas...</p>}
       <MensajeError>{error}</MensajeError>
@@ -81,11 +81,11 @@ function AdminAulas() {
               {aula.capacidad} personas · {aula.ubicacion}
             </div>
             <div className="acciones">
-              <button className="boton" type="button" aria-label={`Editar ${aula.nombre}`} disabled={guardando} onClick={() => { setAviso(null); setEditando(aula); window.scrollTo(0, 0) }}>
+              <button className="boton secundario" type="button" aria-label={`Editar ${aula.nombre}`} disabled={guardando} onClick={() => { setAviso(null); setEditando(aula); window.scrollTo(0, 0) }}>
                 Editar
               </button>
               <button
-                className="boton"
+                className={`boton ${aula.activa ? 'peligro' : 'secundario'}`}
                 type="button"
                 aria-label={`${aula.activa ? 'Desactivar' : 'Activar'} ${aula.nombre}`}
                 disabled={guardando}

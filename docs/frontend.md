@@ -18,6 +18,8 @@ client/
     ├── paginas/        Una pantalla por archivo
     ├── Diseno.jsx      Encabezado, menú y pie
     ├── Protegida.jsx   Guardia de sesión y rol
+    ├── BotonTema.jsx   Botón de modo oscuro
+    ├── confirmar.js    Pregunta de confirmación
     ├── api.js          Único punto que habla con el servidor
     ├── permisos.js     Menú y rol que abre cada pantalla
     └── estilos.css     Todos los estilos, por secciones numeradas
@@ -49,7 +51,10 @@ Sin sesión, una ruta protegida redirige a `/ingresar`. Con un rol sin permiso m
 | `Diseno` | Encabezado, menú según el rol, cerrar sesión y pie | Sesión; la pantalla entra por `<Outlet />` |
 | `Protegida` | Deja pasar o redirige | Sesión y la ruta actual |
 | `MensajeError` | Único mensaje de error (`role="alert"`) | El texto como `children`; vacío no muestra nada |
+| `BotonTema` | Cambia entre claro y oscuro y recuerda la elección | Nada |
 | `FranjasLibres` | Las siete franjas de un aula en una fecha; solo deja escoger las libres | `aulaId` y `fecha` |
+
+`confirmar(texto, accion)` abre un `<dialog>` del navegador y devuelve una promesa con `true` o `false`. El foco empieza en «Volver» y Escape cierra sin cambiar nada.
 
 Las páginas no reciben props: piden sus datos a la API.
 
@@ -70,15 +75,34 @@ Todo pasa por `src/api.js`: `useApi` para leer al abrir una pantalla y `pedirApi
 
 ## Guía de estilos
 
-| Variable | Valor | Uso |
-|---|---|---|
-| `--color-primario` | `#e30513` | Marca, botones y foco |
-| `--color-fondo` | `#f5f5f4` | Fondo de página |
-| `--color-texto` | `#3c3c3b` | Texto |
-| `--color-borde` | `#e5e5e3` | Líneas y tarjetas |
-| `--espacio` | `1rem` | Separación base |
+El diseño está en Figma: [ReservaFESC - Mockups, página «Sistema de diseño»](https://www.figma.com/design/stP9HnCTuZKEHMFdwkTuF1/ReservaFESC---Mockups?node-id=95-83), con las mismas variables, los componentes y las pantallas en claro y oscuro. Si cambia un color, se cambia en los dos sitios.
 
-Fuente: Inter, con Helvetica Neue y Arial de respaldo. Clases comunes: `.tarjeta`, `.boton`, `.formulario`, `.error`, `.acciones`. Las aulas se acomodan con Grid y el diseño amplía columnas desde 768 px.
+| Variable | Claro | Oscuro | Uso |
+|---|---|---|---|
+| `--color-primario` | `#e30513` | igual | Marca, botón principal y barras |
+| `--color-primario-fuerte` | `#b8040f` | igual | Botón principal con el puntero encima |
+| `--color-acento` | `#c70411` | `#ff8a8f` | Página abierta en el menú y foco |
+| `--color-fondo` | `#f5f5f4` | `#161616` | Fondo de página |
+| `--color-superficie` | `#ffffff` | `#212121` | Tarjetas y encabezado |
+| `--color-texto` | `#3c3c3b` | `#f2f2f0` | Texto |
+| `--color-texto-suave` | `#626260` | `#b4b4b0` | Texto secundario |
+| `--color-borde` | `#e5e5e3` | `#383837` | Líneas y tarjetas |
+| `--color-campo` | `#858583` | `#8a8a87` | Borde de campos y botones |
+| `--color-exito`, `--color-error`, `--color-aviso` | ver `estilos.css` | ver `estilos.css` | Alertas y estados; cada uno tiene su `-fondo` |
+| `--espacio`, `--radio`, `--radio-tarjeta` | `1rem`, `8px`, `12px` | igual | Separación y esquinas |
+| `--duracion` | `160ms` | igual | Todas las animaciones |
+
+- **Botones:** `.boton` para la acción principal, `.secundario` para el resto, `.peligro` para cancelar, rechazar o quitar.
+- **Alertas:** `<output className="exito">` y `MensajeError`. Llevan símbolo además del color.
+- **Estados:** `.estado` más el nombre del estado (`aprobada`, `pendiente`, `rechazada`).
+- **Modo oscuro:** cada color se declara con `light-dark()`. Al entrar se sigue el tema del equipo; el botón del encabezado lo cambia y guarda la elección en el navegador.
+- **Animaciones:** solo si la persona no pidió menos movimiento en su equipo.
+
+Fuente: Inter, con Helvetica Neue y Arial de respaldo. El diseño amplía columnas desde 768 px.
+
+### Estadísticas
+
+La pantalla va de lo general al detalle: tres cifras, una tabla de aulas por franja, las reservas por día y las dos listas de cinco. En la tabla, cada casilla muestra el número de reservas y el rojo sube con él; el tono se compara con la casilla más usada del rango, no con el 100 %. La ocupación general se calcula en el cliente: reservas aprobadas entre aulas × 7 franjas × días.
 
 ## Accesibilidad y compatibilidad
 
@@ -87,12 +111,13 @@ Fuente: Inter, con Helvetica Neue y Arial de respaldo. Clases comunes: `.tarjeta
 | Sin desplazamiento lateral a 390, 768 y 1280 px | Navegador Chromium, todas las rutas como administrador | Correcto |
 | Campos con etiqueta | Comprobación en el navegador sobre todas las rutas | Sin campos sin etiqueta |
 | Contraste, etiquetas y nombres accesibles | axe-core (WCAG 2.2 A y AA) en todas las rutas con los tres roles, a 390 px (estudiante) y 1280 px | Dos botones tenían un nombre distinto de su texto y el gráfico de ocupación no se podía desplazar con el teclado a 390 px; corregidos. Sin otros errores |
+| Contraste de los dos temas | Cálculo en el navegador a 390, 768 y 1280 px, como administrador (2026-12-31) | Todo el texto llega a 4,5:1 |
 | Foco visible | Tecla Tab | Contorno rojo de 2 px |
 | Botones y enlaces del menú | CSS | Alto mínimo de 44 px |
 
-El gráfico de estadísticas se oculta a los lectores de pantalla porque la tabla de abajo tiene los mismos datos.
+El gráfico de reservas por día se oculta a los lectores de pantalla porque la tabla desplegable de abajo tiene los mismos datos. La tabla de ocupación se desplaza con el teclado cuando no cabe.
 
-**Pendiente:** revisión en Firefox (RNF-07) y recorrido completo con teclado.
+**Pendiente:** repetir axe-core y la revisión en Firefox (RNF-07) con el estilo nuevo, y el recorrido completo con teclado.
 
 ## Cómo ejecutar el cliente
 

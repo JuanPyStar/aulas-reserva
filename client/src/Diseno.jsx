@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { NavLink, Outlet, useLocation } from 'react-router'
 import { menuDe } from './permisos.js'
 import { useSesion } from './sesion.js'
+import BotonTema from './BotonTema.jsx'
 import MensajeError from './MensajeError.jsx'
 
 function Diseno() {
@@ -22,7 +23,7 @@ function Diseno() {
   return (
     <>
       <header>
-        <p className="marca">ReservaFESC</p>
+        <p className="marca"><img src="/favicon.svg" alt="" width="32" height="32" />ReservaFESC</p>
         <nav aria-label="Principal">
           <ul>
             {usuario
@@ -32,12 +33,11 @@ function Diseno() {
               : <li><NavLink to="/ingresar">Ingresar</NavLink></li>}
           </ul>
         </nav>
-        {usuario && (
-          <div className="sesion">
-            <span>{usuario.nombre} ({usuario.rol})</span>
-            <button className="boton" type="button" onClick={() => void cerrar()}>Cerrar sesión</button>
-          </div>
-        )}
+        <div className="sesion">
+          {usuario && <span>{usuario.nombre} ({usuario.rol})</span>}
+          <BotonTema />
+          {usuario && <button className="boton secundario" type="button" onClick={() => void cerrar()}>Cerrar sesión</button>}
+        </div>
       </header>
 
       <main>
