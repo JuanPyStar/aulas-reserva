@@ -56,6 +56,14 @@ describe("endpoints de estadísticas", () => {
     expect(res.status).toBe(400);
   });
 
+  test.each(["ocupacion", "por-dia", "aprobacion", "top", "exportar.csv"])("%s acepta 366 días y rechaza 367", async (ruta) => {
+    const pedir = (hasta) => request(appCon("administrador")).get(`/api/estadisticas/${ruta}?desde=2028-01-01&hasta=${hasta}`);
+    expect((await pedir("2028-12-31")).status).toBe(200);
+    const res = await pedir("2029-01-01");
+    expect(res.status).toBe(400);
+    expect(res.body.error).toBe("El rango no puede pasar de 366 días.");
+  });
+
   test.each(["2027-99-99", "2027-02-31"])("rechaza una fecha inexistente: %s", async (fecha) => {
     const res = await request(appCon("docente")).get(`/api/estadisticas/ocupacion?desde=${fecha}&hasta=${fecha}`);
     expect(res.status).toBe(400);

@@ -330,7 +330,7 @@ GET /api/estadisticas/ocupacion?desde=2026-12-28&hasta=2027-01-03
 
 | Código | Cuándo |
 |---|---|
-| 400 | Falta una fecha, no existe o `desde` es posterior a `hasta` |
+| 400 | Falta una fecha, no existe, `desde` es posterior a `hasta` o el rango pasa de 366 días |
 | 401 | No hay sesión |
 | 403 | El rol no puede ver esa estadística (ver «Autorización») |
 

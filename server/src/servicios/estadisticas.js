@@ -6,6 +6,8 @@ import { ErrorApi } from "../middleware/errores.js";
 import { fechaValida } from "./fechas.js";
 
 const DIA_MS = 86400000;
+// Un año bisiesto. Sin límite, un rango de siglos ocupa el servidor varios segundos.
+const DIAS_MAXIMOS = 366;
 
 function rango(query) {
   const desde = query.desde;
@@ -17,11 +19,9 @@ function rango(query) {
   const inicio = new Date(`${desde}T00:00:00.000Z`);
   const diaSiguiente = new Date(`${hasta}T00:00:00.000Z`);
   diaSiguiente.setUTCDate(diaSiguiente.getUTCDate() + 1);
-  return {
-    desde: inicio,
-    hasta: new Date(diaSiguiente.getTime() - 1),
-    dias: Math.round((diaSiguiente.getTime() - inicio.getTime()) / DIA_MS),
-  };
+  const dias = Math.round((diaSiguiente.getTime() - inicio.getTime()) / DIA_MS);
+  if (dias > DIAS_MAXIMOS) throw new ErrorApi(400, `El rango no puede pasar de ${DIAS_MAXIMOS} días.`);
+  return { desde: inicio, hasta: new Date(diaSiguiente.getTime() - 1), dias };
 }
 
 function rangoColombia(desde, hasta) {

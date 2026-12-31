@@ -4,6 +4,8 @@ Aplicación web para reservar aulas de la FESC. Se ingresa con la cuenta institu
 
 Está hecha con React, Express y PostgreSQL.
 
+Sitio publicado: https://juanpystar.github.io/aulas-reserva/ (primera versión, del Módulo 1; la aplicación completa se ejecuta en local)
+
 Integrantes: James Quintero Mosquera, Jostin Medina, Juan David Jáuregui, Manuel Torrado
 
 ## Roles

@@ -86,13 +86,13 @@ Fuente: Inter, con Helvetica Neue y Arial de respaldo. Clases comunes: `.tarjeta
 |---|---|---|
 | Sin desplazamiento lateral a 390, 768 y 1280 px | Navegador Chromium, todas las rutas como administrador | Correcto |
 | Campos con etiqueta | Comprobación en el navegador sobre todas las rutas | Sin campos sin etiqueta |
-| Contraste 4,5:1 | Cálculo sobre el texto de Estadísticas a 390 px | Sin textos por debajo |
+| Contraste, etiquetas y nombres accesibles | axe-core (WCAG 2.2 A y AA) en todas las rutas con los tres roles, a 390 px (estudiante) y 1280 px | Dos botones tenían un nombre distinto de su texto y el gráfico de ocupación no se podía desplazar con el teclado a 390 px; corregidos. Sin otros errores |
 | Foco visible | Tecla Tab | Contorno rojo de 2 px |
 | Botones y enlaces del menú | CSS | Alto mínimo de 44 px |
 
 El gráfico de estadísticas se oculta a los lectores de pantalla porque la tabla de abajo tiene los mismos datos.
 
-**Pendiente:** revisión en Firefox (RNF-07), recorrido completo con teclado y contraste en las demás pantallas.
+**Pendiente:** revisión en Firefox (RNF-07) y recorrido completo con teclado.
 
 ## Cómo ejecutar el cliente
 

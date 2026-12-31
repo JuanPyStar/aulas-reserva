@@ -7,7 +7,7 @@ const rangoParametros = [
   { name: "hasta", in: "query", required: true, description: "Fecha final inclusiva en formato AAAA-MM-DD.", schema: { type: "string", format: "date" } },
 ];
 const erroresRango = {
-  400: { description: "Faltan fechas, el formato no es válido, la fecha no existe o desde es posterior a hasta." },
+  400: { description: "Faltan fechas, el formato no es válido, la fecha no existe, desde es posterior a hasta o el rango pasa de 366 días." },
   401: { description: "Debe iniciar sesión." },
   403: { description: "El rol de la sesión no tiene permiso." },
   500: { description: "Error inesperado del servidor." },

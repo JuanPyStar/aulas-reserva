@@ -119,7 +119,7 @@ function Estadisticas() {
           <h2>Ocupación por aula y franja</h2>
           {datos.ocupacion.aulas.length === 0 ? <p>Sin datos</p> : (
             <>
-              <div className="grafico-ocupacion" role="img" aria-label="Gráfico de ocupación por aula">
+              <div className="grafico-ocupacion" role="img" tabIndex={0} aria-label="Gráfico de ocupación por aula">
                 {datos.ocupacion.aulas.map((aula) => (
                   <div className="barra-ocupacion-contenedor" key={aula.id}>
                     <span className="porcentaje-ocupacion">{aula.porcentaje}%</span>
