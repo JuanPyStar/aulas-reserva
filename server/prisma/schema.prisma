@@ -39,6 +39,7 @@ model usuarios {
   creado_en  DateTime   @default(now()) @db.Timestamptz
   reservas   reservas[] @relation("solicitante")
   decisiones reservas[] @relation("decisor")
+  bloqueos   bloqueos[]
 }
 
 model aulas {
@@ -48,6 +49,7 @@ model aulas {
   ubicacion String
   activa    Boolean    @default(true)
   reservas  reservas[]
+  bloqueos  bloqueos[]
 }
 
 /// RN-02 es un índice único parcial (reservas_activa_unica) escrito en SQL en la migración.
@@ -66,6 +68,19 @@ model reservas {
   usuario      usuarios  @relation("solicitante", fields: [usuario_id], references: [id])
   aula         aulas     @relation(fields: [aula_id], references: [id])
   decisor      usuarios? @relation("decisor", fields: [decidida_por], references: [id], onDelete: Restrict)
+}
+
+/// HU-15. Días en que un aula no se puede reservar, con los dos extremos incluidos.
+model bloqueos {
+  id         Int      @id @default(autoincrement())
+  aula_id    Int
+  desde      DateTime @db.Date
+  hasta      DateTime @db.Date
+  motivo     String
+  creado_por Int
+  creado_en  DateTime @default(now()) @db.Timestamptz
+  aula       aulas    @relation(fields: [aula_id], references: [id])
+  creador    usuarios @relation(fields: [creado_por], references: [id])
 }
 
 /// Sesiones abiertas (RNF-04). La maneja connect-pg-simple, que exige estos tres campos.

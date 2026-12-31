@@ -9,6 +9,8 @@ erDiagram
     usuarios ||--o{ reservas : "solicita (usuario_id)"
     usuarios |o--o{ reservas : "decide (decidida_por)"
     aulas ||--o{ reservas : "se reserva (aula_id)"
+    aulas ||--o{ bloqueos : "se bloquea (aula_id)"
+    usuarios ||--o{ bloqueos : "crea (creado_por)"
     usuarios {
         int id PK
         text correo UK
@@ -36,6 +38,15 @@ erDiagram
         timestamptz creado_en
         int decidida_por FK
         timestamptz decidida_en
+    }
+    bloqueos {
+        int id PK
+        int aula_id FK
+        date desde
+        date hasta
+        text motivo
+        int creado_por FK
+        timestamptz creado_en
     }
     sesiones {
         varchar sid PK
@@ -82,6 +93,20 @@ erDiagram
 | `creado_en` | timestamptz | Sí | Ahora | Cuándo se solicitó |
 | `decidida_por` | integer | No | | Administrador que la aprobó o rechazó |
 | `decidida_en` | timestamptz | No | | Cuándo se decidió. Se conserva si después se cancela (HU-19) |
+
+### `bloqueos`
+
+Días en que un aula no se puede reservar por mantenimiento (HU-15).
+
+| Campo | Tipo | Obligatorio | Por defecto | Significado |
+|---|---|---|---|---|
+| `id` | integer | Sí | Consecutivo | Clave primaria |
+| `aula_id` | integer | Sí | | Aula bloqueada |
+| `desde` | date | Sí | | Primer día bloqueado |
+| `hasta` | date | Sí | | Último día bloqueado |
+| `motivo` | text | Sí | | Por qué se bloquea |
+| `creado_por` | integer | Sí | | Administrador que lo creó |
+| `creado_en` | timestamptz | Sí | Ahora | Cuándo se creó |
 
 ### `sesiones`
 
@@ -131,7 +156,7 @@ COMMIT;
 | Un aula no tiene dos reservas pendientes o aprobadas en la misma fecha y franja (RN-02) | Índice único parcial `reservas_activa_unica` en `aula_id`, `fecha` y `franja`, solo donde `estado` es `pendiente` o `aprobada` |
 | Correo y nombre de aula únicos | Índices únicos `usuarios_correo_key` y `aulas_nombre_key` |
 | Rol, franja y estado solo admiten los valores de la lista | Tipos `enum` de PostgreSQL |
-| No se borra un usuario o un aula con reservas | Claves foráneas con `ON DELETE RESTRICT` |
+| No se borra un usuario o un aula con reservas o bloqueos | Claves foráneas con `ON DELETE RESTRICT` |
 
 Cuando dos personas piden lo mismo a la vez, la base rechaza la segunda y Prisma lanza el error `P2002`, que la API convierte en 409.
 
@@ -139,6 +164,7 @@ El servidor valida, y no la base:
 
 - que las personas no superen la capacidad (RN-04) y que los números sean mayores que 0;
 - que la fecha sea posterior a hoy (RN-03);
+- que el aula no esté bloqueada ese día (HU-15), dentro de la transacción que guarda la reserva;
 - los cambios de estado (RN-05 y RN-06), con la condición dentro del mismo `UPDATE`;
 - que quede al menos un administrador (RN-08), con una transacción que bloquea esas filas;
 - que el nombre de un aula no se repita al cambiar mayúsculas: para el índice, `A103` y `a103` son distintos.
@@ -153,12 +179,15 @@ El servidor valida, y no la base:
 | `usuarios_pkey` | `id` | En cada petición con sesión, leer el usuario y su rol |
 | `aulas_pkey` | `id` | Al solicitar una reserva, leer la capacidad y si el aula está activa |
 | `reservas_pkey` | `id` | Cancelar, aprobar o rechazar una reserva |
+| `bloqueos_pkey` | `id` | Quitar un bloqueo |
 | `sesiones_pkey` | `sid` | En cada petición, leer la sesión de la cookie |
 | `sesiones_expire_idx` | `expire` | Borrar las sesiones vencidas |
 
 `reservas_activa_unica` se escribió a mano en la migración, porque es parcial. No aparece en `schema.prisma`, salvo en un comentario: quien cambie el esquema no debe borrarlo de la base.
 
 «Mis reservas», la bandeja de pendientes y las estadísticas recorren toda la tabla `reservas`: no tienen un índice propio. Con los datos de prueba son 30 filas y no hace falta. Si la tabla crece mucho, los primeros por agregar serían `usuario_id` y `fecha`.
+
+`bloqueos` se busca por aula y fecha sin un índice propio: son pocas filas.
 
 ## Crear la base desde cero
 
@@ -200,13 +229,14 @@ ROLLBACK;
 
 ## Cambios respecto al modelo de partida
 
-`usuarios`, `aulas` y `reservas` tienen los campos de la especificación, sin quitar ni agregar ninguno. Se agregó una tabla y se precisaron los tipos y las restricciones:
+`usuarios`, `aulas` y `reservas` tienen los campos de la especificación, sin quitar ni agregar ninguno. Se agregaron dos tablas y se precisaron los tipos y las restricciones:
 
 | Cambio | Razón |
 |---|---|
 | `rol`, `franja` y `estado` son tipos `enum` | La base rechaza cualquier valor fuera de la lista |
 | `fecha` es `date`, sin hora | La zona horaria no puede correr el día guardado |
 | Tabla nueva `sesiones` | Guarda las sesiones abiertas para poder cerrarlas desde el servidor y no perderlas al reiniciar |
+| Tabla nueva `bloqueos` | HU-15 necesita guardar los días en que un aula está en mantenimiento |
 | Un índice parcial en lugar de una restricción única normal | Una reserva rechazada o cancelada no debe ocupar la franja |
 
 ## Consultas de las estadísticas

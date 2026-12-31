@@ -85,7 +85,7 @@ const documento = {
     "/aulas/{id}/franjas": {
       get: {
         summary: "Consultar las franjas de un aula en una fecha",
-        description: "Requiere sesión. Devuelve las siete franjas con su estado: libre u ocupada (pendiente o aprobada). No dice quién la reservó.",
+        description: "Requiere sesión. Devuelve las siete franjas con su estado: libre, ocupada (pendiente o aprobada) o bloqueada por mantenimiento. No dice quién la reservó.",
         parameters: [
           { name: "id", in: "path", required: true, schema: { type: "integer" } },
           { name: "fecha", in: "query", required: true, schema: { type: "string", format: "date" } },
@@ -186,7 +186,59 @@ const documento = {
           201: { description: "La reserva creada, en estado pendiente." },
           400: { description: "Algún dato no es válido o el aula está desactivada." },
           401: { description: "Debe iniciar sesión." },
-          409: { description: "El aula ya está reservada en esa fecha y franja (RN-02)." },
+          409: { description: "El aula ya está reservada en esa fecha y franja (RN-02) o está bloqueada por mantenimiento." },
+        },
+      },
+    },
+    "/bloqueos": {
+      get: {
+        summary: "Consultar los bloqueos actuales y próximos",
+        description: "Solo administrador. Ordenados por fecha inicial, con el nombre del aula.",
+        responses: {
+          200: { description: "Lista de bloqueos. Vacía si no hay ninguno." },
+          401: { description: "Debe iniciar sesión." },
+          403: { description: "El rol de la sesión no tiene permiso." },
+        },
+      },
+      post: {
+        summary: "Bloquear un aula por mantenimiento",
+        description: "Solo administrador. Impide nuevas reservas entre desde y hasta, incluidos. Las existentes no cambian: se devuelven en afectadas.",
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": {
+              schema: {
+                type: "object",
+                required: ["aula_id", "desde", "hasta", "motivo"],
+                properties: {
+                  aula_id: { type: "integer" },
+                  desde: { type: "string", format: "date", description: "Hoy o después, en Colombia." },
+                  hasta: { type: "string", format: "date" },
+                  motivo: { type: "string", maxLength: 200 },
+                },
+              },
+            },
+          },
+        },
+        responses: {
+          201: { description: "El bloqueo, con la lista de reservas activas afectadas." },
+          400: { description: "Algún dato no es válido." },
+          401: { description: "Debe iniciar sesión." },
+          403: { description: "El rol de la sesión no tiene permiso." },
+        },
+      },
+    },
+    "/bloqueos/{id}": {
+      delete: {
+        summary: "Quitar un bloqueo",
+        description: "Solo administrador. El aula se puede reservar otra vez.",
+        parameters: [{ name: "id", in: "path", required: true, schema: { type: "integer" } }],
+        responses: {
+          204: { description: "Bloqueo quitado." },
+          400: { description: "El id no es válido." },
+          401: { description: "Debe iniciar sesión." },
+          403: { description: "El rol de la sesión no tiene permiso." },
+          404: { description: "El bloqueo no existe." },
         },
       },
     },

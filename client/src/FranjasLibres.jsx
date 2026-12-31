@@ -2,7 +2,7 @@ import { useApi } from './api.js'
 import { FRANJAS } from './franjas.js'
 import MensajeError from './MensajeError.jsx'
 
-const ESTADOS = { libre: 'Libre', ocupada: 'Ocupada' }
+const ESTADOS = { libre: 'Libre', ocupada: 'Ocupada', bloqueada: 'En mantenimiento' }
 
 // Las siete franjas de un aula en una fecha (HU-10). Solo se puede escoger una libre.
 function FranjasLibres({ aulaId, fecha }) {

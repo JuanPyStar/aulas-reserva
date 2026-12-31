@@ -9,6 +9,7 @@ export const PANTALLAS = [
   { ruta: '/estadisticas', nombre: 'Estadísticas', roles: ['docente', 'administrador'] },
   { ruta: '/admin/reservas', nombre: 'Reservas pendientes', roles: ['administrador'] },
   { ruta: '/admin/aulas', nombre: 'Administrar aulas', roles: ['administrador'] },
+  { ruta: '/admin/bloqueos', nombre: 'Bloqueos', roles: ['administrador'] },
   { ruta: '/usuarios', nombre: 'Usuarios', roles: ['administrador'] },
 ]
 

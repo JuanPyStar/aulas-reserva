@@ -68,6 +68,7 @@ rutas.get("/ocupacion", exigirRol("docente", "administrador"), ocupacion);
 | `GET /api/reservas/mias` | Sí | Sí | Sí |
 | `POST /api/reservas` | Sí | Sí | Sí |
 | `PATCH /api/reservas/:id/cancelar` | Solo las propias | Solo las propias | Solo las propias |
+| `GET` y `POST /api/bloqueos`, y `DELETE /api/bloqueos/:id` | No | No | Sí |
 | `GET /api/usuarios` y `PATCH /api/usuarios/:id/rol` | No | No | Sí |
 | `GET /api/estadisticas/ocupacion` y `por-dia` | No | Sí | Sí |
 | `GET /api/estadisticas/aprobacion`, `top` y `exportar.csv` | No | No | Sí |
@@ -130,7 +131,7 @@ PATCH /api/aulas/6
 
 No hay borrado. Un aula desactivada conserva su historial (RN-07); el formulario de reserva (HU-07) solo debe ofrecer las activas.
 
-`GET /api/aulas/:id/franjas?fecha=` devuelve las siete franjas de un aula en una fecha (HU-10). Una franja está `ocupada` si tiene una reserva pendiente o aprobada. No dice quién la pidió:
+`GET /api/aulas/:id/franjas?fecha=` devuelve las siete franjas de un aula en una fecha (HU-10). Una franja está `ocupada` si tiene una reserva pendiente o aprobada. Si el aula está en mantenimiento ese día, las siete salen `bloqueada`. No dice quién la pidió:
 
 ```
 GET /api/aulas/1/franjas?fecha=2027-03-01
@@ -168,7 +169,7 @@ POST /api/reservas
 | 400 | La franja no existe, falta el motivo o tiene más de 200 caracteres |
 | 400 | El aula no existe o está desactivada (RN-07) |
 | 401 | No hay sesión |
-| 409 | El aula ya tiene una reserva pendiente o aprobada en esa fecha y franja (RN-02) |
+| 409 | El aula ya tiene una reserva pendiente o aprobada en esa fecha y franja (RN-02), o está bloqueada por mantenimiento (HU-15) |
 
 RN-02 no se consulta antes de guardar: dos personas podrían ver la franja libre al mismo tiempo. La decide el índice único `reservas_activa_unica`; el error `P2002` de Prisma se convierte en 409.
 
@@ -228,6 +229,30 @@ PATCH /api/reservas/31/decision
 | 409 | Ya no está pendiente: otra persona la decidió o el solicitante la canceló |
 
 Que siga pendiente se comprueba en el mismo `UPDATE`: de dos decisiones simultáneas vale la primera, y la segunda recibe 409.
+
+## Bloqueos
+
+`POST /api/bloqueos` bloquea un aula entre dos fechas, incluidas (HU-15). Solo para el administrador. Las reservas que ya existían no cambian; las pendientes y aprobadas del rango llegan en `afectadas`:
+
+```
+POST /api/bloqueos
+{ "aula_id": 1, "desde": "2027-03-01", "hasta": "2027-03-05", "motivo": "Pintura" }
+
+201
+{ "id": 1, "aula_id": 1, "desde": "2027-03-01", "hasta": "2027-03-05", "motivo": "Pintura", "aula": { "nombre": "A103" },
+  "afectadas": [{ "id": 31, "fecha": "2027-03-01", "franja": "F08_10", "estado": "aprobada", "usuario": { "nombre": "Ana", "correo": "ana@fesc.edu.co" } }] }
+```
+
+`GET /api/bloqueos` devuelve los que no han terminado, sin `afectadas`. `DELETE /api/bloqueos/:id` quita uno (204).
+
+| Código | Cuándo |
+|---|---|
+| 400 | El aula no existe, falta un dato, `desde` es anterior a hoy o posterior a `hasta`, o el motivo pasa de 200 caracteres |
+| 401 | No hay sesión |
+| 403 | No es administrador |
+| 404 | Al quitar, el bloqueo no existe |
+
+Si una reserva y un bloqueo llegan a la vez, los dos bloquean la fila del aula (`FOR SHARE` y `FOR UPDATE`). El segundo espera: o la reserva se rechaza, o sale en `afectadas`.
 
 ## Estadísticas
 
@@ -295,7 +320,7 @@ El servidor valida todo, aunque la pantalla ya lo haya hecho (RN-10). Un error s
 | 401 | No hay sesión, venció o el usuario está desactivado |
 | 403 | Hay sesión, pero el rol no tiene permiso |
 | 404 | La dirección o el registro no existen |
-| 409 | Los datos son válidos, pero chocan con el estado actual: franja ocupada, reserva ya decidida, nombre repetido o último administrador |
+| 409 | Los datos son válidos, pero chocan con el estado actual: franja ocupada, aula bloqueada, reserva ya decidida, nombre repetido o último administrador |
 | 500 | Falla inesperada. El detalle queda en la consola y no se le muestra al usuario |
 
 Los servicios lanzan `ErrorApi(código, mensaje)` y `middleware/errores.js` arma la respuesta. Qué datos se validan está en la tabla de cada endpoint.

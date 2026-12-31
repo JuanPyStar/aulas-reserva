@@ -67,13 +67,16 @@ export async function solicitarReserva(usuarioId, cuerpo) {
     throw new ErrorApi(400, `El aula ${aula.nombre} tiene capacidad para ${aula.capacidad} personas.`);
   }
 
+  let reserva;
   try {
-    return conFecha(await insertarReserva({
+    reserva = await insertarReserva({
       usuario_id: usuarioId, aula_id, fecha: new Date(fecha), franja, personas, motivo,
-    }));
+    });
   } catch (error) {
     // RN-02 la decide el índice único: consultar antes no sirve si dos personas la piden a la vez.
     if (error.code === "P2002") throw new ErrorApi(409, "El aula ya está reservada en esa fecha y franja.");
     throw error;
   }
+  if (!reserva) throw new ErrorApi(409, "El aula está bloqueada por mantenimiento en esa fecha.");
+  return conFecha(reserva);
 }
