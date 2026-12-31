@@ -111,6 +111,19 @@ Empiezan por `F` porque Prisma no admite valores que empiecen por un número. No
 
 Prisma entrega `fecha` como un `Date` a medianoche UTC. Para guardarla se usa `new Date("2027-03-01")` y para mostrarla `fecha.toISOString().slice(0, 10)`. Con `toLocaleDateString()` en Colombia saldría el día anterior.
 
+### Leer y guardar las horas
+
+Prisma envía los `timestamptz` en UTC, pero sin indicar la zona. Por eso `server/src/datos/prisma.js` abre la conexión con `TimeZone=UTC`: sin eso, en un PostgreSQL configurado en hora de Colombia las horas quedaban guardadas 5 horas tarde.
+
+Una base creada antes de ese cambio en un PostgreSQL con hora de Colombia conserva esas horas corridas. Si solo tiene datos de prueba, se crea de nuevo. Si no, se corrige **una sola vez**, antes de volver a usar el servidor:
+
+```sql
+BEGIN;
+UPDATE usuarios SET creado_en = creado_en - INTERVAL '5 hours';
+UPDATE reservas SET creado_en = creado_en - INTERVAL '5 hours', decidida_en = decidida_en - INTERVAL '5 hours';
+COMMIT;
+```
+
 ## Reglas de integridad e índices
 
 | Regla | Cómo se garantiza |
