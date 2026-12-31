@@ -101,7 +101,7 @@ const documento = {
     "/reservas/{id}/decision": {
       patch: {
         summary: "Aprobar o rechazar una reserva",
-        description: "Solo administrador. Solo si sigue pendiente. Si su fecha ya pasó, solo se puede rechazar. Guarda quién decidió y cuándo (RN-05).",
+        description: "Solo administrador. Solo si sigue pendiente. Si su fecha ya pasó, o el aula está desactivada o bloqueada ese día, solo se puede rechazar. Guarda quién decidió y cuándo (RN-05).",
         parameters: [{ name: "id", in: "path", required: true, schema: { type: "integer" } }],
         requestBody: {
           required: true,
@@ -121,7 +121,7 @@ const documento = {
           401: { description: "Debe iniciar sesión." },
           403: { description: "El rol de la sesión no tiene permiso." },
           404: { description: "La reserva no existe." },
-          409: { description: "La reserva ya no está pendiente, o se quiso aprobar una cuya fecha ya pasó." },
+          409: { description: "La reserva ya no está pendiente, o se quiso aprobar una cuya fecha ya pasó o cuya aula está desactivada o bloqueada." },
         },
       },
     },
@@ -145,7 +145,7 @@ const documento = {
         description: "Solo administrador. Cada estado que tuvo la reserva, con fecha y responsable, del más antiguo al más reciente.",
         parameters: [{ name: "id", in: "path", required: true, schema: { type: "integer" } }],
         responses: {
-          200: { description: "Lista de cambios con id, estado, creado_en y el nombre del responsable." },
+          200: { description: "Lista de cambios con id, estado, motivo, creado_en y el nombre del responsable." },
           400: { description: "El id no es válido." },
           401: { description: "Debe iniciar sesión." },
           403: { description: "El rol de la sesión no tiene permiso." },
@@ -200,7 +200,7 @@ const documento = {
           201: { description: "La reserva creada, en estado pendiente." },
           400: { description: "Algún dato no es válido o el aula está desactivada." },
           401: { description: "Debe iniciar sesión." },
-          409: { description: "El aula ya está reservada en esa fecha y franja (RN-02) o está bloqueada por mantenimiento." },
+          409: { description: "El aula ya está reservada en esa fecha y franja (RN-02), está bloqueada por mantenimiento, o la persona ya tiene 20 reservas pendientes." },
         },
       },
     },
@@ -411,6 +411,7 @@ const documento = {
 };
 
 rutas.get("/openapi.json", (req, res) => res.json(documento));
-rutas.get("/", (req, res) => res.type("html").send(`<!doctype html><html lang="es"><head><meta charset="utf-8"><title>ReservaFESC API</title><link rel="stylesheet" href="https://unpkg.com/swagger-ui-dist@5/swagger-ui.css"></head><body><div id="swagger-ui"></div><script src="https://unpkg.com/swagger-ui-dist@5/swagger-ui-bundle.js"></script><script>SwaggerUIBundle({url:"/api/docs/openapi.json",dom_id:"#swagger-ui"});</script></body></html>`));
+// Versión exacta y con su huella: si el archivo del CDN cambia, el navegador no lo ejecuta. Al subirla, cambian las dos huellas.
+rutas.get("/", (req, res) => res.type("html").send(`<!doctype html><html lang="es"><head><meta charset="utf-8"><title>ReservaFESC API</title><link rel="stylesheet" href="https://unpkg.com/swagger-ui-dist@5.36.0/swagger-ui.css" integrity="sha384-z/AtSaOHGn5MJ5auAHXUypohywlIWLBZo1jeGmhdpVIbCnFhxAH92cwdV41oyINc" crossorigin="anonymous"></head><body><div id="swagger-ui"></div><script src="https://unpkg.com/swagger-ui-dist@5.36.0/swagger-ui-bundle.js" integrity="sha384-fUpRgC19yPykTqzdrUbdAg8NTiu16NEKf9U12J+IJWCg8/1mEI8f2+PEIz60Wyd+" crossorigin="anonymous"></script><script>SwaggerUIBundle({url:"/api/docs/openapi.json",dom_id:"#swagger-ui"});</script></body></html>`));
 
 export default rutas;

@@ -23,7 +23,7 @@ Fuera de `src/`: `prisma/` tiene el esquema, las migraciones y los datos de prue
 3. El servidor cambia el `code` por un `id_token` y verifica su firma, su destinatario y su vencimiento.
 4. Comprueba que el correo esté verificado y que su dominio sea exactamente `DOMINIO_PERMITIDO` (RN-09). Si no, no se crea ningún usuario.
 5. Si el correo no existe en `usuarios`, lo crea con rol `estudiante`. Si existe, solo actualiza el nombre. Un usuario con `activo` en falso no entra.
-6. Renueva el identificador de la sesión, guarda en ella el `id` del usuario y vuelve a `/`.
+6. Renueva el identificador de la sesión, guarda en ella el `id` del usuario y la hora de ingreso, y vuelve a `/`.
 
 Cuando el ingreso falla, vuelve a `/ingresar?error=<código>`:
 
@@ -36,7 +36,7 @@ Cuando el ingreso falla, vuelve a `/ingresar?error=<código>`:
 
 ### Sesión
 
-La cookie `sesion` es `httpOnly` y `SameSite=Lax`, y dura 8 horas. Solo lleva un identificador firmado con `SESSION_SECRET`; los datos están en la tabla `sesiones`, así que la sesión sigue abierta si el servidor se reinicia.
+La cookie `sesion` es `httpOnly` y `SameSite=Lax`, y dura 8 horas desde el ingreso, aunque se siga usando. Solo lleva un identificador firmado con `SESSION_SECRET`; los datos están en la tabla `sesiones`, así que la sesión sigue abierta si el servidor se reinicia.
 
 La sesión no guarda el rol. En cada petición, `cargarUsuario` lee el usuario de la base: un cambio de rol o una desactivación valen desde la petición siguiente.
 
@@ -169,6 +169,7 @@ POST /api/reservas
 | 400 | El aula no existe o está desactivada (RN-07) |
 | 401 | No hay sesión |
 | 409 | El aula ya tiene una reserva pendiente o aprobada en esa fecha y franja (RN-02), o está bloqueada por mantenimiento (HU-15) |
+| 409 | La persona ya tiene 20 reservas pendientes de hoy en adelante |
 
 RN-02 no se consulta antes de guardar: dos personas podrían ver la franja libre al mismo tiempo. La decide el índice único `reservas_activa_unica`; el error `P2002` de Prisma se convierte en 409.
 
@@ -227,7 +228,7 @@ PATCH /api/reservas/31/decision
 | 401 | No hay sesión |
 | 403 | No es administrador |
 | 404 | La reserva no existe |
-| 409 | Ya no está pendiente: otra persona la decidió o fue cancelada. También al aprobar una cuya fecha ya pasó: solo se puede rechazar |
+| 409 | Ya no está pendiente: otra persona la decidió o fue cancelada. También al aprobar una cuya fecha ya pasó, o cuya aula está desactivada o bloqueada ese día: solo se puede rechazar |
 
 Que siga pendiente se comprueba en el mismo `UPDATE`: de dos decisiones simultáneas vale la primera, y la segunda recibe 409.
 
@@ -349,7 +350,7 @@ El servidor valida todo, aunque la pantalla ya lo haya hecho (RN-10). Un error s
 | 401 | No hay sesión, venció o el usuario está desactivado |
 | 403 | Hay sesión, pero el rol no tiene permiso |
 | 404 | La dirección o el registro no existen |
-| 409 | Los datos son válidos, pero chocan con el estado actual: franja ocupada, aula bloqueada, reserva ya decidida, nombre repetido o último administrador |
+| 409 | Los datos son válidos, pero chocan con el estado actual: franja ocupada, aula bloqueada, demasiadas pendientes, reserva ya decidida, nombre repetido o último administrador |
 | 500 | Falla inesperada. El detalle queda en la consola y no se le muestra al usuario |
 
 Los servicios lanzan `ErrorApi(código, mensaje)` y `middleware/errores.js` arma la respuesta. Qué datos se validan está en la tabla de cada endpoint.

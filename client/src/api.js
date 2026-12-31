@@ -46,8 +46,10 @@ async function pedir(direccion, { cuerpo, archivo, ...opciones } = {}) {
 }
 
 // Para leer datos al abrir una pantalla: const { datos, error, cargando } = useApi('/aulas')
+// recargar() vuelve a pedirlos sin quitar los que se ven.
 export function useApi(ruta) {
   const [resultado, setResultado] = useState({})
+  const [version, setVersion] = useState(0)
 
   useEffect(() => {
     const control = new AbortController()
@@ -60,8 +62,9 @@ export function useApi(ruta) {
       },
     )
     return () => control.abort()
-  }, [ruta])
+  }, [ruta, version])
 
   const cargando = resultado.ruta !== ruta
-  return cargando ? { cargando } : { cargando, datos: resultado.datos, error: resultado.error }
+  const recargar = () => setVersion((n) => n + 1)
+  return cargando ? { cargando, recargar } : { cargando, recargar, datos: resultado.datos, error: resultado.error }
 }

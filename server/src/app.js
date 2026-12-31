@@ -17,6 +17,11 @@ const app = express();
 app.disable("x-powered-by");
 
 app.use(registrarPeticion);
+app.use((req, res, next) => {
+  // Ni adivinar el tipo de un archivo, ni mostrar estas páginas dentro de otro sitio.
+  res.set({ "X-Content-Type-Options": "nosniff", "Content-Security-Policy": "frame-ancestors 'none'" });
+  next();
+});
 // PostgreSQL no guarda el carácter nulo en un texto. Lanzar aquí responde 400.
 const sinCaracterNulo = (clave, valor) => {
   if (typeof valor === "string" && valor.includes("\0")) throw new SyntaxError("Carácter nulo en el texto.");

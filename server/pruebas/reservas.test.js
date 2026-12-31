@@ -122,6 +122,57 @@ describe.skipIf(!hayBase)("reservas", () => {
     expect((await decidir(administrador, deHoy.id, "aprobada")).status).toBe(200);
   });
 
+  test("RN-07: la de un aula desactivada no se aprueba y sigue pendiente, pero se puede rechazar", async () => {
+    const { agente: administrador } = await sesionDe("administrador");
+    const { body } = await pedir();
+    await prisma.aulas.update({ where: { id: aula.id }, data: { activa: false } });
+    const res = await decidir(administrador, body.id, "aprobada");
+    expect(res.status).toBe(409);
+    expect(res.body.error).toMatch(/desactivada/);
+    expect(await prisma.reservas.findFirst()).toMatchObject({ estado: "pendiente", decidida_por: null });
+    expect(await prisma.cambios_reserva.count()).toBe(1);
+    expect((await decidir(administrador, body.id, "rechazada")).status).toBe(200);
+  });
+
+  test("RN-04 y RN-07: la solicitud espera a un cambio del aula y usa los datos nuevos", async () => {
+    for (const cambio of [{ capacidad: 10 }, { activa: false }]) {
+      let respuesta;
+      await prisma.$transaction(async (tx) => {
+        await tx.aulas.update({ where: { id: aula.id }, data: cambio });
+        respuesta = pedir().then((res) => res);
+        await new Promise((listo) => setTimeout(listo, 300));
+      });
+      expect((await respuesta).status).toBe(400);
+    }
+    expect(await prisma.reservas.count()).toBe(0);
+  });
+
+  const conPendientes = (cantidad, fecha) => prisma.reservas.createMany({
+    data: Array.from({ length: cantidad }, (_, i) => ({
+      usuario_id: usuario.id, aula_id: aula.id, fecha: new Date(Date.parse(fecha) + i * 86400000), franja: "F06_08", personas: 1, motivo: "Clase",
+    })),
+  });
+
+  test("máximo 20 pendientes por persona: no cuentan las vencidas, y al cancelar una se puede pedir otra", async () => {
+    await conPendientes(3, "2020-01-01");
+    await conPendientes(19, "2099-01-01");
+    const { status, body } = await pedir();
+    expect(status).toBe(201);
+    const res = await pedir({ franja: "F10_12" });
+    expect(res.status).toBe(409);
+    expect(res.body.error).toMatch(/20 reservas pendientes/);
+    const { agente: docente } = await sesionDe("docente");
+    expect((await pedir({ franja: "F10_12" }, docente)).status).toBe(201);
+    await agente.patch(`/api/reservas/${body.id}/cancelar`);
+    expect((await pedir()).status).toBe(201);
+  });
+
+  test("máximo 20 pendientes: con 19, de dos solicitudes simultáneas entra una", async () => {
+    await conPendientes(19, "2099-01-01");
+    const respuestas = await Promise.all([pedir(), pedir({ franja: "F10_12" })]);
+    expect(respuestas.map((r) => r.status).sort()).toEqual([201, 409]);
+  });
+
   test("un motivo con el carácter nulo da 400", async () => {
     expect((await pedir({ motivo: "Cla\0se" })).status).toBe(400);
     expect(await prisma.reservas.count()).toBe(0);
@@ -245,6 +296,8 @@ describe.skipIf(!hayBase)("reservas", () => {
     ]);
     expect((await consultar({ fecha: "2099-02-30" })).status).toBe(400);
     expect((await consultar({ fecha: undefined })).status).toBe(400);
+    expect((await consultar({ fecha: "0000-01-01" })).status).toBe(400);
+    expect((await consultar({ fecha: "0001-01-01" })).status).toBe(200);
     expect((await consultar({ id: 999999 })).status).toBe(404);
   });
 
@@ -264,7 +317,10 @@ describe.skipIf(!hayBase)("reservas", () => {
   test("RN-03: posterior a hoy con la hora de Colombia, aunque en UTC ya sea mañana", async () => {
     // 28 de febrero a las 22:00 en Colombia: en UTC ya es 1 de marzo.
     const ahora = new Date("2099-03-01T03:00:00Z");
-    await prisma.sesiones.updateMany({ data: { expire: new Date("2099-12-31") } });
+    const { sid, sess } = await prisma.sesiones.findFirst();
+    await prisma.sesiones.update({
+      where: { sid }, data: { expire: new Date("2099-12-31"), sess: { ...sess, ingreso: ahora.getTime() } },
+    });
     vi.useFakeTimers({ now: ahora, toFake: ["Date"] });
     // Con la cookie puesta a mano: el agente la descartaría por vencida.
     const quien = { post: (ruta) => request(app).post(ruta).set("Cookie", cookie) };

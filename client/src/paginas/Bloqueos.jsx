@@ -69,6 +69,8 @@ function Bloqueos() {
       setResueltos((previos) => [...previos, id])
       setAviso({ texto: `Reservas canceladas: ${canceladas}. Quien las pidió verá el motivo en «Mis reservas».` })
     } catch (fallo) {
+      // 404: otra persona ya lo quitó.
+      if (fallo.estado === 404) setQuitados((previos) => [...previos, id])
       setAviso({ texto: fallo.message, error: true })
     } finally {
       setGuardando(false)

@@ -4,7 +4,7 @@ import { textoCuando } from '../franjas.js'
 import MensajeError from '../MensajeError.jsx'
 
 function MisReservas() {
-  const { datos, error, cargando } = useApi('/reservas/mias')
+  const { datos, error, cargando, recargar } = useApi('/reservas/mias')
   // Las canceladas en esta pantalla, por id.
   const [canceladas, setCanceladas] = useState([])
   const [cancelando, setCancelando] = useState(false)
@@ -21,6 +21,8 @@ function MisReservas() {
       setCanceladas((previas) => [...previas, id])
       setAviso({ texto: `Reserva cancelada: ${texto}.` })
     } catch (fallo) {
+      // 409: un administrador la decidió o la canceló mientras la pantalla estaba abierta.
+      if (fallo.estado === 409) recargar()
       setAviso({ texto: fallo.message, error: true })
       window.scrollTo(0, 0) // el aviso está arriba y la reserva puede estar al final
     } finally {

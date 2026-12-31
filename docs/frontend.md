@@ -56,7 +56,7 @@ Las páginas no reciben props: piden sus datos a la API.
 ## Manejo del estado
 
 - **Sesión:** contexto de React. `useSesion()` entrega `{ usuario, salir, recargar }`; sin sesión, `usuario` es `null`.
-- **Datos del servidor:** `useApi(ruta)` entrega `{ datos, error, cargando }` y cancela la petición al salir de la pantalla.
+- **Datos del servidor:** `useApi(ruta)` entrega `{ datos, error, cargando, recargar }` y cancela la petición al salir de la pantalla. `recargar()` vuelve a pedirlos, por ejemplo si otra persona cambió la reserva.
 - **Formularios, filtros y avisos:** `useState` en cada página. No hay store global.
 
 ## Consumo de la API, carga y errores

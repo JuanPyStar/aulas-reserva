@@ -54,7 +54,7 @@ function AdminAulas() {
         <h2>{editando ? `Editar ${editando.nombre}` : 'Crear un aula'}</h2>
         <p>
           <label htmlFor="nombre">Nombre</label>
-          <input id="nombre" name="nombre" required maxLength={100} defaultValue={editando?.nombre} />
+          <input id="nombre" name="nombre" required maxLength={100} autoFocus={Boolean(editando)} defaultValue={editando?.nombre} />
         </p>
         <p>
           <label htmlFor="capacidad">Capacidad</label>

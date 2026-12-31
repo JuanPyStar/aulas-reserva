@@ -21,7 +21,7 @@ function Estadisticas() {
   const [hasta, setHasta] = useState(hoyLocal())
   const [datos, setDatos] = useState({})
   const [error, setError] = useState('')
-  const [cargando, setCargando] = useState(false)
+  const [cargando, setCargando] = useState(true)
 
   async function cargar() {
     setCargando(true)
@@ -55,6 +55,8 @@ function Estadisticas() {
       if (activo) setDatos({ ocupacion, porDia, aprobacion, top })
     }).catch((e) => {
       if (activo) setError(e.message)
+    }).finally(() => {
+      if (activo) setCargando(false)
     })
     return () => { activo = false }
   }, [])
@@ -90,7 +92,7 @@ function Estadisticas() {
         )}
       </form>
       <MensajeError>{error}</MensajeError>
-      {!error && !datos.ocupacion && <p role="status">Cargando estadísticas...</p>}
+      {cargando && !datos.ocupacion && <p role="status">Cargando estadísticas...</p>}
 
       {datos.aprobacion && (
         <article>

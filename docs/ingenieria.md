@@ -154,6 +154,20 @@ El servidor se divide en rutas, controladores, servicios y datos (`backend.md`).
 - **Razón:** la base no sabe quién tiene la sesión; el servidor sí. Con la transacción, no puede quedar un cambio sin su registro ni al revés.
 - **Consecuencia:** un cambio hecho a mano con SQL no queda en el historial.
 
+### 11. Máximo de 20 reservas pendientes por persona
+
+- **Elegida:** con 20 reservas pendientes de hoy en adelante, la siguiente solicitud responde 409. Vale para los tres roles.
+- **Alternativa:** no poner límite.
+- **Razón:** una pendiente ya ocupa la franja (RN-02), así que una sola persona podría apartar todas las aulas.
+- **Consecuencia:** quien necesite más espera a que se decidan o cancela alguna. Las aprobadas no cuentan. El número está en `servicios/reservas.js`.
+
+### 12. No aprobar en un aula bloqueada o desactivada
+
+- **Elegida:** aprobar una pendiente responde 409 si su aula está desactivada (RN-07) o en mantenimiento ese día (HU-15). Rechazarla sí se puede.
+- **Alternativa:** permitirlo y dejar que el administrador se dé cuenta.
+- **Razón:** la aprobación le confirma al solicitante un aula que no va a poder usar.
+- **Consecuencia:** las que ya estaban aprobadas antes del bloqueo no cambian; se cancelan en el paso de la decisión 9.
+
 ## Seguridad
 
 | Riesgo | Cómo se evita |
@@ -162,7 +176,10 @@ El servidor se divide en rutas, controladores, servicios y datos (`backend.md`).
 | Código en la página (RNF-02) | React escribe los datos como texto. El proyecto no usa `dangerouslySetInnerHTML` |
 | Fórmulas en el CSV | A los valores que empiezan por `=`, `+`, `-` o `@` se les antepone un apóstrofo |
 | Secretos en el repositorio (RNF-03) | `.env` está en `.gitignore`; solo se sube `.env.example`, sin valores reales. El 2026-12-31 se buscaron claves en todo el historial y no apareció ninguna |
-| Robo de la sesión (RNF-04) | Cookie `httpOnly` y `SameSite=Lax`, identificador nuevo al ingresar y 8 horas de duración |
+| Robo de la sesión (RNF-04) | Cookie `httpOnly` y `SameSite=Lax`, identificador nuevo al ingresar y 8 horas de duración, contadas en el servidor desde el ingreso |
+| La página dentro de otro sitio | Las cabeceras `frame-ancestors 'none'` y `nosniff` van en la API y en el servidor de Vite |
+| Código ajeno en Swagger UI | Se carga del CDN con versión exacta y `integrity`: si el archivo cambia, el navegador no lo ejecuta |
+| Apartar todas las franjas | Máximo de 20 reservas pendientes por persona (decisión 11) |
 | Entrar sin permiso (RNF-04) | Cada ruta privada usa `exigirSesion` o `exigirRol`. Ocultar opciones en la pantalla es solo una ayuda |
 | Cuentas de otro dominio (RN-09) | El servidor comprueba el correo verificado y el dominio exacto antes de crear el usuario |
 | Ver o cancelar reservas ajenas | El usuario sale de la sesión, nunca de la petición. Una reserva ajena responde 404, igual que una que no existe |
@@ -174,7 +191,7 @@ Son públicas la ruta de salud, las de ingreso y la documentación de la API.
 
 | Qué | Dónde | Cómo se ejecuta | Resultado (2026-12-31) |
 |---|---|---|---|
-| Reglas RN-02 a RN-09, permisos por rol, estadísticas y OpenAPI | `server/pruebas/` | `npm test` en `server/`, con una base de pruebas (`backend.md`) | 167 pasan. Cubren el 93 % de las líneas |
+| Reglas RN-02 a RN-09, permisos por rol, estadísticas y OpenAPI | `server/pruebas/` | `npm test` en `server/`, con una base de pruebas (`backend.md`) | 173 pasan. Cubren el 93 % de las líneas |
 | Llamadas a la API, filtros y menú por rol | `client/pruebas/` | `npm test` en `client/` | 11 pasan |
 | Estilo y compilación del cliente | `client/` | `npm run lint` y `npm run build` | Sin errores |
 

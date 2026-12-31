@@ -22,7 +22,7 @@ function Ingresar() {
       <h1>Iniciar sesión</h1>
       <MensajeError>
         {codigo
-          ? MENSAJES[codigo] ?? 'No se pudo ingresar con Google. Intente de nuevo.'
+          ? (Object.hasOwn(MENSAJES, codigo) ? MENSAJES[codigo] : 'No se pudo ingresar con Google. Intente de nuevo.')
           : vencida && 'Su sesión venció. Ingrese de nuevo.'}
       </MensajeError>
       <p>Use su cuenta institucional de la FESC.</p>

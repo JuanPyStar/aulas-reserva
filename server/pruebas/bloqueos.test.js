@@ -81,6 +81,17 @@ describe.skipIf(!hayBase)("HU-15: bloqueos por mantenimiento", () => {
     expect((await admin.patch("/api/bloqueos/999999/cancelar-reservas")).status).toBe(404);
   });
 
+  test("una pendiente dentro del bloqueo no se aprueba, pero se puede rechazar", async () => {
+    const { body } = await pedir();
+    await bloquear();
+    const decidir = (estado) => admin.patch(`/api/reservas/${body.id}/decision`).send({ estado });
+    const res = await decidir("aprobada");
+    expect(res.status).toBe(409);
+    expect(res.body.error).toMatch(/mantenimiento/);
+    expect((await prisma.reservas.findFirst()).estado).toBe("pendiente");
+    expect((await decidir("rechazada")).status).toBe(200);
+  });
+
   test("no cancela las de días que ya pasaron", async () => {
     const { body: reserva } = await pedir();
     const { body: bloqueo } = await bloquear();
