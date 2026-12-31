@@ -59,13 +59,14 @@ export async function buscarOcupadas(aulaId, fecha) {
 }
 
 export function buscarReserva(filtro) {
-  return prisma.reservas.findFirst({ where: filtro, select: { id: true } });
+  return prisma.reservas.findFirst({ where: filtro, select: { id: true, estado: true } });
 }
 
 // Solo si sigue pendiente, en el mismo UPDATE: de dos decisiones a la vez, vale la primera.
-export function guardarDecision(id, estado, administradorId) {
+// `desde` es la fecha mínima de la reserva; sin ella, cualquiera.
+export function guardarDecision(id, estado, administradorId, desde) {
   return prisma.$transaction(async (tx) => anotarCambio(tx, await tx.reservas.update({
-    where: { id, estado: "pendiente" },
+    where: { id, estado: "pendiente", fecha: { gte: desde } },
     data: { estado, decidida_por: administradorId, decidida_en: new Date() },
     select: { ...CAMPOS, decidida_por: true, decidida_en: true },
   }), administradorId));

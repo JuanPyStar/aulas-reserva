@@ -36,6 +36,12 @@ describe.skipIf(!hayBase)("administración de aulas", () => {
     expect((await agente.patch(`/api/aulas/${primera.body.id}`).send({ nombre: "F101" })).status).toBe(200);
   });
 
+  test("«_», «%» y la barra en un nombre no son comodines", async () => {
+    for (const nombre of ["T1X2", "T1_2", "T1%", "T1\\2"]) expect((await crear({ nombre })).status).toBe(201);
+    expect((await crear({ nombre: "t1_2" })).status).toBe(409);
+    expect((await crear({ nombre: "t1\\2" })).status).toBe(409);
+  });
+
   test("dos altas simultáneas con el mismo nombre: una sola queda", async () => {
     const respuestas = await Promise.all([crear(), crear()]);
     expect(respuestas.map((r) => r.status).sort()).toEqual([201, 409]);

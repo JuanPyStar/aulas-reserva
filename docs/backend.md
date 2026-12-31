@@ -229,7 +229,7 @@ PATCH /api/reservas/31/decision
 | 401 | No hay sesión |
 | 403 | No es administrador |
 | 404 | La reserva no existe |
-| 409 | Ya no está pendiente: otra persona la decidió o el solicitante la canceló |
+| 409 | Ya no está pendiente: otra persona la decidió o fue cancelada. También al aprobar una cuya fecha ya pasó: solo se puede rechazar |
 
 Que siga pendiente se comprueba en el mismo `UPDATE`: de dos decisiones simultáneas vale la primera, y la segunda recibe 409.
 

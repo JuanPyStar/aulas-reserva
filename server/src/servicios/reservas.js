@@ -28,17 +28,20 @@ export async function historialDeReserva(id) {
   return buscarCambios(id);
 }
 
-// RN-05: queda registrado quién decidió y cuándo.
+// RN-05: queda registrado quién decidió y cuándo. Una de un día que ya pasó solo se puede rechazar.
 export async function decidirReserva(administradorId, id, estado) {
   if (!esEnteroPositivo(id)) throw new ErrorApi(400, "La reserva indicada no es válida.");
   if (estado !== "aprobada" && estado !== "rechazada") {
     throw new ErrorApi(400, "La decisión debe ser aprobada o rechazada.");
   }
+  const desde = estado === "aprobada" ? new Date(hoyEnColombia()) : undefined;
   try {
-    return conFecha(await guardarDecision(id, estado, administradorId));
+    return conFecha(await guardarDecision(id, estado, administradorId, desde));
   } catch (error) {
     if (error.code !== "P2025") throw error;
-    if (!(await buscarReserva({ id }))) throw new ErrorApi(404, "La reserva no existe.");
+    const reserva = await buscarReserva({ id });
+    if (!reserva) throw new ErrorApi(404, "La reserva no existe.");
+    if (reserva.estado === "pendiente") throw new ErrorApi(409, "La fecha de la reserva ya pasó: solo se puede rechazar.");
     throw new ErrorApi(409, "La reserva ya no está pendiente.");
   }
 }

@@ -11,9 +11,11 @@ export function buscarAula(id) {
 }
 
 // El índice único distingue mayúsculas; para el usuario «a103» y «A103» son la misma aula.
+// Prisma compara con ILIKE: sin la barra, «_» y «%» valdrían por cualquier texto.
 export function buscarPorNombre(nombre, excepto) {
+  const literal = nombre.replace(/[\\%_]/g, "\\$&");
   return prisma.aulas.findFirst({
-    where: { nombre: { equals: nombre, mode: "insensitive" }, NOT: excepto ? { id: excepto } : undefined },
+    where: { nombre: { equals: literal, mode: "insensitive" }, NOT: excepto ? { id: excepto } : undefined },
     select: { id: true },
   });
 }

@@ -281,6 +281,12 @@ Copia este bloque, pégalo debajo de tu nombre y llénalo:
 - **Qué verifiqué o corregí:** la IA ejecutó las pruebas con PostgreSQL 16 y probó el recorrido en el navegador. (pendiente: mi revisión en local)
 - **Qué aprendí:** (pendiente: lo escribe Juan David)
 
+#### 2026-12-31 · Claude Code · Semáforo: Verde
+- **Qué pregunté:** que corrigiera tres limitaciones anotadas en `docs/ingenieria.md`.
+- **Qué respondió (resumen):** una reserva de un día que ya pasó no se puede aprobar, un texto con el carácter nulo responde 400 y `_` ya no es comodín en los nombres de aula.
+- **Qué verifiqué o corregí:** la IA escribió una prueba para cada caso y comprobó que fallan con el código anterior. (pendiente: mi revisión en local)
+- **Qué aprendí:** (pendiente: lo escribe Juan David)
+
 #### 2026-12-28 · Claude Code · Semáforo: Amarillo
 - **Qué pregunté:** que hiciera la HU-05 (#89): `GET /api/aulas` por capas y la pantalla de tarjetas.
 - **Qué respondió (resumen):** escribió primero la prueba, luego las cuatro capas, la documentación OpenAPI y la pantalla con mensajes de carga, error y lista vacía. La probó en el navegador con los datos de la semilla y una sesión simulada, porque el ingreso aún no está en `main`.

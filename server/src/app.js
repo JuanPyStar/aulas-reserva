@@ -17,7 +17,12 @@ const app = express();
 app.disable("x-powered-by");
 
 app.use(registrarPeticion);
-app.use(express.json());
+// PostgreSQL no guarda el carácter nulo en un texto. Lanzar aquí responde 400.
+const sinCaracterNulo = (clave, valor) => {
+  if (typeof valor === "string" && valor.includes("\0")) throw new SyntaxError("Carácter nulo en el texto.");
+  return valor;
+};
+app.use(express.json({ reviver: sinCaracterNulo }));
 
 // Cada módulo agrega aquí su archivo de rutas.
 app.use("/api/salud", salud);

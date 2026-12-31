@@ -107,6 +107,26 @@ describe.skipIf(!hayBase)("reservas", () => {
     expect((await prisma.reservas.findFirst()).estado).toBe(valida.body.estado);
   });
 
+  test("RN-05: una de un día que ya pasó no se aprueba, pero se puede rechazar; la de hoy sí se aprueba", async () => {
+    const { agente: administrador } = await sesionDe("administrador");
+    const hoy = new Date(hoyEnColombia());
+    const { body: pasada } = await pedir();
+    await prisma.reservas.update({ where: { id: pasada.id }, data: { fecha: new Date(hoy.getTime() - 86400000) } });
+    const res = await decidir(administrador, pasada.id, "aprobada");
+    expect(res.status).toBe(409);
+    expect(res.body.error).toMatch("ya pasó");
+    expect((await decidir(administrador, pasada.id, "rechazada")).status).toBe(200);
+
+    const { body: deHoy } = await pedir();
+    await prisma.reservas.update({ where: { id: deHoy.id }, data: { fecha: hoy } });
+    expect((await decidir(administrador, deHoy.id, "aprobada")).status).toBe(200);
+  });
+
+  test("un motivo con el carácter nulo da 400", async () => {
+    expect((await pedir({ motivo: "Cla\0se" })).status).toBe(400);
+    expect(await prisma.reservas.count()).toBe(0);
+  });
+
   test("RN-05: solo decide un administrador, y solo aprobada o rechazada", async () => {
     const { agente: administrador } = await sesionDe("administrador");
     const { body } = await pedir();
