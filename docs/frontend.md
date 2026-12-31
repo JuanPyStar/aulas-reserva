@@ -98,7 +98,7 @@ El diseño está en Figma: [ReservaFESC - Mockups, página «Sistema de diseño�
 - **Modo oscuro:** cada color se declara con `light-dark()`. Al entrar se sigue el tema del equipo; el botón del encabezado lo cambia y guarda la elección en el navegador.
 - **Animaciones:** solo si la persona no pidió menos movimiento en su equipo.
 
-Fuente: Inter, con Helvetica Neue y Arial de respaldo. El diseño amplía columnas desde 768 px.
+Fuente: Inter, incluida en el proyecto con el paquete `@fontsource-variable/inter` (licencia OFL); Helvetica Neue y Arial quedan de respaldo. El diseño amplía columnas desde 768 px.
 
 ### Estadísticas
 
