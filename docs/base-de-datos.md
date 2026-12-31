@@ -1,6 +1,6 @@
 # Documento de base de datos
 
-PostgreSQL con Prisma 7. El esquema está en `server/prisma/schema.prisma` y las migraciones en `server/prisma/migrations/`. Las consultas de las estadísticas se agregan con HU-17 a HU-19.
+PostgreSQL con Prisma 7. El esquema está en `server/prisma/schema.prisma` y las migraciones en `server/prisma/migrations/`.
 
 ## Diagrama entidad-relación
 
@@ -120,9 +120,32 @@ Prisma entrega `fecha` como un `Date` a medianoche UTC. Para guardarla se usa `n
 | Rol, franja y estado solo admiten los valores de la lista | Tipos `enum` de PostgreSQL |
 | No se borra un usuario o un aula con reservas | Claves foráneas con `ON DELETE RESTRICT` |
 
-El índice parcial también acelera la búsqueda de las reservas activas de un aula en una fecha. Se escribió a mano en la migración: no está en `schema.prisma`, así que no se debe borrar de allí. Cuando dos personas piden lo mismo a la vez, la base rechaza la segunda y Prisma lanza el error `P2002`, que la API convierte en 409.
+Cuando dos personas piden lo mismo a la vez, la base rechaza la segunda y Prisma lanza el error `P2002`, que la API convierte en 409.
 
-Que las personas no superen la capacidad (RN-04), que los números sean mayores que 0, las fechas (RN-03) y los cambios de estado (RN-05 y RN-06) los valida el servidor, no la base.
+El servidor valida, y no la base:
+
+- que las personas no superen la capacidad (RN-04) y que los números sean mayores que 0;
+- que la fecha sea posterior a hoy (RN-03);
+- los cambios de estado (RN-05 y RN-06), con la condición dentro del mismo `UPDATE`;
+- que quede al menos un administrador (RN-08), con una transacción que bloquea esas filas;
+- que el nombre de un aula no se repita al cambiar mayúsculas: para el índice, `A103` y `a103` son distintos.
+
+### Índices y la consulta que ayuda cada uno
+
+| Índice | Columnas | Consulta que ayuda |
+|---|---|---|
+| `reservas_activa_unica` | `aula_id`, `fecha`, `franja`, solo pendientes y aprobadas | Al guardar una reserva (HU-07), comprobar si la franja está ocupada. También sirve para buscar las reservas activas de un aula en una fecha |
+| `usuarios_correo_key` | `correo` | En cada ingreso con Google, buscar al usuario por su correo |
+| `aulas_nombre_key` | `nombre` | Al crear o editar un aula, comprobar que el nombre no exista |
+| `usuarios_pkey` | `id` | En cada petición con sesión, leer el usuario y su rol |
+| `aulas_pkey` | `id` | Al solicitar una reserva, leer la capacidad y si el aula está activa |
+| `reservas_pkey` | `id` | Cancelar, aprobar o rechazar una reserva |
+| `sesiones_pkey` | `sid` | En cada petición, leer la sesión de la cookie |
+| `sesiones_expire_idx` | `expire` | Borrar las sesiones vencidas |
+
+`reservas_activa_unica` se escribió a mano en la migración, porque es parcial. No aparece en `schema.prisma`, salvo en un comentario: quien cambie el esquema no debe borrarlo de la base.
+
+«Mis reservas», la bandeja de pendientes y las estadísticas recorren toda la tabla `reservas`: no tienen un índice propio. Con los datos de prueba son 30 filas y no hace falta. Si la tabla crece mucho, los primeros por agregar serían `usuario_id` y `fecha`.
 
 ## Crear la base desde cero
 
@@ -164,30 +187,105 @@ ROLLBACK;
 
 ## Cambios respecto al modelo de partida
 
-Las tablas y los campos son los de la especificación. Solo se precisó:
+`usuarios`, `aulas` y `reservas` tienen los campos de la especificación, sin quitar ni agregar ninguno. Se agregó una tabla y se precisaron los tipos y las restricciones:
 
-| Decisión | Razón |
+| Cambio | Razón |
 |---|---|
 | `rol`, `franja` y `estado` son tipos `enum` | La base rechaza cualquier valor fuera de la lista |
 | `fecha` es `date`, sin hora | La zona horaria no puede correr el día guardado |
-| Tabla `sesiones` | Guarda las sesiones abiertas para poder cerrarlas desde el servidor y no perderlas al reiniciar |
+| Tabla nueva `sesiones` | Guarda las sesiones abiertas para poder cerrarlas desde el servidor y no perderlas al reiniciar |
 | Un índice parcial en lugar de una restricción única normal | Una reserva rechazada o cancelada no debe ocupar la franja |
 
-## Consulta manual de HU-17
+## Consultas de las estadísticas
 
-Para comprobar una cifra de ocupación con datos cargados, se puede ejecutar el siguiente ejemplo con PostgreSQL. Cuenta las reservas aprobadas de un aula y divide por los días del rango y las siete franjas.
+La API lee las reservas con Prisma y hace las cuentas en `server/src/rutas/estadisticas.js`. Estas consultas calculan lo mismo en SQL y sirven para comprobar sus cifras a mano. En todas, el rango de ejemplo va del 1 de diciembre de 2026 al 31 de enero de 2027, con los dos días incluidos.
+
+### Ocupación por aula (HU-17)
+
+Reservas aprobadas de cada aula, divididas entre las franjas que tuvo el rango (días × 7). El `LEFT JOIN` conserva las aulas sin reservas, que salen con 0.
 
 ```sql
-SELECT
-  a.nombre,
-  COUNT(r.id)::numeric / (
-    (DATE '2027-01-31' - DATE '2027-01-01' + 1) * 7
-  ) AS ocupacion
+SELECT a.nombre,
+       COUNT(r.id) AS aprobadas,
+       ROUND(100.0 * COUNT(r.id) / ((DATE '2027-01-31' - DATE '2026-12-01' + 1) * 7), 1) AS porcentaje
 FROM aulas AS a
 LEFT JOIN reservas AS r
   ON r.aula_id = a.id
  AND r.estado = 'aprobada'
- AND r.fecha BETWEEN DATE '2027-01-01' AND DATE '2027-01-31'
+ AND r.fecha BETWEEN DATE '2026-12-01' AND DATE '2027-01-31'
 GROUP BY a.id, a.nombre
-ORDER BY ocupacion DESC;
+ORDER BY porcentaje DESC, a.nombre;
+```
+
+### Detalle por franja (HU-17)
+
+Lo mismo por cada aula y franja. Aquí se divide solo entre los días, porque cada franja ocurre una vez al día. `enum_range` da las siete franjas, también las que no tienen reservas.
+
+```sql
+SELECT a.nombre, f.franja,
+       COUNT(r.id) AS aprobadas,
+       ROUND(100.0 * COUNT(r.id) / (DATE '2027-01-31' - DATE '2026-12-01' + 1), 1) AS porcentaje
+FROM aulas AS a
+CROSS JOIN unnest(enum_range(NULL::"Franja")) AS f(franja)
+LEFT JOIN reservas AS r
+  ON r.aula_id = a.id
+ AND r.franja = f.franja
+ AND r.estado = 'aprobada'
+ AND r.fecha BETWEEN DATE '2026-12-01' AND DATE '2027-01-31'
+GROUP BY a.id, a.nombre, f.franja
+ORDER BY a.nombre, f.franja;
+```
+
+### Reservas por día (HU-18)
+
+Reservas aprobadas por día de uso (`fecha`), no por el día en que se pidieron. `generate_series` crea todos los días del rango, para que los que no tienen reservas salgan con 0.
+
+```sql
+SELECT d.dia::date AS fecha, COUNT(r.id) AS reservas
+FROM generate_series(DATE '2026-12-01', DATE '2027-01-31', INTERVAL '1 day') AS d(dia)
+LEFT JOIN reservas AS r
+  ON r.fecha = d.dia::date
+ AND r.estado = 'aprobada'
+GROUP BY d.dia
+ORDER BY d.dia;
+```
+
+### Tasa de aprobación (HU-19)
+
+De las reservas decididas en el rango, qué porcentaje se aprobó. El rango se compara con `decidida_en` en hora de Colombia, no con la fecha de uso. Una cancelada con `decidida_en` cuenta como aprobada: se aprobó antes de cancelarse. Si no hay decididas, `NULLIF` evita dividir entre 0 y el porcentaje queda vacío; la API muestra «Sin datos».
+
+```sql
+SELECT COUNT(*) AS decididas,
+       COUNT(*) FILTER (WHERE estado IN ('aprobada', 'cancelada')) AS aprobadas,
+       ROUND(100.0 * COUNT(*) FILTER (WHERE estado IN ('aprobada', 'cancelada')) / NULLIF(COUNT(*), 0), 1) AS porcentaje
+FROM reservas
+WHERE (decidida_en AT TIME ZONE 'America/Bogota')::date BETWEEN DATE '2026-12-01' AND DATE '2027-01-31';
+```
+
+### Personas y aulas con más reservas (HU-20)
+
+Las cinco personas con más reservas aprobadas en el rango. Los empates se ordenan por nombre.
+
+```sql
+SELECT u.nombre, COUNT(*) AS cantidad
+FROM reservas AS r
+JOIN usuarios AS u ON u.id = r.usuario_id
+WHERE r.estado = 'aprobada'
+  AND r.fecha BETWEEN DATE '2026-12-01' AND DATE '2027-01-31'
+GROUP BY u.id, u.nombre
+ORDER BY cantidad DESC, u.nombre
+LIMIT 5;
+```
+
+Las cinco aulas:
+
+```sql
+SELECT a.nombre, COUNT(*) AS cantidad
+FROM reservas AS r
+JOIN aulas AS a ON a.id = r.aula_id
+WHERE r.estado = 'aprobada'
+  AND r.fecha BETWEEN DATE '2026-12-01' AND DATE '2027-01-31'
+GROUP BY a.id, a.nombre
+ORDER BY cantidad DESC, a.nombre
+LIMIT 5;
 ```

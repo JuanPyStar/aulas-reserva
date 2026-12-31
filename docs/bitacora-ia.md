@@ -135,6 +135,12 @@ Copia este bloque, pégalo debajo de tu nombre y llénalo:
 - **Qué verifiqué o corregí:** (pendiente: lo escribe Manuel). La IA ejecutó las pruebas en un PostgreSQL temporal y probó en el navegador aprobar, rechazar y decidir una reserva que ya se había decidido.
 - **Qué aprendí:** (pendiente: lo escribe Manuel)
 
+### 2026-12-30 · Claude Code · Semáforo: Verde
+- **Qué pregunté:** que completara `docs/base-de-datos.md` con todos los apartados del issue #104.
+- **Qué respondió (resumen):** agregó la consulta que ayuda cada índice, las consultas SQL de las estadísticas explicadas (HU-17 a HU-20) y las reglas que valida el servidor. Las consultas salen del código de Jostin en `server/src/rutas/estadisticas.js`.
+- **Qué verifiqué o corregí:** (pendiente: lo escribe Manuel). La IA creó una base desde cero con los pasos del documento, comparó el diccionario y los índices con las tablas reales, y las seis consultas con las respuestas de la API.
+- **Qué aprendí:** (pendiente: lo escribe Manuel)
+
 ## Juan David Jáuregui
 
 ### Laboratorio 1 (Día 1: Git y GitHub)
