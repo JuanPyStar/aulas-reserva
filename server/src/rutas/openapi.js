@@ -156,7 +156,7 @@ const documento = {
     "/reservas/mias": {
       get: {
         summary: "Consultar mis reservas",
-        description: "Requiere sesión. Solo las de quien tiene la sesión, en cualquier estado, ordenadas por fecha y franja.",
+        description: "Requiere sesión. Solo las de quien tiene la sesión, en cualquier estado, ordenadas por fecha y franja. motivo_cancelacion dice por qué la canceló un administrador, o es null.",
         responses: {
           200: { description: "Lista de reservas con el nombre del aula. Vacía si no tiene." },
           401: { description: "Debe iniciar sesión." },
@@ -207,7 +207,7 @@ const documento = {
     "/bloqueos": {
       get: {
         summary: "Consultar los bloqueos actuales y próximos",
-        description: "Solo administrador. Ordenados por fecha inicial, con el nombre del aula.",
+        description: "Solo administrador. Ordenados por fecha inicial, con el nombre del aula y las reservas activas afectadas desde hoy.",
         responses: {
           200: { description: "Lista de bloqueos. Vacía si no hay ninguno." },
           401: { description: "Debe iniciar sesión." },
@@ -249,6 +249,20 @@ const documento = {
         parameters: [{ name: "id", in: "path", required: true, schema: { type: "integer" } }],
         responses: {
           204: { description: "Bloqueo quitado." },
+          400: { description: "El id no es válido." },
+          401: { description: "Debe iniciar sesión." },
+          403: { description: "El rol de la sesión no tiene permiso." },
+          404: { description: "El bloqueo no existe." },
+        },
+      },
+    },
+    "/bloqueos/{id}/cancelar-reservas": {
+      patch: {
+        summary: "Cancelar las reservas afectadas por un bloqueo",
+        description: "Solo administrador. Cancela las pendientes y aprobadas del rango, desde hoy, y lo anota en su historial con el motivo.",
+        parameters: [{ name: "id", in: "path", required: true, schema: { type: "integer" } }],
+        responses: {
+          200: { description: "Cuántas se cancelaron, en canceladas." },
           400: { description: "El id no es válido." },
           401: { description: "Debe iniciar sesión." },
           403: { description: "El rol de la sesión no tiene permiso." },

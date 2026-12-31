@@ -50,6 +50,7 @@ function MisReservas() {
                   {cuando}
                   <br />
                   Estado: <strong>{estado}</strong>
+                  {reserva.motivo_cancelacion && <><br />{reserva.motivo_cancelacion}</>}
                 </div>
                 {['pendiente', 'aprobada'].includes(estado) && fecha >= hoy && (
                   <div className="acciones">

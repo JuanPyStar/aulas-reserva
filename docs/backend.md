@@ -69,7 +69,7 @@ rutas.get("/ocupacion", exigirRol("docente", "administrador"), ocupacion);
 | `GET /api/reservas/mias` | Sí | Sí | Sí |
 | `POST /api/reservas` | Sí | Sí | Sí |
 | `PATCH /api/reservas/:id/cancelar` | Solo las propias | Solo las propias | Solo las propias |
-| `GET` y `POST /api/bloqueos`, y `DELETE /api/bloqueos/:id` | No | No | Sí |
+| `GET` y `POST /api/bloqueos`, `PATCH /api/bloqueos/:id/cancelar-reservas` y `DELETE /api/bloqueos/:id` | No | No | Sí |
 | `GET /api/usuarios` y `PATCH /api/usuarios/:id/rol` | No | No | Sí |
 | `GET /api/estadisticas/ocupacion` y `por-dia` | No | Sí | Sí |
 | `GET /api/estadisticas/aprobacion`, `top` y `exportar.csv` | No | No | Sí |
@@ -180,8 +180,10 @@ RN-02 no se consulta antes de guardar: dos personas podrían ver la franja libre
 GET /api/reservas/mias
 
 200
-[{ "id": 31, "aula_id": 1, "fecha": "2027-03-01", "franja": "F08_10", "personas": 20, "motivo": "Trabajo en grupo", "estado": "aprobada", "aula": { "nombre": "A103" } }]
+[{ "id": 31, "aula_id": 1, "fecha": "2027-03-01", "franja": "F08_10", "personas": 20, "motivo": "Trabajo en grupo", "estado": "aprobada", "aula": { "nombre": "A103" }, "motivo_cancelacion": null }]
 ```
+
+`motivo_cancelacion` tiene texto si un administrador la canceló por un bloqueo (HU-15).
 
 Solo da error si no hay sesión (401).
 
@@ -237,8 +239,8 @@ Que siga pendiente se comprueba en el mismo `UPDATE`: de dos decisiones simultá
 GET /api/reservas/31/historial
 
 200
-[{ "id": 70, "estado": "pendiente", "creado_en": "2026-12-30T14:00:00.000Z", "usuario": { "nombre": "Ana" } },
- { "id": 74, "estado": "aprobada", "creado_en": "2026-12-31T15:00:00.000Z", "usuario": { "nombre": "Administrador de prueba" } }]
+[{ "id": 70, "estado": "pendiente", "motivo": null, "creado_en": "2026-12-30T14:00:00.000Z", "usuario": { "nombre": "Ana" } },
+ { "id": 74, "estado": "aprobada", "motivo": null, "creado_en": "2026-12-31T15:00:00.000Z", "usuario": { "nombre": "Administrador de prueba" } }]
 ```
 
 | Código | Cuándo |
@@ -263,14 +265,23 @@ POST /api/bloqueos
   "afectadas": [{ "id": 31, "fecha": "2027-03-01", "franja": "F08_10", "estado": "aprobada", "usuario": { "nombre": "Ana", "correo": "ana@fesc.edu.co" } }] }
 ```
 
-`GET /api/bloqueos` devuelve los que no han terminado, sin `afectadas`. `DELETE /api/bloqueos/:id` quita uno (204).
+`GET /api/bloqueos` devuelve los que no han terminado, con sus `afectadas` desde hoy. `DELETE /api/bloqueos/:id` quita uno (204).
 
 | Código | Cuándo |
 |---|---|
 | 400 | El aula no existe, falta un dato, `desde` es anterior a hoy o posterior a `hasta`, o el motivo pasa de 200 caracteres |
 | 401 | No hay sesión |
 | 403 | No es administrador |
-| 404 | Al quitar, el bloqueo no existe |
+| 404 | Al quitar o cancelar sus reservas, el bloqueo no existe |
+
+`PATCH /api/bloqueos/:id/cancelar-reservas` cancela las afectadas de hoy en adelante y responde cuántas fueron. Cada una queda en el historial a nombre del administrador y con el motivo:
+
+```
+PATCH /api/bloqueos/1/cancelar-reservas
+
+200
+{ "canceladas": 1 }
+```
 
 Si una reserva y un bloqueo llegan a la vez, los dos bloquean la fila del aula (`FOR SHARE` y `FOR UPDATE`). El segundo espera: o la reserva se rechaza, o sale en `afectadas`.
 

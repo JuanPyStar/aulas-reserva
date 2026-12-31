@@ -17,7 +17,7 @@ async function anotarCambio(tx, reserva, usuarioId) {
 export function buscarCambios(reservaId) {
   return prisma.cambios_reserva.findMany({
     where: { reserva_id: reservaId },
-    select: { id: true, estado: true, creado_en: true, usuario: { select: { nombre: true } } },
+    select: { id: true, estado: true, motivo: true, creado_en: true, usuario: { select: { nombre: true } } },
     orderBy: { id: "asc" },
   });
 }
@@ -35,7 +35,8 @@ export function insertarReserva(datos) {
 export function buscarReservasDe(usuarioId) {
   return prisma.reservas.findMany({
     where: { usuario_id: usuarioId },
-    select: { ...CAMPOS, aula: { select: { nombre: true } } },
+    // Un cambio con motivo es el que hizo un administrador por un bloqueo (HU-15).
+    select: { ...CAMPOS, aula: { select: { nombre: true } }, cambios: { where: { motivo: { not: null } }, select: { motivo: true } } },
     orderBy: POR_FECHA,
   });
 }

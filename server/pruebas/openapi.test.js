@@ -17,6 +17,7 @@ const operacionesReales = [
   ["get", "/bloqueos"],
   ["post", "/bloqueos"],
   ["delete", "/bloqueos/{id}"],
+  ["patch", "/bloqueos/{id}/cancelar-reservas"],
   ["get", "/yo"],
   ["get", "/usuarios"],
   ["patch", "/usuarios/{id}/rol"],

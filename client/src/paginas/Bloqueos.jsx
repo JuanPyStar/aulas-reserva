@@ -11,6 +11,8 @@ function Bloqueos() {
   // Los creados y los quitados en esta pantalla.
   const [creados, setCreados] = useState([])
   const [quitados, setQuitados] = useState([])
+  // Los bloqueos a los que ya se les cancelaron las reservas.
+  const [resueltos, setResueltos] = useState([])
   const [desde, setDesde] = useState('')
   const [guardando, setGuardando] = useState(false)
   const [aviso, setAviso] = useState(null)
@@ -28,9 +30,10 @@ function Bloqueos() {
     setGuardando(true)
     setAviso(null)
     try {
-      const { afectadas, ...bloqueo } = await pedirApi('/bloqueos', { method: 'POST', cuerpo })
+      const bloqueo = await pedirApi('/bloqueos', { method: 'POST', cuerpo })
       setCreados((previos) => [...previos, bloqueo])
-      setAviso({ texto: `Aula ${bloqueo.aula.nombre} bloqueada: ${rango(bloqueo)}.`, afectadas })
+      const total = bloqueo.afectadas.length
+      setAviso({ texto: `Aula ${bloqueo.aula.nombre} bloqueada: ${rango(bloqueo)}. ${total ? `Reservas afectadas: ${total}. Están abajo, en el bloqueo.` : 'No hay reservas afectadas.'}` })
       formulario.reset()
       setDesde('')
     } catch (fallo) {
@@ -51,6 +54,21 @@ function Bloqueos() {
     } catch (fallo) {
       // 404: otra persona ya lo quitó.
       if (fallo.estado === 404) setQuitados((previos) => [...previos, id])
+      setAviso({ texto: fallo.message, error: true })
+    } finally {
+      setGuardando(false)
+    }
+  }
+
+  async function cancelarReservas(id, texto, total) {
+    if (!window.confirm(`¿Cancelar las reservas afectadas (${total}) por el bloqueo del ${texto}? No se puede deshacer.`)) return
+    setGuardando(true)
+    setAviso(null)
+    try {
+      const { canceladas } = await pedirApi(`/bloqueos/${id}/cancelar-reservas`, { method: 'PATCH' })
+      setResueltos((previos) => [...previos, id])
+      setAviso({ texto: `Reservas canceladas: ${canceladas}. Quien las pidió verá el motivo en «Mis reservas».` })
+    } catch (fallo) {
       setAviso({ texto: fallo.message, error: true })
     } finally {
       setGuardando(false)
@@ -88,20 +106,7 @@ function Bloqueos() {
         <button className="boton" type="submit" disabled={guardando}>Bloquear aula</button>
       </form>
 
-      <div role="status">
-        {aviso && !aviso.error && <p>{aviso.texto}</p>}
-        {aviso?.afectadas?.length === 0 && <p>No hay reservas afectadas.</p>}
-        {aviso?.afectadas?.length > 0 && (
-          <>
-            <p><strong>Reservas afectadas: {aviso.afectadas.length}.</strong> Siguen como estaban; avise a quien las pidió.</p>
-            <ul>
-              {aviso.afectadas.map(({ id, fecha, franja, estado, usuario }) => (
-                <li key={id}>{textoCuando(fecha, franja)}, {estado}: {usuario.nombre} ({usuario.correo})</li>
-              ))}
-            </ul>
-          </>
-        )}
-      </div>
+      <p><output>{aviso && !aviso.error && aviso.texto}</output></p>
       <MensajeError>{aviso?.error && aviso.texto}</MensajeError>
 
       <h2>Bloqueos actuales y próximos</h2>
@@ -111,6 +116,7 @@ function Bloqueos() {
       <ul className="usuarios">
         {bloqueos.map((bloqueo) => {
           const texto = `aula ${bloqueo.aula.nombre}, ${rango(bloqueo)}`
+          const afectadas = resueltos.includes(bloqueo.id) ? [] : bloqueo.afectadas
           return (
             <li key={bloqueo.id} className="tarjeta">
               <div>
@@ -125,6 +131,21 @@ function Bloqueos() {
                   Quitar
                 </button>
               </div>
+              {afectadas.length > 0 && (
+                <div className="cambios">
+                  <p><strong>Reservas afectadas: {afectadas.length}</strong></p>
+                  <ol>
+                    {afectadas.map(({ id, fecha, franja, estado, usuario }) => (
+                      <li key={id}>{textoCuando(fecha, franja)}, {estado}: {usuario.nombre} ({usuario.correo})</li>
+                    ))}
+                  </ol>
+                  <p className="acciones">
+                    <button className="boton" type="button" aria-label={`Cancelar las reservas afectadas del ${texto}`} disabled={guardando} onClick={() => void cancelarReservas(bloqueo.id, texto, afectadas.length)}>
+                      Cancelar estas reservas
+                    </button>
+                  </p>
+                </div>
+              )}
             </li>
           )
         })}
