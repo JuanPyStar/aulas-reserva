@@ -92,6 +92,7 @@ El diseño está en Figma: [ReservaFESC - Mockups, página «Sistema de diseño�
 | `--espacio`, `--radio`, `--radio-tarjeta` | `1rem`, `8px`, `12px` | igual | Separación y esquinas |
 | `--duracion` | `160ms` | igual | Todas las animaciones |
 
+- **Ingreso:** panel rojo de la página «Diseño v2» de Figma. El formulario de correo y contraseña se cambió por el botón de Google (HU-01), y registro y recuperar contraseña no se hacen: la clave la maneja Google.
 - **Botones:** `.boton` para la acción principal, `.secundario` para el resto, `.peligro` para cancelar, rechazar o quitar.
 - **Alertas:** `<output className="exito">` y `MensajeError`. Llevan símbolo además del color.
 - **Estados:** `.estado` más el nombre del estado (`aprobada`, `pendiente`, `rechazada`).

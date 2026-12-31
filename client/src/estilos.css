@@ -456,11 +456,83 @@ input[type="radio"] {
 }
 
 /* ===== 8. Inicio de sesión (HU-02) ===== */
+/* El ingreso ocupa todo el ancho y el alto: panel rojo y tarjeta («Diseño v2» en Figma) */
+#root:has(.ingreso) {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+}
+
+main:has(.ingreso) {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  width: 100%;
+  max-width: none;
+  padding: 0;
+}
+
+main:has(.ingreso) + footer {
+  width: 100%;
+}
+
+.ingreso {
+  display: grid;
+  flex: 1;
+  grid-template-rows: auto 1fr;
+}
+
+.ingreso > div {
+  padding: calc(var(--espacio) * 2) calc(var(--espacio) * 1.5);
+}
+
+.panel {
+  color: var(--color-sobre-primario);
+  background:
+    radial-gradient(circle 17.5rem at calc(100% - 3.75rem) 6.25rem, rgb(255 255 255 / 0.05) 99.8%, transparent),
+    radial-gradient(circle 11.875rem at 3.125rem calc(100% - 8.375rem), rgb(255 255 255 / 0.05) 99.8%, transparent),
+    linear-gradient(135deg, #630b00, #9c0f06 39%, var(--color-primario) 71%);
+}
+
+.panel p {
+  margin: 0;
+}
+
+.panel .titular {
+  margin-bottom: 0.75rem;
+  font-size: clamp(1.75rem, 4vw, 3.75rem);
+  font-weight: 800;
+  line-height: 1;
+  text-wrap: balance;
+}
+
+/* En celular el botón de ingreso queda a la vista sin bajar */
+.panel ul {
+  display: none;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Fondo oscuro y no claro: el blanco conserva 4,5:1 sobre el rojo */
+.panel li {
+  padding: 0.5rem 1rem;
+  background: rgb(0 0 0 / 0.2);
+  border-radius: 99px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.panel li::before {
+  content: "✓ " / "";
+}
+
 .login {
   max-width: 26rem;
-  margin: calc(var(--espacio) * 3) auto;
+  margin-inline: auto;
   padding: calc(var(--espacio) * 2);
-  border-top: 4px solid var(--color-primario);
 }
 
 .login > p {
@@ -680,6 +752,33 @@ summary {
 @media (min-width: 768px) {
   .aulas {
     grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+  }
+
+  .ingreso {
+    grid-template: 1fr / 1fr 1fr;
+  }
+
+  .ingreso > div {
+    display: grid;
+    align-content: center;
+    padding: calc(var(--espacio) * 3);
+  }
+
+  .ingreso .panel {
+    align-content: space-between;
+  }
+
+  /* Deja el titular a media altura, entre el borde de arriba y la lista */
+  .panel::before {
+    content: "";
+  }
+
+  .panel ul {
+    display: flex;
+  }
+
+  .login {
+    width: 100%;
   }
 }
 

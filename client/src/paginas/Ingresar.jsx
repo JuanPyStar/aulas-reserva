@@ -17,18 +17,33 @@ function Ingresar() {
   if (usuario) return <Navigate to="/" replace />
 
   return (
-    <section className="tarjeta login">
-      <title>ReservaFESC · Iniciar sesión</title>
-      <h1>Iniciar sesión</h1>
-      <MensajeError>
-        {codigo
-          ? (Object.hasOwn(MENSAJES, codigo) ? MENSAJES[codigo] : 'No se pudo ingresar con Google. Intente de nuevo.')
-          : vencida && 'Su sesión venció. Ingrese de nuevo.'}
-      </MensajeError>
-      <p>Use su cuenta institucional de la FESC.</p>
-      {/* Enlace normal y no <Link>: sale de la aplicación hacia el servidor. */}
-      <a className="boton" href="/auth/google">Ingresar con Google</a>
-    </section>
+    <div className="ingreso">
+      <div className="panel">
+        <div>
+          <p className="titular">Reserve su aula en tres clics.</p>
+          <p>Consulte la disponibilidad y solicite su reserva sin papeleo ni filas.</p>
+        </div>
+        <ul>
+          <li>Reserva por franja</li>
+          <li>Según capacidad</li>
+          <li>Aprobación en línea</li>
+        </ul>
+      </div>
+      <div>
+        <section className="tarjeta login">
+          <title>ReservaFESC · Iniciar sesión</title>
+          <h1>Iniciar sesión</h1>
+          <MensajeError>
+            {codigo
+              ? (Object.hasOwn(MENSAJES, codigo) ? MENSAJES[codigo] : 'No se pudo ingresar con Google. Intente de nuevo.')
+              : vencida && 'Su sesión venció. Ingrese de nuevo.'}
+          </MensajeError>
+          <p>Use su cuenta institucional de la FESC.</p>
+          {/* Enlace normal y no <Link>: sale de la aplicación hacia el servidor. */}
+          <a className="boton" href="/auth/google">Ingresar con Google</a>
+        </section>
+      </div>
+    </div>
   )
 }
 
