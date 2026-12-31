@@ -1,8 +1,8 @@
 # ReservaFESC - Equipo aulas-reserva
 
-Aplicación web para reservar aulas y equipos del programa.
+Aplicación web para reservar aulas de la FESC. Se ingresa con la cuenta institucional de Google, se solicita un aula para una fecha y una franja, y un administrador aprueba o rechaza. Incluye administración de aulas y usuarios, y estadísticas de uso.
 
-Sitio publicado: https://juanpystar.github.io/aulas-reserva/
+Está hecha con React, Express y PostgreSQL.
 
 Integrantes: James Quintero Mosquera, Jostin Medina, Juan David Jáuregui, Manuel Torrado
 
@@ -15,51 +15,117 @@ Integrantes: James Quintero Mosquera, Jostin Medina, Juan David Jáuregui, Manue
 | Manuel Torrado | Backend Developer |
 | Jostin Medina | QA y Frontend Developer |
 
-## Cómo ejecutar
+## Instalar y ejecutar
 
-El proyecto es HTML, CSS y JavaScript sin dependencias ni paso de compilación.
+### 1. Requisitos
 
-1. Clonar el repositorio:
-   ```
-   git clone https://github.com/JuanPyStar/aulas-reserva.git
-   cd aulas-reserva
-   ```
-2. Abrir `index.html` en el navegador (doble clic o arrastrarlo a la ventana).
+- Node.js 20.19 o superior y Git
+- PostgreSQL 16 o superior, encendido
+- Una cuenta de Google Cloud, para el ingreso
 
-Opcional, con un servidor local: `npx serve .` o la extensión Live Server de VS Code.
-
-El sitio se publica con GitHub Pages desde `main` y la carpeta `/ (root)`: cada merge a `main` se ve en la dirección publicada en uno o dos minutos.
-
-## Práctica de React
-
-Cada integrante tiene su propio proyecto de React (Vite) en `react/<nombre>`: `react/juan`, `react/james`, `react/jostin` y `react/manuel`. Muestra la lista de aulas con el componente `TarjetaAula` y un buscador con `useState`. No forma parte del sitio publicado.
-
-Necesita Node.js 20.19 o superior (o 22). Para ejecutar una carpeta:
+### 2. Descargar e instalar
 
 ```
-cd react/juan
+git clone https://github.com/JuanPyStar/aulas-reserva.git
+cd aulas-reserva/server
 npm install
+cd ../client
+npm install
+```
+
+### 3. Crear el usuario de la base
+
+En pgAdmin, DBeaver o `psql`, con el administrador de PostgreSQL. Escoja su propia clave:
+
+```sql
+CREATE USER reservafesc WITH PASSWORD 'su-clave' CREATEDB;
+```
+
+La base no hay que crearla: lo hace el paso 5.
+
+### 4. Configurar `server/.env`
+
+Copie `server/.env.example` como `server/.env` y llene los valores. Ese archivo no se sube al repositorio.
+
+| Variable | Qué poner |
+|---|---|
+| `PORT` | `3000` |
+| `DATABASE_URL` | `postgresql://reservafesc:su-clave@localhost:5432/reservafesc` |
+| `SESSION_SECRET` | Un texto largo al azar; el archivo trae el comando para generarlo |
+| `URL_PUBLICA` | `http://localhost:5173` |
+| `GOOGLE_CLIENT_ID` y `GOOGLE_CLIENT_SECRET` | Las credenciales de Google, con los pasos de [`docs/backend.md`](docs/backend.md#credenciales-de-google) |
+| `DOMINIO_PERMITIDO` | `fesc.edu.co` |
+| `ADMIN_CORREO` | Su correo institucional. **Llénelo antes del paso 5:** será el primer administrador |
+
+### 5. Crear las tablas y los datos de prueba
+
+Desde `server/`:
+
+```
+npx prisma migrate deploy
+npx prisma db seed
+```
+
+El segundo comando crea 5 aulas, un usuario de cada rol y 30 reservas.
+
+### 6. Ejecutar
+
+En una terminal, desde `server/`:
+
+```
 npm run dev
 ```
 
-Abrir la dirección que aparece (normalmente `http://localhost:5173`) y probar el buscador: «b2» deja 1 aula, «1» deja 3 (A103, B201 y D110) y «zzz» muestra «No hay aulas que coincidan.». Se detiene con `Ctrl + C`.
+En otra, desde `client/`:
 
-`node_modules` y `dist` no se suben: los ignora el `.gitignore` de cada carpeta.
+```
+npm run dev
+```
+
+Abra `http://localhost:5173` e ingrese con el correo de `ADMIN_CORREO`. Quien entra por primera vez queda como estudiante; el administrador le cambia el rol en «Usuarios».
+
+### Si algo falla
+
+| Qué pasa | Qué revisar |
+|---|---|
+| «Falta SESSION_SECRET en server/.env» | El archivo no existe o esa variable está vacía |
+| «No se pudo conectar con el servidor» en la página | El servidor no está encendido o no usa el puerto 3000 |
+| `Can't reach database server` | PostgreSQL está apagado, o el puerto de `DATABASE_URL` es otro |
+| Google muestra `redirect_uri_mismatch` | La URI en Google Cloud debe ser `http://localhost:5173/auth/google/callback` |
+| Entró como estudiante y debía ser administrador | `ADMIN_CORREO` estaba vacío al cargar los datos. Cámbielo y ejecute `npx prisma migrate reset` y `npx prisma db seed`. **Borra todos los datos** |
+
+### Pruebas
+
+`npm test` en `client/` y en `server/`. Las del servidor necesitan una base aparte, porque la vacían: ver [`docs/backend.md`](docs/backend.md#pruebas).
+
+## Documentación
+
+| Documento | Contenido |
+|---|---|
+| [`docs/ingenieria.md`](docs/ingenieria.md) | Alcance, historias, arquitectura, decisiones, seguridad y limitaciones |
+| [`docs/frontend.md`](docs/frontend.md) | Pantallas, componentes y estilos |
+| [`docs/backend.md`](docs/backend.md) | Endpoints, ingreso con Google, permisos y errores |
+| [`docs/base-de-datos.md`](docs/base-de-datos.md) | Tablas, índices y consultas de las estadísticas |
+| [`docs/bitacora-ia.md`](docs/bitacora-ia.md) | Uso de IA de cada integrante |
+
+La lista de endpoints se ve en `http://localhost:3000/api/docs`, con el servidor encendido.
 
 ## Estructura
 
-| Archivo | Contenido |
+| Carpeta | Contenido |
 |---|---|
-| `index.html` | Listado de aulas en tarjetas y filtro por nombre y capacidad (HU1, HU5) |
-| `login.html` | Pantalla de inicio de sesión, solo interfaz (HU2) |
-| `reserva.html` | Formulario de reserva: aula, fecha y franja horaria (HU3) |
-| `css/` | Estilos compartidos y vista móvil (HU4) |
-| `js/` | `datos.js` (aulas), `app.js` (listado), `filtro.js` (filtro) y `reserva.js` (formulario) |
-| `docs/bitacora-ia.md` | Bitácora de uso de IA de cada integrante |
-| `docs/pruebas-dia*.md` | Informes de pruebas de cada día; `pruebas-dia5.md` prueba el sitio publicado |
-| `docs/demo-sprint1.md` | Guion de la demostración del Sprint 1 |
-| `docs/retrospectiva-sprint1.md` | Retrospectiva del Sprint 1 y acuerdos |
-| `react/` | Práctica de React de cada integrante (ver «Práctica de React») |
+| `client/` | La aplicación en React |
+| `server/` | La API, el esquema de la base, los datos de prueba y las pruebas |
+| `docs/` | Los documentos de arriba y los informes del Módulo 1 |
+| `.github/workflows/` | Pruebas automáticas de cada pull request |
+| `index.html`, `login.html`, `reserva.html`, `css/`, `js/` | Primera versión, del Módulo 1 (ver abajo) |
+| `react/` | Práctica de React de cada integrante, del Módulo 1 |
+
+### Lo que queda del Módulo 1
+
+La raíz conserva la primera interfaz, en HTML, CSS y JavaScript, con datos fijos y sin servidor. Se publica en https://juanpystar.github.io/aulas-reserva/ con GitHub Pages desde `main`. **No es la aplicación completa.** Para verla en local basta abrir `index.html`.
+
+Cada carpeta de `react/` (`juan`, `james`, `jostin` y `manuel`) es un proyecto de Vite independiente: `npm install` y `npm run dev` dentro de ella.
 
 ## Diseño
 
@@ -77,7 +143,7 @@ La tarjeta de aula es un componente («Tarjeta aula») que se reutiliza en el li
 ## Reglas del equipo
 
 1. `main` siempre funciona; nadie hace commit directo.
-2. Cada tarea va en una rama `feature/<tema>`.
+2. Cada tarea va en una rama `feature/<tema>`, `fix/<tema>` o `docs/<tema>`.
 3. Nadie fusiona su propio PR; se necesita al menos una aprobación de otra persona.
 4. Commits en inglés con el formato `tipo: descripción` (`feat`, `fix`, `docs`, `style`, `refactor`, `test`, `chore`).
 5. Nunca se suben contraseñas, claves ni archivos `.env`.
