@@ -27,6 +27,15 @@ export function buscarReservasPorEstado(estado) {
   });
 }
 
+// Las franjas que RN-02 no deja reservar: las que tienen una reserva pendiente o aprobada.
+export async function buscarOcupadas(aulaId, fecha) {
+  const reservas = await prisma.reservas.findMany({
+    where: { aula_id: aulaId, fecha, estado: { in: ["pendiente", "aprobada"] } },
+    select: { franja: true },
+  });
+  return reservas.map(({ franja }) => franja);
+}
+
 export function buscarReserva(filtro) {
   return prisma.reservas.findFirst({ where: filtro, select: { id: true } });
 }

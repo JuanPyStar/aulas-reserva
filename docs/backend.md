@@ -62,6 +62,7 @@ rutas.get("/ocupacion", exigirRol("docente", "administrador"), ocupacion);
 |---|---|---|---|
 | `GET /api/yo` | Sí | Sí | Sí |
 | `GET /api/aulas` | Sí | Sí | Sí |
+| `GET /api/aulas/:id/franjas` | Sí | Sí | Sí |
 | `POST /api/aulas` y `PATCH /api/aulas/:id` | No | No | Sí |
 | `GET /api/reservas?estado=` y `PATCH /api/reservas/:id/decision` | No | No | Sí |
 | `GET /api/reservas/mias` | Sí | Sí | Sí |
@@ -128,6 +129,25 @@ PATCH /api/aulas/6
 | 409 | Ya existe un aula con ese nombre, sin distinguir mayúsculas |
 
 No hay borrado. Un aula desactivada conserva su historial (RN-07); el formulario de reserva (HU-07) solo debe ofrecer las activas.
+
+`GET /api/aulas/:id/franjas?fecha=` devuelve las siete franjas de un aula en una fecha (HU-10). Una franja está `ocupada` si tiene una reserva pendiente o aprobada. No dice quién la pidió:
+
+```
+GET /api/aulas/1/franjas?fecha=2027-03-01
+
+200
+[{ "franja": "F06_08", "estado": "libre" }, { "franja": "F08_10", "estado": "ocupada" }]
+```
+
+El ejemplo muestra dos; siempre llegan las siete.
+
+| Código | Cuándo |
+|---|---|
+| 400 | El `id` o la fecha no son válidos |
+| 401 | No hay sesión |
+| 404 | El aula no existe |
+
+Es una ayuda para escoger: otra persona puede tomar la franja antes de guardar, y quien decide es RN-02.
 
 ## Reservas
 

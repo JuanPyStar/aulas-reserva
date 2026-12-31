@@ -10,6 +10,8 @@ const RANGO = "?desde=2027-01-01&hasta=2027-01-31";
 // Cada historia agrega aquí las suyas: [acción, método, ruta, roles que pueden, respuesta si no es 200].
 const PERMISOS = [
   ["Ver las aulas", "get", "/api/aulas", ["estudiante", "docente", "administrador"]],
+  // Con un id que no es número: 400 para quien tiene permiso.
+  ["Ver las franjas de un aula", "get", "/api/aulas/abc/franjas", ["estudiante", "docente", "administrador"], 400],
   // Sin cuerpo, como el cambio de rol: 400 para quien tiene permiso.
   ["Crear un aula", "post", "/api/aulas", ["administrador"], 400],
   ["Editar un aula", "patch", "/api/aulas/1", ["administrador"], 400],
