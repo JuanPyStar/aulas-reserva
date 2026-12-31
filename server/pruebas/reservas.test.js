@@ -160,6 +160,42 @@ describe.skipIf(!hayBase)("reservas", () => {
     expect((await prisma.reservas.findFirst()).estado).toBe("pendiente");
   });
 
+  const historial = async (quien, id) =>
+    (await quien.get(`/api/reservas/${id}/historial`)).body.map((c) => [c.estado, c.usuario.nombre]);
+
+  test("HU-16: cada cambio queda con fecha y responsable, en orden", async () => {
+    const { agente: administrador } = await sesionDe("administrador");
+    const antes = Date.now();
+    const { body } = await pedir();
+    await decidir(administrador, body.id, "aprobada");
+    await cancelar(body.id);
+
+    const { body: cambios } = await administrador.get(`/api/reservas/${body.id}/historial`);
+    expect(cambios.map((c) => [c.estado, c.usuario])).toEqual([
+      ["pendiente", { nombre: "estudiante" }], ["aprobada", { nombre: "administrador" }], ["cancelada", { nombre: "estudiante" }],
+    ]);
+    const fechas = cambios.map((c) => Date.parse(c.creado_en));
+    expect(fechas).toEqual(fechas.toSorted((a, b) => a - b));
+    expect(fechas[0]).toBeGreaterThanOrEqual(antes);
+    expect(fechas[2]).toBeLessThanOrEqual(Date.now());
+
+    expect((await agente.get(`/api/reservas/${body.id}/historial`)).status).toBe(403);
+    expect((await administrador.get("/api/reservas/999999/historial")).status).toBe(404);
+  });
+
+  test("HU-16: un cambio rechazado no deja rastro, tampoco con dos a la vez", async () => {
+    const { agente: administrador } = await sesionDe("administrador");
+    const { body } = await pedir();
+    expect((await pedir()).status).toBe(409);
+    await Promise.all([
+      decidir(administrador, body.id, "aprobada"), decidir(administrador, body.id, "rechazada"),
+    ]);
+    await decidir(administrador, body.id, "rechazada");
+    const { estado } = await prisma.reservas.findFirst();
+    expect(await historial(administrador, body.id)).toEqual([["pendiente", "estudiante"], [estado, "administrador"]]);
+    expect(await prisma.cambios_reserva.count()).toBe(2);
+  });
+
   test("RN-02: un aula ocupada da 409, y otra franja no", async () => {
     expect((await pedir()).status).toBe(201);
     expect((await pedir()).status).toBe(409);

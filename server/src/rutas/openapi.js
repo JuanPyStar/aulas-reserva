@@ -139,6 +139,20 @@ const documento = {
         },
       },
     },
+    "/reservas/{id}/historial": {
+      get: {
+        summary: "Consultar el historial de cambios de una reserva",
+        description: "Solo administrador. Cada estado que tuvo la reserva, con fecha y responsable, del más antiguo al más reciente.",
+        parameters: [{ name: "id", in: "path", required: true, schema: { type: "integer" } }],
+        responses: {
+          200: { description: "Lista de cambios con id, estado, creado_en y el nombre del responsable." },
+          400: { description: "El id no es válido." },
+          401: { description: "Debe iniciar sesión." },
+          403: { description: "El rol de la sesión no tiene permiso." },
+          404: { description: "La reserva no existe." },
+        },
+      },
+    },
     "/reservas/mias": {
       get: {
         summary: "Consultar mis reservas",

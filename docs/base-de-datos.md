@@ -9,6 +9,8 @@ erDiagram
     usuarios ||--o{ reservas : "solicita (usuario_id)"
     usuarios |o--o{ reservas : "decide (decidida_por)"
     aulas ||--o{ reservas : "se reserva (aula_id)"
+    reservas ||--o{ cambios_reserva : "cambia (reserva_id)"
+    usuarios ||--o{ cambios_reserva : "hace (usuario_id)"
     aulas ||--o{ bloqueos : "se bloquea (aula_id)"
     usuarios ||--o{ bloqueos : "crea (creado_por)"
     usuarios {
@@ -38,6 +40,13 @@ erDiagram
         timestamptz creado_en
         int decidida_por FK
         timestamptz decidida_en
+    }
+    cambios_reserva {
+        int id PK
+        int reserva_id FK
+        Estado estado
+        int usuario_id FK
+        timestamptz creado_en
     }
     bloqueos {
         int id PK
@@ -93,6 +102,20 @@ erDiagram
 | `creado_en` | timestamptz | Sí | Ahora | Cuándo se solicitó |
 | `decidida_por` | integer | No | | Administrador que la aprobó o rechazó |
 | `decidida_en` | timestamptz | No | | Cuándo se decidió. Se conserva si después se cancela (HU-19) |
+
+### `cambios_reserva`
+
+El historial de cada reserva: una fila por cada estado que tuvo, desde que se solicitó (HU-16).
+
+| Campo | Tipo | Obligatorio | Por defecto | Significado |
+|---|---|---|---|---|
+| `id` | integer | Sí | Consecutivo | Clave primaria. También da el orden |
+| `reserva_id` | integer | Sí | | Reserva que cambió |
+| `estado` | `Estado` | Sí | | Estado con que quedó |
+| `usuario_id` | integer | Sí | | Quién hizo el cambio |
+| `creado_en` | timestamptz | Sí | Ahora | Cuándo se hizo |
+
+La migración llenó el historial de las reservas anteriores con lo que ya estaba guardado: la solicitud y la decisión. **La fecha de una cancelación anterior no se conocía, así que esa fila no existe.**
 
 ### `bloqueos`
 
@@ -157,6 +180,7 @@ COMMIT;
 | Correo y nombre de aula únicos | Índices únicos `usuarios_correo_key` y `aulas_nombre_key` |
 | Rol, franja y estado solo admiten los valores de la lista | Tipos `enum` de PostgreSQL |
 | No se borra un usuario o un aula con reservas o bloqueos | Claves foráneas con `ON DELETE RESTRICT` |
+| Un cambio del historial siempre es de una reserva que existe | Clave foránea con `ON DELETE CASCADE`. La aplicación nunca borra reservas |
 
 Cuando dos personas piden lo mismo a la vez, la base rechaza la segunda y Prisma lanza el error `P2002`, que la API convierte en 409.
 
@@ -179,6 +203,8 @@ El servidor valida, y no la base:
 | `usuarios_pkey` | `id` | En cada petición con sesión, leer el usuario y su rol |
 | `aulas_pkey` | `id` | Al solicitar una reserva, leer la capacidad y si el aula está activa |
 | `reservas_pkey` | `id` | Cancelar, aprobar o rechazar una reserva |
+| `cambios_reserva_reserva_id_idx` | `reserva_id` | Leer el historial de una reserva |
+| `cambios_reserva_pkey` | `id` | Ninguna consulta de la aplicación; identifica la fila |
 | `bloqueos_pkey` | `id` | Quitar un bloqueo |
 | `sesiones_pkey` | `sid` | En cada petición, leer la sesión de la cookie |
 | `sesiones_expire_idx` | `expire` | Borrar las sesiones vencidas |
@@ -229,13 +255,14 @@ ROLLBACK;
 
 ## Cambios respecto al modelo de partida
 
-`usuarios`, `aulas` y `reservas` tienen los campos de la especificación, sin quitar ni agregar ninguno. Se agregaron dos tablas y se precisaron los tipos y las restricciones:
+`usuarios`, `aulas` y `reservas` tienen los campos de la especificación, sin quitar ni agregar ninguno. Se agregaron tres tablas y se precisaron los tipos y las restricciones:
 
 | Cambio | Razón |
 |---|---|
 | `rol`, `franja` y `estado` son tipos `enum` | La base rechaza cualquier valor fuera de la lista |
 | `fecha` es `date`, sin hora | La zona horaria no puede correr el día guardado |
 | Tabla nueva `sesiones` | Guarda las sesiones abiertas para poder cerrarlas desde el servidor y no perderlas al reiniciar |
+| Tabla nueva `cambios_reserva` | `reservas` solo guarda el estado actual y la decisión; HU-16 pide todos los cambios |
 | Tabla nueva `bloqueos` | HU-15 necesita guardar los días en que un aula está en mantenimiento |
 | Un índice parcial en lugar de una restricción única normal | Una reserva rechazada o cancelada no debe ocupar la franja |
 

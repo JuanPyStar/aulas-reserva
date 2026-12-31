@@ -40,6 +40,7 @@ model usuarios {
   reservas   reservas[] @relation("solicitante")
   decisiones reservas[] @relation("decisor")
   bloqueos   bloqueos[]
+  cambios    cambios_reserva[]
 }
 
 model aulas {
@@ -68,6 +69,20 @@ model reservas {
   usuario      usuarios  @relation("solicitante", fields: [usuario_id], references: [id])
   aula         aulas     @relation(fields: [aula_id], references: [id])
   decisor      usuarios? @relation("decisor", fields: [decidida_por], references: [id], onDelete: Restrict)
+  cambios      cambios_reserva[]
+}
+
+/// HU-16. Una fila por cada estado que tuvo la reserva, desde que se solicitó.
+model cambios_reserva {
+  id         Int      @id @default(autoincrement())
+  reserva_id Int
+  estado     Estado
+  usuario_id Int
+  creado_en  DateTime @default(now()) @db.Timestamptz
+  reserva    reservas @relation(fields: [reserva_id], references: [id], onDelete: Cascade)
+  usuario    usuarios @relation(fields: [usuario_id], references: [id])
+
+  @@index([reserva_id])
 }
 
 /// HU-15. Días en que un aula no se puede reservar, con los dos extremos incluidos.

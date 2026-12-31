@@ -10,6 +10,7 @@ const operacionesReales = [
   ["get", "/aulas/{id}/franjas"],
   ["get", "/reservas"],
   ["get", "/reservas/mias"],
+  ["get", "/reservas/{id}/historial"],
   ["post", "/reservas"],
   ["patch", "/reservas/{id}/decision"],
   ["patch", "/reservas/{id}/cancelar"],

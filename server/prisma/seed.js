@@ -54,7 +54,20 @@ async function sembrar() {
       decidida_en: decidida ? new Date(fecha.getTime() - 8 * DIA) : null,
     };
   });
-  await prisma.reservas.createMany({ data: reservas });
+  const guardadas = await prisma.reservas.createManyAndReturn({ data: reservas });
+  // El historial de cada una (HU-16): solicitada, decidida y cancelada un día después.
+  await prisma.cambios_reserva.createMany({
+    data: guardadas.flatMap(({ id, usuario_id, estado, creado_en, decidida_por, decidida_en }) => {
+      const cambios = [{ reserva_id: id, estado: "pendiente", usuario_id, creado_en }];
+      if (decidida_en) {
+        cambios.push({ reserva_id: id, estado: estado === "rechazada" ? estado : "aprobada", usuario_id: decidida_por, creado_en: decidida_en });
+      }
+      if (estado === "cancelada") {
+        cambios.push({ reserva_id: id, estado, usuario_id, creado_en: new Date((decidida_en ?? creado_en).getTime() + DIA) });
+      }
+      return cambios;
+    }),
+  });
   console.log(`Creados ${usuarios.length} usuarios, ${aulas.length} aulas y ${reservas.length} reservas.`);
 }
 

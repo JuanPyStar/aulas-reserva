@@ -1,6 +1,6 @@
 import { buscarAula } from "../datos/aulas.js";
 import {
-  buscarReserva, buscarReservasDe, buscarReservasPorEstado, ESTADOS, FRANJAS, guardarDecision, insertarReserva,
+  buscarCambios, buscarReserva, buscarReservasDe, buscarReservasPorEstado, ESTADOS, FRANJAS, guardarDecision, insertarReserva,
   marcarCancelada,
 } from "../datos/reservas.js";
 import { ErrorApi } from "../middleware/errores.js";
@@ -17,6 +17,13 @@ export async function misReservas(usuarioId) {
 export async function listarReservas(estado) {
   if (!ESTADOS.includes(estado)) throw new ErrorApi(400, "Indique un estado válido.");
   return (await buscarReservasPorEstado(estado)).map(conFecha);
+}
+
+// HU-16. Del cambio más antiguo al más reciente.
+export async function historialDeReserva(id) {
+  if (!esEnteroPositivo(id)) throw new ErrorApi(400, "La reserva indicada no es válida.");
+  if (!(await buscarReserva({ id }))) throw new ErrorApi(404, "La reserva no existe.");
+  return buscarCambios(id);
 }
 
 // RN-05: queda registrado quién decidió y cuándo.
