@@ -1,6 +1,6 @@
 # Documento de backend
 
-API REST con Express y PostgreSQL. Las reservas, las aulas y el resto de endpoints se agregan con sus historias.
+API REST con Express 5 y PostgreSQL, por medio de Prisma. Este documento explica cada parte con ejemplos. La lista completa de endpoints, con entradas, respuestas y errores, está en OpenAPI: con el servidor encendido, `http://localhost:3000/api/docs`.
 
 ## Capas
 
@@ -11,6 +11,12 @@ API REST con Express y PostgreSQL. Las reservas, las aulas y el resto de endpoin
 | `servicios/` | Aplica las reglas del negocio |
 | `datos/` | Habla con la base de datos por medio de Prisma |
 | `middleware/` | Lo común a varias rutas: registro, sesión, permisos y errores |
+
+Una petición pasa por las capas en ese orden, y cada una solo llama a la siguiente. `src/app.js` une los módulos y `src/servidor.js` abre el puerto.
+
+**Excepción:** `rutas/estadisticas.js` consulta la base y hace las cuentas en el mismo archivo, sin controlador ni servicio. Es una limitación conocida frente a RNF-08.
+
+Fuera de `src/`: `prisma/` tiene el esquema, las migraciones y los datos de prueba, y `pruebas/` las pruebas automáticas.
 
 ## Autenticación
 
@@ -202,6 +208,92 @@ PATCH /api/reservas/31/decision
 | 409 | Ya no está pendiente: otra persona la decidió o el solicitante la canceló |
 
 Que siga pendiente se comprueba en el mismo `UPDATE`: de dos decisiones simultáneas vale la primera, y la segunda recibe 409.
+
+## Estadísticas
+
+Las cinco rutas reciben `desde` y `hasta` (AAAA-MM-DD), con los dos días incluidos. Cuentan reservas aprobadas por su fecha de uso, salvo la tasa de aprobación, que usa el día de la decisión. Las fórmulas y su razón están en `docs/ingenieria.md`, y las consultas SQL equivalentes en `docs/base-de-datos.md`.
+
+`GET /api/estadisticas/ocupacion` devuelve el porcentaje de cada aula y su detalle por franja. En el ejemplo se muestra una sola aula y una sola franja:
+
+```
+GET /api/estadisticas/ocupacion?desde=2026-12-28&hasta=2027-01-03
+
+200
+{ "desde": "2026-12-28", "hasta": "2027-01-03", "dias": 7,
+  "aulas": [{ "id": 3, "nombre": "C305", "porcentaje": 4.1, "franjas": [{ "franja": "F14_16", "reservas": 1, "porcentaje": 14.3 }] }] }
+```
+
+`GET /api/estadisticas/por-dia` devuelve todos los días del rango, también los que no tienen reservas:
+
+```
+200
+{ "desde": "2026-12-28", "hasta": "2027-01-03", "dias": [{ "fecha": "2026-12-28", "reservas": 0 }, { "fecha": "2026-12-29", "reservas": 2 }] }
+```
+
+`GET /api/estadisticas/aprobacion`. Si no hay decisiones en el rango, `porcentaje` es `null` y llega `"mensaje": "Sin datos"`:
+
+```
+200
+{ "desde": "2026-12-01", "hasta": "2026-12-31", "decididas": 19, "aprobadas": 15, "porcentaje": 78.9 }
+```
+
+`GET /api/estadisticas/top` devuelve las cinco personas y las cinco aulas con más reservas:
+
+```
+200
+{ "desde": "2026-12-28", "hasta": "2027-01-03",
+  "personas": [{ "id": 1, "nombre": "Administrador de prueba", "cantidad": 2 }],
+  "aulas": [{ "id": 3, "nombre": "C305", "cantidad": 2 }] }
+```
+
+`GET /api/estadisticas/exportar.csv` descarga `estadisticas.csv`. A un valor que empieza por `=`, `+`, `-` o `@` se le antepone un apóstrofo, para que Excel no lo ejecute como fórmula:
+
+```
+200
+"fecha","aula","franja","persona","personas","estado"
+"2026-12-29","C305","F18_20","Administrador de prueba","12","aprobada"
+```
+
+| Código | Cuándo |
+|---|---|
+| 400 | Falta una fecha, no existe o `desde` es posterior a `hasta` |
+| 401 | No hay sesión |
+| 403 | El rol no puede ver esa estadística (ver «Autorización») |
+
+## Validaciones y errores
+
+El servidor valida todo, aunque la pantalla ya lo haya hecho (RN-10). Un error siempre responde con la misma forma, y el cliente muestra ese texto:
+
+```
+409
+{ "error": "El aula ya está reservada en esa fecha y franja." }
+```
+
+| Código | Significado en esta API |
+|---|---|
+| 400 | Los datos no son válidos o el JSON está mal escrito |
+| 401 | No hay sesión, venció o el usuario está desactivado |
+| 403 | Hay sesión, pero el rol no tiene permiso |
+| 404 | La dirección o el registro no existen |
+| 409 | Los datos son válidos, pero chocan con el estado actual: franja ocupada, reserva ya decidida, nombre repetido o último administrador |
+| 500 | Falla inesperada. El detalle queda en la consola y no se le muestra al usuario |
+
+Los servicios lanzan `ErrorApi(código, mensaje)` y `middleware/errores.js` arma la respuesta. Qué datos se validan está en la tabla de cada endpoint.
+
+Cada petición queda en la consola con método, ruta y resultado (RNF-09), sin lo que va después de `?`.
+
+## Ejecutar el servidor
+
+Necesita Node.js 20.19 o superior, PostgreSQL funcionando y `server/.env` (ver «Variables de entorno»). La primera vez:
+
+```
+cd server
+npm install
+npx prisma migrate deploy
+npx prisma db seed
+```
+
+Después, `npm run dev`, que reinicia al guardar un archivo, o `npm start`. Queda en `http://localhost:3000`. Para comprobarlo, `GET /api/salud` responde `{ "estado": "ok" }`.
 
 ## Variables de entorno
 
