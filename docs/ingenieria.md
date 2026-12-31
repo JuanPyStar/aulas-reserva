@@ -56,7 +56,7 @@ La usan tres roles:
 | RNF-05 | Listado y estadísticas en menos de 1 segundo | Con los datos de prueba, la respuesta más lenta de cinco intentos por ruta tardó 0,17 s (en local, 2026-12-31) |
 | RNF-06 | Accesibilidad | Campos con etiqueta, foco visible y contraste revisado en Estadísticas. Falta revisar el contraste en las demás pantallas y todo con teclado (`frontend.md`) |
 | RNF-07 | Chrome y Firefox, de 390 a 1280 px | Las pantallas de estadísticas y las de HU-22 se revisaron en Chromium y Firefox a 390, 768 y 1280 px |
-| RNF-08 | Servidor por capas | Se cumple salvo en `rutas/estadisticas.js` (ver «Limitaciones conocidas») |
+| RNF-08 | Servidor por capas | Se cumple |
 | RNF-09 | Registro de peticiones | `middleware/registro.js` escribe método, ruta y resultado; los errores inesperados quedan con su detalle |
 | RNF-10 | Instalación reproducible | `README.md`, `server/.env.example`, migraciones y datos de prueba |
 
@@ -174,7 +174,7 @@ Son públicas la ruta de salud, las de ingreso y la documentación de la API.
 
 | Qué | Dónde | Cómo se ejecuta | Resultado (2026-12-31) |
 |---|---|---|---|
-| Reglas RN-02 a RN-09, permisos por rol, estadísticas y OpenAPI | `server/pruebas/` | `npm test` en `server/`, con una base de pruebas (`backend.md`) | 156 pasan |
+| Reglas RN-02 a RN-09, permisos por rol, estadísticas y OpenAPI | `server/pruebas/` | `npm test` en `server/`, con una base de pruebas (`backend.md`) | 162 pasan |
 | Llamadas a la API, filtros y menú por rol | `client/pruebas/` | `npm test` en `client/` | 11 pasan |
 | Estilo y compilación del cliente | `client/` | `npm run lint` y `npm run build` | Sin errores |
 
@@ -188,7 +188,6 @@ Las pantallas se revisaron a mano en el navegador; no hay pruebas automáticas d
 
 | Limitación | Qué se haría |
 |---|---|
-| `rutas/estadisticas.js` no está separado en capas (RNF-08) | Pasar las cuentas a un servicio y las consultas a `datos/` |
 | Las estadísticas cargan las reservas del rango y cuentan en JavaScript | Contar en la base con las consultas de `base-de-datos.md` |
 | Google está en modo de prueba: solo entran los correos anotados en Google Cloud | Pedir a la FESC una pantalla de consentimiento interna |
 | No hay avisos por correo cuando se decide una reserva | Es ajeno al alcance; el estado se ve en «Mis reservas» |

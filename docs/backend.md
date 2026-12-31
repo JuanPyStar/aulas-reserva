@@ -14,8 +14,6 @@ API REST con Express 5 y PostgreSQL, por medio de Prisma. Este documento explica
 
 Una petición pasa por las capas en ese orden, y cada una solo llama a la siguiente. `src/app.js` une los módulos y `src/servidor.js` abre el puerto.
 
-**Excepción:** `rutas/estadisticas.js` consulta la base y hace las cuentas en el mismo archivo, sin controlador ni servicio. Es una limitación conocida frente a RNF-08.
-
 Fuera de `src/`: `prisma/` tiene el esquema, las migraciones y los datos de prueba, y `pruebas/` las pruebas automáticas.
 
 ## Autenticación
