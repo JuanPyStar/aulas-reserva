@@ -367,7 +367,7 @@ npx prisma migrate deploy
 npx prisma db seed
 ```
 
-Después, `npm run dev`, que reinicia al guardar un archivo, o `npm start`. Queda en `http://localhost:3000`. Para comprobarlo, `GET /api/salud` responde `{ "estado": "ok" }`.
+Después, `npm run dev`. Al cambiar el código o `.env` hay que pararlo con `Ctrl+C` y volver a ejecutarlo. No usa `node --watch`: en Windows, leer un archivo de `node_modules` cambia su fecha de acceso, Node lo toma por una edición y reinicia el servidor en pleno ingreso con Google. Queda en `http://localhost:3000`. Para comprobarlo, `GET /api/salud` responde `{ "estado": "ok" }`.
 
 ## Variables de entorno
 

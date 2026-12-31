@@ -7,7 +7,7 @@
     "node": ">=20.19"
   },
   "scripts": {
-    "dev": "node --watch --env-file=.env src/servidor.js",
+    "dev": "node --env-file=.env src/servidor.js",
     "start": "node --env-file=.env src/servidor.js",
     "test": "vitest run",
     "prisma:generate": "prisma generate",
