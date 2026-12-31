@@ -1,19 +1,21 @@
 import { useState } from 'react'
-import { NavLink, Outlet } from 'react-router'
+import { NavLink, Outlet, useLocation } from 'react-router'
 import { menuDe } from './permisos.js'
 import { useSesion } from './sesion.js'
 import MensajeError from './MensajeError.jsx'
 
 function Diseno() {
   const { usuario, salir } = useSesion()
-  const [error, setError] = useState('')
+  const { pathname } = useLocation()
+  // La ruta donde falló el cierre: al cambiar de pantalla, el aviso se va.
+  const [falloEn, setFalloEn] = useState(null)
 
   async function cerrar() {
-    setError('')
+    setFalloEn(null)
     try {
       await salir()
     } catch {
-      setError('No se pudo cerrar la sesión. Intente de nuevo.')
+      setFalloEn(pathname)
     }
   }
 
@@ -39,7 +41,7 @@ function Diseno() {
       </header>
 
       <main>
-        <MensajeError>{error}</MensajeError>
+        <MensajeError>{falloEn === pathname && 'No se pudo cerrar la sesión. Intente de nuevo.'}</MensajeError>
         <Outlet />
       </main>
 

@@ -58,7 +58,7 @@ function AdminAulas() {
         </p>
         <p>
           <label htmlFor="capacidad">Capacidad</label>
-          <input id="capacidad" name="capacidad" type="number" min="1" step="1" required defaultValue={editando?.capacidad} />
+          <input id="capacidad" name="capacidad" type="number" min="1" max="2147483647" step="1" required defaultValue={editando?.capacidad} />
         </p>
         <p>
           <label htmlFor="ubicacion">Ubicación</label>
