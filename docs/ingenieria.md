@@ -1,43 +1,190 @@
 # Documento de ingeniería
 
-## Reservas por día
+Describe el sistema completo y las decisiones del equipo. El detalle de cada parte está en [`frontend.md`](frontend.md), [`backend.md`](backend.md) y [`base-de-datos.md`](base-de-datos.md).
 
-HU-18 cuenta las reservas por el campo `fecha`, es decir, por el día de uso y no por el día en que se hizo la solicitud (`creado_en`). La consulta incluye únicamente reservas aprobadas y devuelve todos los días del rango, con `0` cuando no existen reservas.
+## Visión y alcance
 
-## Tasa de aprobación
+En la FESC, apartar un aula sin un registro único lleva a que dos grupos lleguen al mismo salón, a que otros queden vacíos y a que nadie tenga cifras para decidir. ReservaFESC reúne ese registro en un solo lugar: quién pide un aula, para cuándo, quién la aprobó y cuánto se usa cada una.
 
-HU-19 considera decididas las reservas cuyo campo `decidida_en` pertenece al rango en hora de Colombia (`America/Bogota`, UTC-5). Se cuentan como aprobadas las reservas cuyo estado final es `aprobada` o `cancelada`, porque una reserva cancelada conserva la decisión anterior en `decidida_en`. Si no existe ninguna decidida, la respuesta contiene `porcentaje: null` y el mensaje «Sin datos».
+La usan tres roles:
 
-## Ocupación
+| Rol | Qué hace |
+|---|---|
+| Estudiante | Consulta las aulas, solicita reservas, ve las suyas y las cancela |
+| Docente | Lo mismo, y además ve la ocupación y las reservas por día |
+| Administrador | Todo lo anterior, decide las solicitudes, administra aulas y roles, y ve todas las estadísticas |
 
-HU-17 usa reservas aprobadas. El porcentaje por aula es:
+**Queda fuera:** pagos, notificaciones, aplicación móvil nativa, varias sedes y reservas de algo que no sea un aula. Tampoco está publicada en la nube: se ejecuta en un computador con los pasos del `README.md`.
 
-`reservas aprobadas del aula / (días calendario inclusivos del rango × 7 franjas)`
+## Requisitos
 
-El detalle por franja usa reservas aprobadas en esa franja divididas entre los días calendario inclusivos del rango. Se incluyen aulas sin reservas con 0 %. Los rangos se validan antes de consultar.
+### Historias de usuario
 
-La pantalla muestra la misma ocupación en un gráfico por aula y en una tabla accesible con el detalle por franja.
+| Historia | Qué permite | Tipo | Estado |
+|---|---|---|---|
+| HU-01 | Ingresar con Google | Núcleo | Hecha |
+| HU-02 | Admitir solo cuentas institucionales | Núcleo | Hecha |
+| HU-03 | Cerrar sesión | Núcleo | Hecha |
+| HU-04 | Ver solo las opciones del rol | Núcleo | Hecha |
+| HU-05 | Ver las aulas en tarjetas | Núcleo | Hecha |
+| HU-06 | Filtrar por nombre y capacidad | Núcleo | Hecha |
+| HU-07 | Solicitar una reserva | Núcleo | Hecha |
+| HU-08 | Ver mis reservas y su estado | Núcleo | Hecha |
+| HU-09 | Cancelar una reserva propia | Núcleo | Hecha |
+| HU-10 | Ver las franjas libres de un aula | Extensión | Pendiente |
+| HU-11 | Crear, editar y desactivar aulas | Núcleo | Hecha |
+| HU-12 | Ver las reservas pendientes | Núcleo | Hecha |
+| HU-13 | Aprobar o rechazar | Núcleo | Hecha |
+| HU-14 | Ver usuarios y cambiar su rol | Núcleo | Hecha |
+| HU-15 | Bloquear un aula por mantenimiento | Extensión | Pendiente |
+| HU-16 | Ver el historial de una reserva | Extensión | Pendiente |
+| HU-17 | Ver la ocupación por aula y franja | Núcleo | Hecha |
+| HU-18 | Ver las reservas por día | Núcleo | Hecha |
+| HU-19 | Ver la tasa de aprobación | Núcleo | Hecha |
+| HU-20 | Ver las cinco personas y aulas con más reservas | Extensión | Hecha |
+| HU-21 | Exportar a CSV | Extensión | Hecha |
+| HU-22 | Usar el sistema desde el celular | Núcleo | Hecha |
+| HU-23 | Recibir mensajes de error claros | Núcleo | Hecha |
+| HU-24 | Pruebas automáticas | Núcleo | Hecha |
+| HU-25 | Integración continua | Núcleo | Hecha |
 
-## Listado de aulas
+### Requisitos no funcionales
 
-HU-05 separa `GET /api/aulas` en ruta, controlador, servicio y datos. Requiere sesión y devuelve `id`, `nombre`, `capacidad`, `ubicacion` y `activa`, ordenadas por nombre. Incluye las aulas inactivas; la tarjeta indica su estado. Ya no existe el campo `libre`, porque la ocupación depende del aula, la fecha y la franja.
+| Código | Requisito | Cómo se cumple |
+|---|---|---|
+| RNF-01 a RNF-04 | Seguridad | Ver «Seguridad» |
+| RNF-05 | Listado y estadísticas en menos de 1 segundo | Con los datos de prueba, la respuesta más lenta de cinco intentos por ruta tardó 0,17 s (en local, 2026-12-31) |
+| RNF-06 | Accesibilidad | Campos con etiqueta, foco visible y contraste revisado en Estadísticas. Falta revisar el contraste en las demás pantallas y todo con teclado (`frontend.md`) |
+| RNF-07 | Chrome y Firefox, de 390 a 1280 px | Las pantallas de estadísticas y las de HU-22 se revisaron en Chromium y Firefox a 390, 768 y 1280 px |
+| RNF-08 | Servidor por capas | Se cumple salvo en `rutas/estadisticas.js` (ver «Limitaciones conocidas») |
+| RNF-09 | Registro de peticiones | `middleware/registro.js` escribe método, ruta y resultado; los errores inesperados quedan con su detalle |
+| RNF-10 | Instalación reproducible | `README.md`, `server/.env.example`, migraciones y datos de prueba |
 
-HU-06 filtra en el cliente la lista ya cargada (son pocas aulas): por parte del nombre, sin distinguir mayúsculas, y por capacidad mínima. Los dos filtros se combinan.
+## Arquitectura
 
-HU-11: solo el administrador crea y edita aulas. El nombre no se repite (409) sin distinguir mayúsculas, la capacidad es un entero mayor que 0 y desactivar solo cambia `activa`: no hay borrado (RN-07).
+```mermaid
+flowchart LR
+    N["Navegador<br/>React (client/)"]
+    V["Vite<br/>proxy en desarrollo"]
+    A["API<br/>Express (server/)"]
+    B[("PostgreSQL")]
+    G["Google<br/>OAuth 2.0"]
+    N -->|"HTTP + JSON y cookie"| V
+    V -->|"/api y /auth"| A
+    A -->|"Prisma (SQL)"| B
+    N -->|"escoge la cuenta"| G
+    A -->|"comprueba la cuenta"| G
+```
 
-## Cancelación de reservas
+| Componente | Qué hace |
+|---|---|
+| Navegador | Muestra las pantallas, valida para ayudar a la persona y llama a la API |
+| Vite | En desarrollo, sirve el cliente y pasa `/api` y `/auth` al servidor, para que el navegador vea una sola dirección |
+| API | Comprueba la sesión y el rol, aplica las reglas y es la única que habla con la base |
+| PostgreSQL | Guarda los datos y las sesiones, e impide dos reservas activas en la misma franja |
+| Google | Confirma quién es la persona. El sistema nunca ve su contraseña |
 
-RN-06 permite cancelar mientras «la fecha no haya pasado». El equipo decidió que el mismo día de uso todavía se puede.
+El servidor se divide en rutas, controladores, servicios y datos (`backend.md`).
 
+## Decisiones
+
+### 1. Ocupación (HU-17)
+
+- **Elegida:** solo reservas aprobadas. Por aula: `aprobadas / (días del rango × 7 franjas)`. Por franja: aprobadas en esa franja entre los días del rango. Los días son de calendario, con los dos extremos incluidos.
+- **Alternativas:** contar también las pendientes, o descontar los días sin clase.
+- **Razón:** una pendiente puede rechazarse, así que todavía no usa el aula. Descontar días exigiría un calendario académico que el sistema no tiene.
+- **Consecuencia:** el porcentaje baja si el rango incluye domingos o festivos. Las aulas sin reservas salen con 0 %.
+
+### 2. Reservas por día (HU-18)
+
+- **Elegida:** contar por el día de uso (`fecha`), solo aprobadas, y mostrar con 0 los días sin reservas.
+- **Alternativa:** contar por el día en que se pidió (`creado_en`).
+- **Razón:** la pregunta es cuándo se necesitan las aulas, no cuándo se llena el formulario.
+
+### 3. Tasa de aprobación (HU-19)
+
+- **Elegida:** entran las reservas decididas en el rango, según `decidida_en` en hora de Colombia. Una aprobada que después se canceló cuenta como aprobada.
+- **Alternativa:** contar solo las que siguen en `aprobada`.
+- **Razón:** se mide la decisión del administrador, y esa decisión existió. Por eso cancelar no borra `decidida_por` ni `decidida_en`. Si no hay decisiones, se muestra «Sin datos» y no 0 %.
+
+### 4. Cancelar el mismo día (RN-06)
+
+- **Elegida:** se puede cancelar hasta el mismo día de uso, con el día calculado en hora de Colombia.
 - **Alternativas:** permitirlo solo hasta el día anterior, o hasta la hora de inicio de la franja.
-- **Razón:** es lo que dice la regla, y avisar el mismo día aún libera el aula en el sistema. Llegar hasta la hora de inicio exigiría comparar horas, y la regla solo habla de la fecha.
-- **Límite conocido:** el mismo día se puede cancelar aunque la franja ya haya terminado.
+- **Razón:** la regla dice «la fecha no haya pasado», y hoy no ha pasado. Avisar el mismo día aún libera el aula en el sistema.
+- **Consecuencia:** el mismo día se puede cancelar aunque la franja ya haya terminado.
 
-El día se calcula con la hora de Colombia. Al cancelar se conservan `decidida_por` y `decidida_en`, porque los usa la tasa de aprobación.
+### 5. Sesión en la base de datos
 
-## Documentacion OpenAPI
+- **Elegida:** la cookie solo lleva un identificador firmado, y los datos están en la tabla `sesiones`. El rol se lee de `usuarios` en cada petición.
+- **Alternativa:** un JWT con el rol adentro.
+- **Razón:** cerrar sesión la borra de verdad en el servidor, y un cambio de rol vale desde la petición siguiente. Con un JWT, el rol viejo serviría hasta que venciera.
+- **Costo:** cada petición con sesión hace dos consultas más.
 
-La especificacion completa esta disponible en `GET /api/docs/openapi.json` y Swagger UI en `GET /api/docs`. La lista incluye las rutas de salud, ingreso, aulas, reservas, usuarios y estadisticas, con metodo, rol, entrada, respuestas y errores.
+### 6. Prisma para hablar con la base
 
-Las pruebas verifican que Swagger responda HTML y que cada operacion de la API real exista en el documento OpenAPI con resumen, descripcion y respuestas.
+- **Elegida:** Prisma, con el esquema y las migraciones en el repositorio.
+- **Alternativa:** escribir el SQL a mano con `pg`.
+- **Razón:** las consultas van siempre con parámetros (RNF-01), y cualquiera crea la misma base con un comando.
+- **Costo:** Prisma no expresa el índice parcial de RN-02 en el esquema, así que se escribió en SQL dentro de la migración.
+
+### 7. RN-02 la garantiza la base
+
+- **Elegida:** un índice único parcial sobre aula, fecha y franja, solo para pendientes y aprobadas.
+- **Alternativa:** consultar si la franja está libre y después guardar.
+- **Razón:** entre la consulta y el guardado, otra persona puede tomar la franja. El índice rechaza la segunda, y la API responde 409.
+
+### 8. Filtrar las aulas en el cliente (HU-06)
+
+- **Elegida:** pedir todas las aulas una vez y filtrar en el navegador.
+- **Alternativa:** filtrar en el servidor con cada letra.
+- **Razón:** son pocas aulas y la respuesta es inmediata. Con cientos convendría pasarlo al servidor.
+
+## Seguridad
+
+| Riesgo | Cómo se evita |
+|---|---|
+| Inyección de SQL (RNF-01) | Prisma envía los datos como parámetros. La única consulta escrita a mano no recibe datos del usuario |
+| Código en la página (RNF-02) | React escribe los datos como texto. El proyecto no usa `dangerouslySetInnerHTML` |
+| Fórmulas en el CSV | A los valores que empiezan por `=`, `+`, `-` o `@` se les antepone un apóstrofo |
+| Secretos en el repositorio (RNF-03) | `.env` está en `.gitignore`; solo se sube `.env.example`, sin valores reales. El 2026-12-31 se buscaron claves en todo el historial y no apareció ninguna |
+| Robo de la sesión (RNF-04) | Cookie `httpOnly` y `SameSite=Lax`, identificador nuevo al ingresar y 8 horas de duración |
+| Entrar sin permiso (RNF-04) | Cada ruta privada usa `exigirSesion` o `exigirRol`. Ocultar opciones en la pantalla es solo una ayuda |
+| Cuentas de otro dominio (RN-09) | El servidor comprueba el correo verificado y el dominio exacto antes de crear el usuario |
+| Ver o cancelar reservas ajenas | El usuario sale de la sesión, nunca de la petición. Una reserva ajena responde 404, igual que una que no existe |
+| Quedar sin administrador (RN-08) | El cambio de rol bloquea las filas de los administradores mientras cuenta cuántos quedan |
+
+Son públicas la ruta de salud, las de ingreso y la documentación de la API.
+
+## Pruebas
+
+| Qué | Dónde | Cómo se ejecuta | Resultado (2026-12-31) |
+|---|---|---|---|
+| Reglas RN-02 a RN-09, permisos por rol, estadísticas y OpenAPI | `server/pruebas/` | `npm test` en `server/`, con una base de pruebas (`backend.md`) | 133 pasan |
+| Llamadas a la API, filtros y menú por rol | `client/pruebas/` | `npm test` en `client/` | 11 pasan |
+| Estilo y compilación del cliente | `client/` | `npm run lint` y `npm run build` | Sin errores |
+
+Las pruebas del servidor usan un PostgreSQL real; solo se simula la respuesta de Google. `permisos.test.js` recorre cada ruta con los tres roles y sin sesión, y hay pruebas de solicitudes simultáneas para RN-02, RN-05 y RN-08.
+
+GitHub Actions las ejecuta en cada pull request (`.github/workflows/pr-check.yml`). `main` exige que pasen y que otra persona apruebe.
+
+Las pantallas se revisaron a mano en el navegador; no hay pruebas automáticas de la interfaz.
+
+## Limitaciones conocidas
+
+| Limitación | Qué se haría |
+|---|---|
+| `rutas/estadisticas.js` no está separado en capas (RNF-08) | Pasar las cuentas a un servicio y las consultas a `datos/` |
+| Las estadísticas cargan las reservas del rango y cuentan en JavaScript | Contar en la base con las consultas de `base-de-datos.md` |
+| Un administrador puede aprobar una reserva cuya fecha ya pasó, y suma a la ocupación | Rechazarla con 409, o vencer las pendientes al pasar su fecha |
+| Un motivo con el carácter nulo (`\u0000`) responde 500 en vez de 400 | Rechazar ese carácter al validar |
+| Al buscar nombres de aula repetidos, `_` funciona como comodín: si existe `T1X2`, crear `T1_2` da 409 | Escapar `_` y `%` antes de buscar |
+| Google está en modo de prueba: solo entran los correos anotados en Google Cloud | Pedir a la FESC una pantalla de consentimiento interna |
+| No hay avisos por correo cuando se decide una reserva | Es ajeno al alcance; el estado se ve en «Mis reservas» |
+| No hay guía para publicarlo en un servidor | Servir `client/dist` y la API desde una misma dirección con HTTPS |
+
+## Documentación de la API
+
+La especificación está en `GET /api/docs/openapi.json` y se ve con Swagger UI en `GET /api/docs`. Incluye las rutas de salud, ingreso, aulas, reservas, usuarios y estadísticas, con método, rol, entrada, respuestas y errores.
+
+Las pruebas verifican que cada operación de su lista exista en el documento con resumen, descripción y respuestas. Esa lista se escribe a mano: una ruta nueva se agrega también allí (`server/pruebas/openapi.test.js`).

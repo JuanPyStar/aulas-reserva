@@ -251,6 +251,12 @@ Copia este bloque, pégalo debajo de tu nombre y llénalo:
 - **Qué verifiqué o corregí:** la IA levantó el servidor con los datos de prueba y copió los ejemplos de sus respuestas. (pendiente: mi revisión en local)
 - **Qué aprendí:** (pendiente: lo escribe Juan David)
 
+#### 2026-12-31 · Claude Code · Semáforo: Verde
+- **Qué pregunté:** que completara `docs/ingenieria.md` y el README (#107).
+- **Qué respondió (resumen):** organizó las decisiones que ya estaban anotadas, agregó alcance, historias, arquitectura, seguridad, pruebas y limitaciones, y reescribió la instalación del README.
+- **Qué verifiqué o corregí:** la IA siguió el README en una copia nueva, midió los tiempos de respuesta, buscó claves en el historial y ejecutó las pruebas. (pendiente: mi revisión en local)
+- **Qué aprendí:** (pendiente: lo escribe Juan David)
+
 #### 2026-12-28 · Claude Code · Semáforo: Amarillo
 - **Qué pregunté:** que hiciera la HU-05 (#89): `GET /api/aulas` por capas y la pantalla de tarjetas.
 - **Qué respondió (resumen):** escribió primero la prueba, luego las cuatro capas, la documentación OpenAPI y la pantalla con mensajes de carga, error y lista vacía. La probó en el navegador con los datos de la semilla y una sesión simulada, porque el ingreso aún no está en `main`.
