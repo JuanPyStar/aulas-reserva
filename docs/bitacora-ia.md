@@ -245,6 +245,12 @@ Copia este bloque, pégalo debajo de tu nombre y llénalo:
 - **Qué verifiqué o corregí:** la IA ejecutó las pruebas en PostgreSQL temporales en UTC y en hora de Colombia, y comparó las estadísticas con las consultas del documento. (pendiente: mi revisión en local)
 - **Qué aprendí:** (pendiente: lo escribe Juan David)
 
+#### 2026-12-31 · Claude Code · Semáforo: Verde
+- **Qué pregunté:** que completara `docs/backend.md` (#105), que estaba asignada a Manuel.
+- **Qué respondió (resumen):** agregó las estadísticas con ejemplos, los códigos de error, cómo ejecutar el servidor y la excepción de `estadisticas.js` a las capas.
+- **Qué verifiqué o corregí:** la IA levantó el servidor con los datos de prueba y copió los ejemplos de sus respuestas. (pendiente: mi revisión en local)
+- **Qué aprendí:** (pendiente: lo escribe Juan David)
+
 #### 2026-12-28 · Claude Code · Semáforo: Amarillo
 - **Qué pregunté:** que hiciera la HU-05 (#89): `GET /api/aulas` por capas y la pantalla de tarjetas.
 - **Qué respondió (resumen):** escribió primero la prueba, luego las cuatro capas, la documentación OpenAPI y la pantalla con mensajes de carga, error y lista vacía. La probó en el navegador con los datos de la semilla y una sesión simulada, porque el ingreso aún no está en `main`.
