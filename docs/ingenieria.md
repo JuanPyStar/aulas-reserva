@@ -36,7 +36,7 @@ La usan tres roles:
 | HU-12 | Ver las reservas pendientes | Núcleo | Hecha |
 | HU-13 | Aprobar o rechazar | Núcleo | Hecha |
 | HU-14 | Ver usuarios y cambiar su rol | Núcleo | Hecha |
-| HU-15 | Bloquear un aula por mantenimiento | Extensión | Pendiente |
+| HU-15 | Bloquear un aula por mantenimiento | Extensión | Hecha |
 | HU-16 | Ver el historial de una reserva | Extensión | Pendiente |
 | HU-17 | Ver la ocupación por aula y franja | Núcleo | Hecha |
 | HU-18 | Ver las reservas por día | Núcleo | Hecha |
@@ -140,11 +140,18 @@ El servidor se divide en rutas, controladores, servicios y datos (`backend.md`).
 - **Alternativa:** filtrar en el servidor con cada letra.
 - **Razón:** son pocas aulas y la respuesta es inmediata. Con cientos convendría pasarlo al servidor.
 
+### 9. Un bloqueo no cancela reservas (HU-15)
+
+- **Elegida:** el bloqueo impide las solicitudes nuevas y muestra las reservas pendientes o aprobadas que quedaron dentro, sin cambiarlas.
+- **Alternativa:** cancelarlas automáticamente.
+- **Razón:** el sistema no envía avisos: quien reservó no se enteraría. El administrador ve a quién contactar y decide.
+- **Consecuencia:** el administrador todavía puede aprobar una pendiente de un día bloqueado, y la ocupación no descuenta esos días.
+
 ## Seguridad
 
 | Riesgo | Cómo se evita |
 |---|---|
-| Inyección de SQL (RNF-01) | Prisma envía los datos como parámetros. La única consulta escrita a mano no recibe datos del usuario |
+| Inyección de SQL (RNF-01) | Prisma envía los datos como parámetros. Las consultas escritas a mano usan `$queryRaw`, que también los envía aparte |
 | Código en la página (RNF-02) | React escribe los datos como texto. El proyecto no usa `dangerouslySetInnerHTML` |
 | Fórmulas en el CSV | A los valores que empiezan por `=`, `+`, `-` o `@` se les antepone un apóstrofo |
 | Secretos en el repositorio (RNF-03) | `.env` está en `.gitignore`; solo se sube `.env.example`, sin valores reales. El 2026-12-31 se buscaron claves en todo el historial y no apareció ninguna |
@@ -185,6 +192,6 @@ Las pantallas se revisaron a mano en el navegador; no hay pruebas automáticas d
 
 ## Documentación de la API
 
-La especificación está en `GET /api/docs/openapi.json` y se ve con Swagger UI en `GET /api/docs`. Incluye las rutas de salud, ingreso, aulas, reservas, usuarios y estadísticas, con método, rol, entrada, respuestas y errores.
+La especificación está en `GET /api/docs/openapi.json` y se ve con Swagger UI en `GET /api/docs`. Incluye las rutas de salud, ingreso, aulas, reservas, bloqueos, usuarios y estadísticas, con método, rol, entrada, respuestas y errores.
 
 Las pruebas verifican que cada operación de su lista exista en el documento con resumen, descripción y respuestas. Esa lista se escribe a mano: una ruta nueva se agrega también allí (`server/pruebas/openapi.test.js`).

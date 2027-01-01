@@ -34,6 +34,7 @@ client/
 | `/estadisticas` | Estadísticas (CSV solo administrador) | Docente, administrador |
 | `/admin/reservas` | Aprobar o rechazar | Administrador |
 | `/admin/aulas` | Crear, editar y desactivar aulas | Administrador |
+| `/admin/bloqueos` | Bloquear un aula por mantenimiento | Administrador |
 | `/usuarios` | Cambiar roles | Administrador |
 | `*` | Página no encontrada | Cualquiera |
 

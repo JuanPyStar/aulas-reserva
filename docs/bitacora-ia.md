@@ -263,6 +263,12 @@ Copia este bloque, pégalo debajo de tu nombre y llénalo:
 - **Qué verifiqué o corregí:** la IA ejecutó las pruebas con PostgreSQL 16 y probó el formulario en el navegador. (pendiente: mi revisión en local)
 - **Qué aprendí:** (pendiente: lo escribe Juan David)
 
+#### 2026-12-31 · Claude Code · Semáforo: Verde
+- **Qué pregunté:** que hiciera la HU-15 (#110), que estaba asignada a James: bloquear un aula por mantenimiento.
+- **Qué respondió (resumen):** agregó la tabla `bloqueos`, tres rutas para el administrador, la pantalla «Bloqueos» y la comprobación al reservar.
+- **Qué verifiqué o corregí:** la IA ejecutó las pruebas con PostgreSQL 16, entre ellas una reserva y un bloqueo simultáneos, y probó la pantalla en el navegador. (pendiente: mi revisión en local)
+- **Qué aprendí:** (pendiente: lo escribe Juan David)
+
 #### 2026-12-28 · Claude Code · Semáforo: Amarillo
 - **Qué pregunté:** que hiciera la HU-05 (#89): `GET /api/aulas` por capas y la pantalla de tarjetas.
 - **Qué respondió (resumen):** escribió primero la prueba, luego las cuatro capas, la documentación OpenAPI y la pantalla con mensajes de carga, error y lista vacía. La probó en el navegador con los datos de la semilla y una sesión simulada, porque el ingreso aún no está en `main`.

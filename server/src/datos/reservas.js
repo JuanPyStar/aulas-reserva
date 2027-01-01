@@ -1,4 +1,5 @@
 import { Estado, Franja } from "@prisma/client";
+import { buscarBloqueo } from "./bloqueos.js";
 import prisma from "./prisma.js";
 
 export const FRANJAS = Object.values(Franja);
@@ -7,8 +8,14 @@ export const ESTADOS = Object.values(Estado);
 const CAMPOS = { id: true, aula_id: true, fecha: true, franja: true, personas: true, motivo: true, estado: true };
 const POR_FECHA = [{ fecha: "asc" }, { franja: "asc" }, { id: "asc" }];
 
+// Devuelve null si el aula está bloqueada ese día (HU-15).
+// FOR SHARE hace esperar a un bloqueo que se esté guardando, pero no a otras reservas.
 export function insertarReserva(datos) {
-  return prisma.reservas.create({ data: datos, select: CAMPOS });
+  return prisma.$transaction(async (tx) => {
+    await tx.$queryRaw`SELECT id FROM aulas WHERE id = ${datos.aula_id} FOR SHARE`;
+    if (await buscarBloqueo(datos.aula_id, datos.fecha, tx)) return null;
+    return tx.reservas.create({ data: datos, select: CAMPOS });
+  });
 }
 
 export function buscarReservasDe(usuarioId) {

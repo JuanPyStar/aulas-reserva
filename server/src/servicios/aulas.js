@@ -1,4 +1,5 @@
 import { buscarAula, buscarAulas, buscarPorNombre, guardarAula, insertarAula } from "../datos/aulas.js";
+import { buscarBloqueo } from "../datos/bloqueos.js";
 import { buscarOcupadas, FRANJAS } from "../datos/reservas.js";
 import { ErrorApi } from "../middleware/errores.js";
 import { fechaValida } from "./fechas.js";
@@ -17,6 +18,7 @@ export async function consultarFranjas(id, fecha) {
   if (!esEnteroPositivo(id)) throw new ErrorApi(400, "El aula indicada no es válida.");
   if (!fechaValida(fecha)) throw new ErrorApi(400, "Escoja una fecha válida.");
   if (!(await buscarAula(id))) throw new ErrorApi(404, "El aula no existe.");
+  if (await buscarBloqueo(id, new Date(fecha))) return FRANJAS.map((franja) => ({ franja, estado: "bloqueada" }));
   const ocupadas = await buscarOcupadas(id, new Date(fecha));
   return FRANJAS.map((franja) => ({ franja, estado: ocupadas.includes(franja) ? "ocupada" : "libre" }));
 }

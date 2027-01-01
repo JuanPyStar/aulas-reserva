@@ -12,6 +12,10 @@ export const FRANJAS = {
 // La fecha llega sin hora: con UTC en los dos lados no se corre el día.
 const formato = new Intl.DateTimeFormat('es-CO', { dateStyle: 'long', timeZone: 'UTC' })
 
+export function textoFecha(fecha) {
+  return formato.format(new Date(fecha))
+}
+
 export function textoCuando(fecha, franja) {
-  return `${formato.format(new Date(fecha))} · ${FRANJAS[franja]}`
+  return `${textoFecha(fecha)} · ${FRANJAS[franja]}`
 }

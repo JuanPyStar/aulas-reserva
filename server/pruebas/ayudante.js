@@ -8,6 +8,7 @@ export const hayBase = Boolean(process.env.DATABASE_URL_PRUEBAS);
 
 export async function limpiarBase() {
   await prisma.reservas.deleteMany();
+  await prisma.bloqueos.deleteMany();
   await prisma.usuarios.deleteMany();
   await prisma.sesiones.deleteMany();
 }
