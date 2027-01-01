@@ -46,6 +46,7 @@ erDiagram
         int reserva_id FK
         Estado estado
         int usuario_id FK
+        text motivo
         timestamptz creado_en
     }
     bloqueos {
@@ -113,6 +114,7 @@ El historial de cada reserva: una fila por cada estado que tuvo, desde que se so
 | `reserva_id` | integer | Sí | | Reserva que cambió |
 | `estado` | `Estado` | Sí | | Estado con que quedó |
 | `usuario_id` | integer | Sí | | Quién hizo el cambio |
+| `motivo` | text | No | | Solo si un administrador canceló por un bloqueo |
 | `creado_en` | timestamptz | Sí | Ahora | Cuándo se hizo |
 
 La migración llenó el historial de las reservas anteriores con lo que ya estaba guardado: la solicitud y la decisión. **La fecha de una cancelación anterior no se conocía, así que esa fila no existe.**

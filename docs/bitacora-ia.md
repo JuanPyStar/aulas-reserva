@@ -275,6 +275,12 @@ Copia este bloque, pégalo debajo de tu nombre y llénalo:
 - **Qué verifiqué o corregí:** la IA ejecutó las pruebas con PostgreSQL 16, comprobó la migración sobre reservas que ya existían y probó la pantalla en el navegador. (pendiente: mi revisión en local)
 - **Qué aprendí:** (pendiente: lo escribe Juan David)
 
+#### 2026-12-31 · Claude Code · Semáforo: Verde
+- **Qué pregunté:** que corrigiera el límite de la HU-15: un bloqueo solo listaba las reservas afectadas.
+- **Qué respondió (resumen):** agregó un botón para cancelarlas juntas, con el motivo en el historial y en «Mis reservas».
+- **Qué verifiqué o corregí:** la IA ejecutó las pruebas con PostgreSQL 16 y probó el recorrido en el navegador. (pendiente: mi revisión en local)
+- **Qué aprendí:** (pendiente: lo escribe Juan David)
+
 #### 2026-12-28 · Claude Code · Semáforo: Amarillo
 - **Qué pregunté:** que hiciera la HU-05 (#89): `GET /api/aulas` por capas y la pantalla de tarjetas.
 - **Qué respondió (resumen):** escribió primero la prueba, luego las cuatro capas, la documentación OpenAPI y la pantalla con mensajes de carga, error y lista vacía. La probó en el navegador con los datos de la semilla y una sesión simulada, porque el ingreso aún no está en `main`.

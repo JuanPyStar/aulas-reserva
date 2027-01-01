@@ -15,8 +15,8 @@ function Cambios({ reserva }) {
   return (
     <>
       <ol>
-        {datos.map(({ id, estado, creado_en, usuario }) => (
-          <li key={id}><strong>{ACCIONES[estado]}</strong> por {usuario.nombre}, {momento.format(new Date(creado_en))}</li>
+        {datos.map(({ id, estado, motivo, creado_en, usuario }) => (
+          <li key={id}><strong>{ACCIONES[estado]}</strong> por {usuario.nombre}, {momento.format(new Date(creado_en))}{motivo && `. ${motivo}`}</li>
         ))}
       </ol>
       {datos.at(-1)?.estado !== reserva.estado && <p>El último cambio es anterior a este registro y no tiene fecha guardada.</p>}

@@ -78,6 +78,7 @@ model cambios_reserva {
   reserva_id Int
   estado     Estado
   usuario_id Int
+  motivo     String?
   creado_en  DateTime @default(now()) @db.Timestamptz
   reserva    reservas @relation(fields: [reserva_id], references: [id], onDelete: Cascade)
   usuario    usuarios @relation(fields: [usuario_id], references: [id])

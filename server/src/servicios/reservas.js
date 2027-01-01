@@ -11,7 +11,9 @@ import { fechaValida, hoyEnColombia } from "./fechas.js";
 const conFecha = (reserva) => ({ ...reserva, fecha: reserva.fecha.toISOString().slice(0, 10) });
 
 export async function misReservas(usuarioId) {
-  return (await buscarReservasDe(usuarioId)).map(conFecha);
+  return (await buscarReservasDe(usuarioId)).map(({ cambios, ...reserva }) => ({
+    ...conFecha(reserva), motivo_cancelacion: cambios[0]?.motivo ?? null,
+  }));
 }
 
 export async function listarReservas(estado) {

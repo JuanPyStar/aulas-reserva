@@ -140,12 +140,12 @@ El servidor se divide en rutas, controladores, servicios y datos (`backend.md`).
 - **Alternativa:** filtrar en el servidor con cada letra.
 - **Razón:** son pocas aulas y la respuesta es inmediata. Con cientos convendría pasarlo al servidor.
 
-### 9. Un bloqueo no cancela reservas (HU-15)
+### 9. Cancelar las reservas de un bloqueo es otro paso (HU-15)
 
-- **Elegida:** el bloqueo impide las solicitudes nuevas y muestra las reservas pendientes o aprobadas que quedaron dentro, sin cambiarlas.
-- **Alternativa:** cancelarlas automáticamente.
-- **Razón:** el sistema no envía avisos: quien reservó no se enteraría. El administrador ve a quién contactar y decide.
-- **Consecuencia:** el administrador todavía puede aprobar una pendiente de un día bloqueado, y la ocupación no descuenta esos días.
+- **Elegida:** el bloqueo impide las solicitudes nuevas y muestra las reservas afectadas. El administrador las revisa y las cancela juntas con un botón.
+- **Alternativa:** cancelarlas automáticamente al bloquear.
+- **Razón:** una reserva cancelada no se puede reabrir (RN-06), y un error en las fechas del bloqueo borraría reservas buenas.
+- **Consecuencia:** RN-06 habla de quien solicitó la reserva; esta es la única cancelación que hace un administrador. Queda en el historial con el motivo, y el solicitante lo ve en «Mis reservas». La ocupación no descuenta los días bloqueados.
 
 ### 10. El historial lo guarda el servidor (HU-16)
 

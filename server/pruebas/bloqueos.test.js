@@ -52,6 +52,46 @@ describe.skipIf(!hayBase)("HU-15: bloqueos por mantenimiento", () => {
     expect((await bloquear({ desde: "2099-04-01", hasta: "2099-04-01" })).body.afectadas).toEqual([]);
   });
 
+  test("cancelar las afectadas: solo las del bloqueo, con responsable y motivo", async () => {
+    const { body: dentro } = await pedir();
+    const { body: decidida } = await pedir({ fecha: "2099-03-04" });
+    await admin.patch(`/api/reservas/${decidida.id}/decision`).send({ estado: "aprobada" });
+    const { body: fuera } = await pedir({ fecha: "2099-03-05" });
+    const { body: bloqueo } = await bloquear();
+    const ruta = `/api/bloqueos/${bloqueo.id}/cancelar-reservas`;
+    const afectadas = async () => (await admin.get("/api/bloqueos")).body[0].afectadas.map((r) => r.id);
+    expect(await afectadas()).toEqual([dentro.id, decidida.id]);
+
+    expect((await admin.patch(ruta)).body).toEqual({ canceladas: 2 });
+    expect((await admin.patch(ruta)).body).toEqual({ canceladas: 0 });
+    expect(await afectadas()).toEqual([]);
+
+    const mias = (await estudiante.get("/api/reservas/mias")).body.map((r) => [r.id, r.estado, r.motivo_cancelacion]);
+    expect(mias).toEqual([
+      [dentro.id, "cancelada", "Mantenimiento: Pintura"],
+      [decidida.id, "cancelada", "Mantenimiento: Pintura"],
+      [fuera.id, "pendiente", null],
+    ]);
+    const { body: cambios } = await admin.get(`/api/reservas/${decidida.id}/historial`);
+    expect(cambios.map((c) => [c.estado, c.usuario.nombre, c.motivo])).toEqual([
+      ["pendiente", "estudiante", null], ["aprobada", "administrador", null], ["cancelada", "administrador", "Mantenimiento: Pintura"],
+    ]);
+    // La decisión se conserva para la tasa de aprobación (HU-19).
+    expect((await prisma.reservas.findUnique({ where: { id: decidida.id } })).decidida_en).not.toBeNull();
+    expect((await admin.patch("/api/bloqueos/999999/cancelar-reservas")).status).toBe(404);
+  });
+
+  test("no cancela las de días que ya pasaron", async () => {
+    const { body: reserva } = await pedir();
+    const { body: bloqueo } = await bloquear();
+    const ayer = new Date(Date.parse(hoyEnColombia()) - 86400000);
+    await prisma.reservas.update({ where: { id: reserva.id }, data: { fecha: ayer } });
+    await prisma.bloqueos.update({ where: { id: bloqueo.id }, data: { desde: ayer } });
+    expect((await admin.get("/api/bloqueos")).body[0].afectadas).toEqual([]);
+    expect((await admin.patch(`/api/bloqueos/${bloqueo.id}/cancelar-reservas`)).body).toEqual({ canceladas: 0 });
+    expect((await prisma.reservas.findFirst()).estado).toBe("pendiente");
+  });
+
   test("las franjas del día bloqueado salen bloqueadas", async () => {
     await bloquear();
     const franjas = async (fecha) => (await estudiante.get(`/api/aulas/${aula.id}/franjas?fecha=${fecha}`)).body;
