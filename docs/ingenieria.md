@@ -190,9 +190,6 @@ Las pantallas se revisaron a mano en el navegador; no hay pruebas automáticas d
 |---|---|
 | `rutas/estadisticas.js` no está separado en capas (RNF-08) | Pasar las cuentas a un servicio y las consultas a `datos/` |
 | Las estadísticas cargan las reservas del rango y cuentan en JavaScript | Contar en la base con las consultas de `base-de-datos.md` |
-| Un administrador puede aprobar una reserva cuya fecha ya pasó, y suma a la ocupación | Rechazarla con 409, o vencer las pendientes al pasar su fecha |
-| Un motivo con el carácter nulo (`\u0000`) responde 500 en vez de 400 | Rechazar ese carácter al validar |
-| Al buscar nombres de aula repetidos, `_` funciona como comodín: si existe `T1X2`, crear `T1_2` da 409 | Escapar `_` y `%` antes de buscar |
 | Google está en modo de prueba: solo entran los correos anotados en Google Cloud | Pedir a la FESC una pantalla de consentimiento interna |
 | No hay avisos por correo cuando se decide una reserva | Es ajeno al alcance; el estado se ve en «Mis reservas» |
 | No hay guía para publicarlo en un servidor | Servir `client/dist` y la API desde una misma dirección con HTTPS |

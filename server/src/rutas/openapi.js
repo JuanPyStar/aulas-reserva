@@ -101,7 +101,7 @@ const documento = {
     "/reservas/{id}/decision": {
       patch: {
         summary: "Aprobar o rechazar una reserva",
-        description: "Solo administrador. Solo si sigue pendiente. Guarda quién decidió y cuándo (RN-05).",
+        description: "Solo administrador. Solo si sigue pendiente. Si su fecha ya pasó, solo se puede rechazar. Guarda quién decidió y cuándo (RN-05).",
         parameters: [{ name: "id", in: "path", required: true, schema: { type: "integer" } }],
         requestBody: {
           required: true,
@@ -121,7 +121,7 @@ const documento = {
           401: { description: "Debe iniciar sesión." },
           403: { description: "El rol de la sesión no tiene permiso." },
           404: { description: "La reserva no existe." },
-          409: { description: "La reserva ya no está pendiente." },
+          409: { description: "La reserva ya no está pendiente, o se quiso aprobar una cuya fecha ya pasó." },
         },
       },
     },
