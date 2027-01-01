@@ -32,7 +32,7 @@ export function buscarAfectadas(bloqueo, tx = prisma) {
 }
 
 // Guarda el bloqueo y devuelve las reservas activas que quedan dentro.
-// FOR UPDATE espera a las reservas del aula que se estén guardando (ver insertarReserva): ninguna queda sin contar.
+// FOR UPDATE espera a las reservas del aula que se estén guardando (ver fijarAula): ninguna queda sin contar.
 export function insertarBloqueo(datos) {
   return prisma.$transaction(async (tx) => {
     await tx.$queryRaw`SELECT id FROM aulas WHERE id = ${datos.aula_id} FOR UPDATE`;

@@ -17,7 +17,7 @@ function FranjasLibres({ aulaId, fecha }) {
         <label key={franja} className="franja">
           <input type="radio" name="franja" value={franja} required disabled={estado !== 'libre'} />
           {FRANJAS[franja]}
-          <strong>{ESTADOS[estado]}</strong>
+          <strong className={`estado ${estado}`}>{ESTADOS[estado]}</strong>
         </label>
       ))}
     </>

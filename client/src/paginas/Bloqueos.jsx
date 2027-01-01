@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { pedirApi, useApi } from '../api.js'
 import { textoCuando, textoFecha } from '../franjas.js'
+import { confirmar } from '../confirmar.js'
 import MensajeError from '../MensajeError.jsx'
 
 const rango = ({ desde, hasta }) => (desde === hasta ? textoFecha(desde) : `${textoFecha(desde)} a ${textoFecha(hasta)}`)
@@ -44,7 +45,7 @@ function Bloqueos() {
   }
 
   async function quitar(id, texto) {
-    if (!window.confirm(`¿Quitar el bloqueo del ${texto}? El aula se podrá reservar otra vez.`)) return
+    if (!(await confirmar(`¿Quitar el bloqueo del ${texto}? El aula se podrá reservar otra vez.`, 'Quitar bloqueo'))) return
     setGuardando(true)
     setAviso(null)
     try {
@@ -61,7 +62,7 @@ function Bloqueos() {
   }
 
   async function cancelarReservas(id, texto, total) {
-    if (!window.confirm(`¿Cancelar las reservas afectadas (${total}) por el bloqueo del ${texto}? No se puede deshacer.`)) return
+    if (!(await confirmar(`¿Cancelar las reservas afectadas (${total}) por el bloqueo del ${texto}? No se puede deshacer.`, 'Cancelar reservas'))) return
     setGuardando(true)
     setAviso(null)
     try {
@@ -69,6 +70,8 @@ function Bloqueos() {
       setResueltos((previos) => [...previos, id])
       setAviso({ texto: `Reservas canceladas: ${canceladas}. Quien las pidió verá el motivo en «Mis reservas».` })
     } catch (fallo) {
+      // 404: otra persona ya lo quitó.
+      if (fallo.estado === 404) setQuitados((previos) => [...previos, id])
       setAviso({ texto: fallo.message, error: true })
     } finally {
       setGuardando(false)
@@ -106,7 +109,7 @@ function Bloqueos() {
         <button className="boton" type="submit" disabled={guardando}>Bloquear aula</button>
       </form>
 
-      <p><output>{aviso && !aviso.error && aviso.texto}</output></p>
+      <output className="exito">{aviso && !aviso.error && aviso.texto}</output>
       <MensajeError>{aviso?.error && aviso.texto}</MensajeError>
 
       <h2>Bloqueos actuales y próximos</h2>
@@ -127,7 +130,7 @@ function Bloqueos() {
                 Motivo: {bloqueo.motivo}
               </div>
               <div className="acciones">
-                <button className="boton" type="button" aria-label={`Quitar el bloqueo del ${texto}`} disabled={guardando} onClick={() => void quitar(bloqueo.id, texto)}>
+                <button className="boton peligro" type="button" aria-label={`Quitar el bloqueo del ${texto}`} disabled={guardando} onClick={() => void quitar(bloqueo.id, texto)}>
                   Quitar
                 </button>
               </div>
@@ -140,7 +143,7 @@ function Bloqueos() {
                     ))}
                   </ol>
                   <p className="acciones">
-                    <button className="boton" type="button" aria-label={`Cancelar estas reservas: ${texto}`} disabled={guardando} onClick={() => void cancelarReservas(bloqueo.id, texto, afectadas.length)}>
+                    <button className="boton peligro" type="button" aria-label={`Cancelar estas reservas: ${texto}`} disabled={guardando} onClick={() => void cancelarReservas(bloqueo.id, texto, afectadas.length)}>
                       Cancelar estas reservas
                     </button>
                   </p>

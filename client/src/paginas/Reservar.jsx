@@ -87,7 +87,7 @@ function Reservar() {
           <button className="boton" type="submit" disabled={enviando}>Solicitar reserva</button>
         </form>
       )}
-      <p><output>{aviso && !aviso.error && aviso.texto}</output></p>
+      <output className="exito">{aviso && !aviso.error && aviso.texto}</output>
       <MensajeError>{aviso?.error && aviso.texto}</MensajeError>
     </>
   )

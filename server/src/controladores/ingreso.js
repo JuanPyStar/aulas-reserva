@@ -36,6 +36,7 @@ export async function volverDeGoogle(req, res) {
     // Identificador nuevo: uno conocido antes del ingreso deja de servir (RNF-04).
     await promisify(req.session.regenerate).call(req.session);
     req.session.usuario_id = usuario.id;
+    req.session.ingreso = Date.now();
     await promisify(req.session.save).call(req.session);
     res.redirect("/");
   } catch (fallo) {

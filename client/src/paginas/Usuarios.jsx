@@ -36,7 +36,7 @@ function Usuarios() {
       <title>ReservaFESC · Usuarios</title>
       <h1>Usuarios</h1>
       <p>Escoja el rol y pulse «Guardar».</p>
-      <p role="status">{aviso && !aviso.error && aviso.texto}</p>
+      <output className="exito">{aviso && !aviso.error && aviso.texto}</output>
       <MensajeError>{aviso?.error && aviso.texto}</MensajeError>
       {cargando && <p>Cargando usuarios...</p>}
       <MensajeError>{error}</MensajeError>

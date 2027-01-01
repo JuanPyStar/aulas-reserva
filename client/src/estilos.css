@@ -1,12 +1,44 @@
-/* ===== 1. Base y variables ===== */
+/* ===== 1. Variables: la única lista de colores, medidas y tiempos ===== */
+/* light-dark(claro, oscuro) usa el tema del equipo; data-tema lo cambia el botón (BotonTema.jsx). */
 :root {
+  color-scheme: light dark;
+  /* La página no salta al aparecer la barra de desplazamiento */
+  scrollbar-gutter: stable;
+
   --color-primario: #e30513;
-  --color-fondo: #f5f5f4;
-  --color-texto: #3c3c3b;
-  --color-borde: #e5e5e3;
+  --color-primario-fuerte: #b8040f;
+  --color-sobre-primario: #fff;
+  /* El rojo como texto: el de la marca no llega a 4,5:1 sobre --color-fondo */
+  --color-acento: light-dark(#c70411, #ff8a8f);
+  --color-fondo: light-dark(#f5f5f4, #161616);
+  --color-superficie: light-dark(#fff, #212121);
+  --color-texto: light-dark(#3c3c3b, #f2f2f0);
+  --color-texto-suave: light-dark(#626260, #b4b4b0);
+  --color-borde: light-dark(#e5e5e3, #383837);
+  /* --color-borde da 1,26:1 sobre blanco; el borde de un campo necesita 3:1 (WCAG 1.4.11) */
+  --color-campo: light-dark(#858583, #8a8a87);
+  --color-exito: light-dark(#17663a, #7fd6a0);
+  --color-exito-fondo: light-dark(#e8f5ec, #173023);
+  --color-error: light-dark(#a4000c, #ffa3a8);
+  --color-error-fondo: light-dark(#fdecec, #3a1a1c);
+  --color-aviso: light-dark(#7a4b00, #f3c96b);
+  --color-aviso-fondo: light-dark(#fff4dc, #33290f);
+
   --espacio: 1rem;
+  --radio: 8px;
+  --radio-tarjeta: 12px;
+  --duracion: 160ms;
 }
 
+:root[data-tema="claro"] {
+  color-scheme: light;
+}
+
+:root[data-tema="oscuro"] {
+  color-scheme: dark;
+}
+
+/* ===== 2. Base ===== */
 *,
 *::before,
 *::after {
@@ -15,67 +47,287 @@
 
 body {
   margin: 0;
-  font-family: Inter, "Helvetica Neue", Arial, sans-serif;
+  font-family: "Inter Variable", Inter, "Helvetica Neue", Arial, sans-serif;
   font-size: 1rem;
   line-height: 1.5;
   color: var(--color-texto);
   background: var(--color-fondo);
 }
 
-/* ===== 2. Encabezado y menú (HU1) ===== */
+h1,
+h2,
+h3 {
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+}
+
+h1 {
+  margin: 0 0 var(--espacio);
+  font-size: 1.75rem;
+}
+
+h2 {
+  font-size: 1.25rem;
+}
+
+main,
+footer {
+  max-width: 75rem;
+  margin-inline: auto;
+  padding-inline: calc(var(--espacio) * 1.5);
+}
+
+/* Las tarjetas y celdas parten las palabras largas antes que ensanchar la página */
+main {
+  padding-block: calc(var(--espacio) * 2);
+  overflow-wrap: anywhere;
+}
+
+footer {
+  color: var(--color-texto-suave);
+  font-size: 0.875rem;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-acento);
+  outline-offset: 2px;
+}
+
+/* ===== 3. Encabezado, menú y sesión (HU-01, HU-03, HU-04) ===== */
 header {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
-  gap: var(--espacio);
-  padding: var(--espacio) calc(var(--espacio) * 1.5);
-  background: #fff;
+  gap: 0.5rem var(--espacio);
+  padding-block: 0.75rem;
+  /* El contenido queda alineado con el de main */
+  padding-inline: max(var(--espacio) * 1.5, (100% - 75rem) / 2 + var(--espacio) * 1.5);
+  background: var(--color-superficie);
   border-bottom: 1px solid var(--color-borde);
 }
 
 .marca {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
   margin: 0;
-  font-size: 1.25rem;
+  font-size: 1.125rem;
   font-weight: 700;
-  color: var(--color-primario);
+  letter-spacing: -0.01em;
+}
+
+/* Con sesión, el menú ocupa su propia fila debajo de la marca */
+nav:has(li + li) {
+  order: 1;
+  flex-basis: 100%;
 }
 
 nav ul {
   display: flex;
-  gap: var(--espacio);
-  list-style: none;
-  margin: 0;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  /* El texto del primer enlace queda alineado con la marca */
+  margin: 0 -0.75rem;
   padding: 0;
+  list-style: none;
 }
 
 nav a {
-  color: var(--color-texto);
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding-inline: 0.75rem;
+  color: var(--color-texto-suave);
   font-size: 0.875rem;
   font-weight: 600;
   text-decoration: none;
+  border-radius: var(--radio);
 }
 
 nav a:hover {
-  color: var(--color-primario);
+  color: var(--color-texto);
+  background: var(--color-fondo);
 }
 
-nav a:focus-visible {
-  outline: 2px solid var(--color-primario);
-  outline-offset: 3px;
+nav a[aria-current="page"] {
+  color: var(--color-acento);
+  background: var(--color-error-fondo);
 }
 
-/* ===== 3. Tarjetas de aulas con Grid (HU1) ===== */
-.aulas {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: var(--espacio);
+.sesion {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.875rem;
 }
 
+/* ===== 4. Botones ===== */
+/* .boton: la acción principal. Con .secundario: el resto. Con .peligro: lo que cancela, rechaza o quita. */
+.boton {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding: 0.5rem 1.125rem;
+  color: var(--color-sobre-primario);
+  background: var(--color-primario);
+  border: 1px solid transparent;
+  border-radius: var(--radio);
+  font-family: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.boton:hover {
+  background: var(--color-primario-fuerte);
+}
+
+.boton.secundario,
+.boton.peligro {
+  color: var(--color-texto);
+  background: var(--color-superficie);
+  border-color: var(--color-campo);
+}
+
+.boton.peligro {
+  color: var(--color-error);
+}
+
+.boton.secundario:hover {
+  background: var(--color-fondo);
+}
+
+.boton.peligro:hover {
+  background: var(--color-error-fondo);
+  border-color: var(--color-error);
+}
+
+.boton:disabled {
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+.boton.icono {
+  width: 2.75rem;
+  padding: 0;
+}
+
+.acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+/* ===== 5. Alertas, estados y confirmación ===== */
+.exito,
+.error {
+  display: flex;
+  gap: 0.625rem;
+  margin: 0 0 var(--espacio);
+  padding: 0.75rem var(--espacio);
+  border-radius: var(--radio);
+  border-left: 4px solid;
+  font-weight: 700;
+}
+
+.exito {
+  color: var(--color-exito);
+  background: var(--color-exito-fondo);
+}
+
+.error {
+  color: var(--color-error);
+  background: var(--color-error-fondo);
+}
+
+/* El texto después de la barra deja el símbolo fuera de los lectores de pantalla */
+.exito::before {
+  content: "✓" / "";
+}
+
+.error::before {
+  content: "!" / "";
+}
+
+/* <output> existe siempre para que se anuncie el cambio; vacío no se ve */
+.exito:empty {
+  display: block;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.exito:empty::before {
+  content: none;
+}
+
+.formulario + .exito,
+.formulario ~ .error {
+  margin-top: var(--espacio);
+}
+
+.estado {
+  display: inline-block;
+  padding: 0.125rem 0.625rem;
+  color: var(--color-texto-suave);
+  background: var(--color-fondo);
+  border-radius: 99px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.estado.aprobada,
+.estado.activa,
+.estado.libre {
+  color: var(--color-exito);
+  background: var(--color-exito-fondo);
+}
+
+.estado.pendiente,
+.estado.bloqueada {
+  color: var(--color-aviso);
+  background: var(--color-aviso-fondo);
+}
+
+.estado.rechazada {
+  color: var(--color-error);
+  background: var(--color-error-fondo);
+}
+
+dialog {
+  width: min(26rem, calc(100% - 2rem));
+  padding: calc(var(--espacio) * 1.5);
+  color: inherit;
+  background: var(--color-superficie);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-tarjeta);
+  overflow-wrap: anywhere;
+}
+
+dialog::backdrop {
+  background: rgb(0 0 0 / 0.5);
+}
+
+dialog p {
+  margin: 0 0 calc(var(--espacio) * 1.5);
+  font-weight: 700;
+}
+
+dialog .acciones {
+  justify-content: flex-end;
+}
+
+/* ===== 6. Tarjetas y listas (HU-01, HU-14) ===== */
 .tarjeta {
   padding: calc(var(--espacio) * 1.25);
-  background: #fff;
+  background: var(--color-superficie);
   border: 1px solid var(--color-borde);
-  border-radius: 12px;
+  border-radius: var(--radio-tarjeta);
 }
 
 .tarjeta h2,
@@ -84,274 +336,14 @@ nav a:focus-visible {
   font-size: 1.125rem;
 }
 
-.boton {
-  display: inline-block;
-  padding: 0.75rem 1.25rem;
-  background: var(--color-primario);
-  color: #fff;
-  font-size: 0.875rem;
-  font-weight: 600;
-  text-decoration: none;
-  border-radius: 8px;
+.tarjeta > p {
+  margin: 0.5rem 0 0;
 }
 
-.boton:hover {
-  background: var(--color-texto);
-}
-
-.boton:focus-visible {
-  outline: 2px solid var(--color-primario);
-  outline-offset: 3px;
-}
-
-/* ===== 4. Formulario de reserva (HU3) ===== */
-.formulario {
-  max-width: 28rem;
-}
-
-.formulario p {
-  margin: 0 0 var(--espacio);
-}
-
-.formulario label {
-  display: block;
-  margin-bottom: 0.25rem;
-  font-weight: 600;
-}
-
-.formulario input,
-.formulario select {
-  width: 100%;
-  padding: 0.625rem 0.75rem;
-  font: inherit;
-  color: inherit;
-  background: #fff;
-  /* --color-borde da 1,26:1 sobre blanco; el borde de un campo necesita 3:1 (WCAG 1.4.11) */
-  border: 1px solid #858583;
-  border-radius: 8px;
-}
-
-.formulario input:focus-visible,
-.formulario select:focus-visible {
-  outline: 2px solid var(--color-primario);
-  outline-offset: 2px;
-}
-
-/* .boton viene de la sección 3; aquí solo se quita lo que el navegador pone a <button> */
-.formulario .boton {
-  border: 0;
-  font-family: inherit;
-  cursor: pointer;
-}
-
-/* ===== 5. Responsive ===== */
-/* Base de celular: el contenido tocaba los bordes; mismo margen lateral que el header */
-main,
-footer {
-  padding-inline: calc(var(--espacio) * 1.5);
-}
-
-/* A 320 px el menú se salía 37 px por la derecha; así baja debajo de la marca */
-header {
-  flex-wrap: wrap;
-}
-
-@media (min-width: 768px) {
-  .aulas {
-    grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
-  }
-}
-
-/* ===== 6. Inicio de sesión (HU2) ===== */
-.login {
-  max-width: 28rem;
-  margin: calc(var(--espacio) * 2) auto;
-}
-
-.login h1 {
-  margin-top: 0;
-}
-
-/* En el mockup el botón ocupa todo el ancho de la tarjeta */
-.login .boton {
-  width: 100%;
-  /* Sin esto, .login a lo deja rojo sobre rojo */
-  color: #fff;
-  text-align: center;
-}
-
-.login a {
-  color: var(--color-primario);
-}
-
-.login a:focus-visible {
-  outline: 2px solid var(--color-primario);
-  outline-offset: 3px;
-}
-
-/* ===== 7. Página actual en el menú ===== */
-nav a[aria-current="page"] {
-  color: var(--color-primario);
-}
-
-/* ===== 8. Sesión y menú por rol (HU-03, HU-04) ===== */
-nav ul {
-  flex-wrap: wrap;
-}
-
-.sesion {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.5rem var(--espacio);
-  font-size: 0.875rem;
-}
-
-.sesion .boton {
-  border: 0;
-  font-family: inherit;
-  cursor: pointer;
-}
-
-.estadisticas {
-  max-width: 64rem;
-  margin: 2rem auto;
-}
-
-.estadisticas article,
-.estadisticas .rango {
-  margin-block: 1.5rem;
-  padding: 1.25rem;
-  background: #fff;
-  border: 1px solid var(--color-borde);
-  border-radius: 12px;
-}
-
-.rango {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: end;
-  gap: 1rem;
-}
-
-.rango label {
-  display: grid;
-  gap: 0.25rem;
-  font-weight: 600;
-}
-
-.rango input {
-  padding: 0.625rem;
-  border: 1px solid #858583;
-  border-radius: 8px;
-  font: inherit;
-}
-
-.error {
-  color: #a4000c;
-  font-weight: 700;
-}
-
-.grafico {
-  display: flex;
-  align-items: end;
-  gap: 1px;
-  height: 12rem;
-  overflow-x: auto;
-  border-bottom: 1px solid var(--color-borde);
-}
-
-.barra-contenedor {
-  display: flex;
-  flex-direction: column;
-  justify-content: end;
-  flex: 1;
-  min-width: 0;
-  overflow: hidden;
-  height: 100%;
-  text-align: center;
-}
-
-.barra {
-  min-height: 2px;
-  background: var(--color-primario);
-}
-
-.fecha {
-  flex-shrink: 0;
-  align-self: center;
-  font-size: 0.625rem;
-  line-height: 1;
-  writing-mode: vertical-rl;
-}
-
-.grafico-ocupacion {
-  display: flex;
-  align-items: end;
-  gap: 1rem;
-  min-height: 12rem;
-  overflow-x: auto;
-  border-bottom: 1px solid var(--color-borde);
-}
-
-.barra-ocupacion-contenedor {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  min-width: 5rem;
-  height: 12rem;
-}
-
-.area-barra-ocupacion {
-  display: flex;
-  align-items: end;
-  width: 3rem;
-  height: 8rem;
-}
-
-.barra-ocupacion {
-  width: 3rem;
-  min-height: 2px;
-  background: var(--color-primario);
-}
-
-.porcentaje-ocupacion {
-  font-size: 0.75rem;
-  font-weight: 700;
-}
-
-.nombre-aula {
-  max-width: 6rem;
-  padding-top: 0.25rem;
-  font-size: 0.75rem;
-  text-align: center;
-  overflow-wrap: anywhere;
-}
-
-.estadisticas table {
-  width: 100%;
-  margin-top: 1rem;
-  border-collapse: collapse;
-}
-
-.estadisticas th,
-.estadisticas td {
-  padding: 0.625rem;
-  border: 1px solid var(--color-borde);
-  text-align: left;
-}
-
-.listas-top {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
-  gap: 1rem;
-}
-
-/* ===== 9. Usuarios (HU-14) ===== */
+.aulas,
 .usuarios {
   display: grid;
   gap: var(--espacio);
-  max-width: 48rem;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -363,143 +355,8 @@ nav ul {
   justify-content: space-between;
   align-items: center;
   gap: var(--espacio);
-  overflow-wrap: anywhere;
 }
 
-.usuarios select {
-  padding: 0.625rem 0.75rem;
-  font: inherit;
-  color: inherit;
-  background: #fff;
-  border: 1px solid #858583;
-  border-radius: 8px;
-}
-
-.usuarios select:focus-visible {
-  outline: 2px solid var(--color-primario);
-  outline-offset: 2px;
-}
-
-/* ===== 10. Filtros de aulas (HU-06) ===== */
-.filtros {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--espacio);
-}
-
-.filtros label {
-  display: grid;
-  flex: 1 1 14rem;
-  max-width: 20rem;
-  gap: 0.25rem;
-  font-weight: 600;
-}
-
-.filtros input,
-.filtros select {
-  width: 100%;
-  padding: 0.625rem 0.75rem;
-  font: inherit;
-  color: inherit;
-  background: #fff;
-  border: 1px solid #858583;
-  border-radius: 8px;
-}
-
-.filtros input:focus-visible,
-.filtros select:focus-visible {
-  outline: 2px solid var(--color-primario);
-  outline-offset: 2px;
-}
-
-/* ===== 11. Administrar aulas (HU-11) ===== */
-.acciones {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-}
-
-.acciones .boton {
-  border: 0;
-  font-family: inherit;
-  cursor: pointer;
-}
-
-.formulario .boton + .boton {
-  margin-left: 0.5rem;
-}
-
-/* ===== 12. Celular y accesibilidad (HU-22) ===== */
-/* Foco visible en todo control, también en los que no tenían regla propia */
-:focus-visible {
-  outline: 2px solid var(--color-primario);
-  outline-offset: 2px;
-}
-
-/* Las tarjetas y celdas parten las palabras largas antes que ensanchar la página */
-main {
-  overflow-wrap: anywhere;
-}
-
-.boton:disabled {
-  opacity: 0.5;
-  cursor: default;
-}
-
-.boton,
-nav a {
-  min-height: 2.75rem;
-}
-
-nav a {
-  display: inline-flex;
-  align-items: center;
-}
-
-@media (max-width: 480px) {
-  .estadisticas th,
-  .estadisticas td {
-    padding: 0.375rem;
-    font-size: 0.875rem;
-  }
-
-  .rango label,
-  .rango input {
-    width: 100%;
-  }
-}
-
-/* ===== 13. Franjas libres (HU-10) ===== */
-.franjas {
-  margin: 0 0 var(--espacio);
-  padding: 0;
-  border: 0;
-}
-
-.franjas legend {
-  padding: 0;
-  font-weight: 600;
-}
-
-.formulario .franja {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  min-height: 2.75rem;
-  margin: 0;
-  font-weight: 400;
-  border-bottom: 1px solid var(--color-borde);
-}
-
-.formulario .franja input {
-  width: auto;
-}
-
-.franja strong {
-  margin-left: auto;
-}
-
-/* ===== 14. Historial de una reserva (HU-16) ===== */
 .cambios {
   flex-basis: 100%;
 }
@@ -509,7 +366,465 @@ nav a {
   padding-left: 1.25rem;
 }
 
-/* .usuarios li (sección 9) también alcanza a esta lista */
+/* .usuarios li también alcanza a esta lista */
 .cambios li {
   display: list-item;
+}
+
+/* ===== 7. Campos, formularios y filtros (HU-03, HU-06, HU-10) ===== */
+input:not([type="radio"]),
+select {
+  min-height: 2.75rem;
+  padding: 0.5rem 0.75rem;
+  color: inherit;
+  background: var(--color-superficie);
+  border: 1px solid var(--color-campo);
+  border-radius: var(--radio);
+  font: inherit;
+  font-weight: 400;
+}
+
+input[type="radio"] {
+  accent-color: var(--color-primario);
+}
+
+.formulario {
+  max-width: 32rem;
+  margin-bottom: calc(var(--espacio) * 1.5);
+}
+
+.formulario p {
+  margin: 0 0 var(--espacio);
+}
+
+.formulario p > label {
+  display: block;
+  margin-bottom: 0.25rem;
+  font-weight: 700;
+}
+
+.formulario p > input,
+.formulario p > select {
+  width: 100%;
+}
+
+.formulario .boton + .boton {
+  margin-left: 0.5rem;
+}
+
+.franjas {
+  margin: 0 0 var(--espacio);
+  padding: 0;
+  border: 0;
+}
+
+.franjas legend {
+  padding: 0;
+  font-weight: 700;
+}
+
+.franja {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  border-bottom: 1px solid var(--color-borde);
+}
+
+.franja .estado {
+  margin-left: auto;
+}
+
+.filtros,
+.rango {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: var(--espacio);
+}
+
+.filtros label,
+.rango label {
+  display: grid;
+  gap: 0.25rem;
+  font-weight: 700;
+}
+
+.filtros label {
+  flex: 1 1 14rem;
+  max-width: 20rem;
+}
+
+/* ===== 8. Inicio de sesión (HU-02) ===== */
+/* El ingreso ocupa todo el ancho y el alto: panel rojo y tarjeta («Diseño v2» en Figma) */
+#root:has(.ingreso) {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+}
+
+main:has(.ingreso) {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  width: 100%;
+  max-width: none;
+  padding: 0;
+}
+
+main:has(.ingreso) + footer {
+  width: 100%;
+}
+
+.ingreso {
+  display: grid;
+  flex: 1;
+  grid-template-rows: auto 1fr;
+}
+
+.ingreso > div {
+  padding: calc(var(--espacio) * 2) calc(var(--espacio) * 1.5);
+}
+
+.panel {
+  color: var(--color-sobre-primario);
+  background:
+    radial-gradient(circle 17.5rem at calc(100% - 3.75rem) 6.25rem, rgb(255 255 255 / 0.05) 99.8%, transparent),
+    radial-gradient(circle 11.875rem at 3.125rem calc(100% - 8.375rem), rgb(255 255 255 / 0.05) 99.8%, transparent),
+    linear-gradient(135deg, #630b00, #9c0f06 39%, var(--color-primario) 71%);
+}
+
+.panel p {
+  margin: 0;
+}
+
+.panel .titular {
+  margin-bottom: 0.75rem;
+  font-size: clamp(1.75rem, 4vw, 3.75rem);
+  font-weight: 800;
+  line-height: 1;
+  text-wrap: balance;
+}
+
+/* En celular el botón de ingreso queda a la vista sin bajar */
+.panel ul {
+  display: none;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Fondo oscuro y no claro: el blanco conserva 4,5:1 sobre el rojo */
+.panel li {
+  padding: 0.5rem 1rem;
+  background: rgb(0 0 0 / 0.2);
+  border-radius: 99px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.panel li::before {
+  content: "✓ " / "";
+}
+
+.login {
+  max-width: 26rem;
+  margin-inline: auto;
+  padding: calc(var(--espacio) * 2);
+}
+
+.login > p {
+  margin: 0 0 calc(var(--espacio) * 1.5);
+}
+
+.login .boton {
+  width: 100%;
+}
+
+/* ===== 9. Estadísticas (HU-17 a HU-20) ===== */
+.estadisticas article,
+.estadisticas .rango,
+.cifras div {
+  padding: calc(var(--espacio) * 1.25);
+  background: var(--color-superficie);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-tarjeta);
+}
+
+.estadisticas article,
+.estadisticas .rango,
+.cifras {
+  margin: 0 0 var(--espacio);
+}
+
+.estadisticas h2 {
+  margin: 0 0 0.5rem;
+}
+
+.nota,
+.cifras dt,
+.cifras dd {
+  color: var(--color-texto-suave);
+  font-size: 0.875rem;
+}
+
+.nota {
+  max-width: 44rem;
+  margin: 0 0 var(--espacio);
+}
+
+.cifras,
+.listas-top {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(15rem, 100%), 1fr));
+  column-gap: var(--espacio);
+}
+
+.cifras {
+  row-gap: var(--espacio);
+}
+
+.cifras dt {
+  font-weight: 600;
+}
+
+.cifras dd {
+  margin: 0;
+}
+
+.cifras strong {
+  display: block;
+  color: var(--color-texto);
+  font-size: 1.75rem;
+  line-height: 1.25;
+}
+
+.estadisticas table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.estadisticas th,
+.estadisticas td {
+  padding: 0.625rem;
+  border-bottom: 1px solid var(--color-borde);
+  text-align: left;
+}
+
+/* En el celular se desplaza la tabla, no la página */
+.desplazable {
+  overflow-x: auto;
+}
+
+.estadisticas .calor {
+  min-width: 44rem;
+  border-collapse: separate;
+  border-spacing: 2px;
+  overflow-wrap: normal;
+}
+
+.estadisticas .calor th,
+.estadisticas .calor td {
+  border: 0;
+  font-size: 0.875rem;
+  white-space: nowrap;
+}
+
+.calor th {
+  font-weight: 600;
+}
+
+.calor thead th {
+  color: var(--color-texto-suave);
+}
+
+.estadisticas .calor [aria-label],
+.estadisticas .calor td[title] {
+  width: 10%;
+  text-align: center;
+}
+
+.calor td[title] {
+  color: var(--color-texto-suave);
+  background: var(--color-fondo);
+  border-radius: 4px;
+}
+
+/* De 12 % a 45 % de rojo: hasta ahí el número conserva 4,5:1 en los dos temas */
+.calor td.usada {
+  color: var(--color-texto);
+  background: color-mix(in srgb, var(--color-primario) calc(12% + 33% * var(--nivel)), var(--color-superficie));
+  font-weight: 600;
+}
+
+.medidor {
+  display: block;
+  height: 6px;
+  margin-bottom: 0.25rem;
+  background: var(--color-borde);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.medidor span {
+  display: block;
+  height: 100%;
+  background: var(--color-primario);
+}
+
+.grafico {
+  display: flex;
+  height: 14rem;
+  padding-block: 1.25rem 1.5rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.dia {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: end;
+  align-items: center;
+  min-width: 0;
+  border-bottom: 1px solid var(--color-campo);
+}
+
+.dia:hover {
+  background: var(--color-fondo);
+}
+
+.barra {
+  position: relative;
+  width: 80%;
+  max-width: 24px;
+  background: var(--color-primario);
+  border-radius: 4px 4px 0 0;
+}
+
+/* El número va encima, sin quitarle alto a la barra */
+.barra span {
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.fecha {
+  position: absolute;
+  top: calc(100% + 0.25rem);
+  left: 0;
+  color: var(--color-texto-suave);
+  white-space: nowrap;
+}
+
+summary {
+  min-height: 2.75rem;
+  padding-block: 0.625rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.top {
+  margin: 0;
+  padding-left: 1.25rem;
+}
+
+.top li {
+  margin-bottom: 0.5rem;
+}
+
+/* ===== 10. Tamaños de pantalla ===== */
+@media (max-width: 480px) {
+  .sesion span {
+    flex-basis: 100%;
+  }
+
+  .rango label,
+  .rango input {
+    width: 100%;
+  }
+}
+
+@media (min-width: 768px) {
+  .aulas {
+    grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+  }
+
+  .ingreso {
+    grid-template: 1fr / 1fr 1fr;
+  }
+
+  .ingreso > div {
+    display: grid;
+    align-content: center;
+    padding: calc(var(--espacio) * 3);
+  }
+
+  .ingreso .panel {
+    align-content: space-between;
+  }
+
+  /* Deja el titular a media altura, entre el borde de arriba y la lista */
+  .panel::before {
+    content: "";
+  }
+
+  .panel ul {
+    display: flex;
+  }
+
+  .login {
+    width: 100%;
+  }
+}
+
+@media (min-width: 1024px) {
+  .usuarios {
+    grid-template-columns: 1fr 1fr;
+    align-items: start;
+  }
+}
+
+/* ===== 11. Animaciones: cortas y solo si el equipo no pide menos movimiento ===== */
+@media (prefers-reduced-motion: no-preference) {
+  .boton,
+  nav a {
+    transition:
+      background-color var(--duracion),
+      border-color var(--duracion),
+      color var(--duracion),
+      transform var(--duracion);
+  }
+
+  .boton:active {
+    transform: scale(0.97);
+  }
+
+  .exito:not(:empty),
+  .error,
+  .cambios,
+  dialog[open] {
+    animation: entrar var(--duracion) ease-out;
+  }
+
+  dialog[open]::backdrop {
+    animation: aclarar var(--duracion) ease-out;
+  }
+}
+
+@keyframes entrar {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+
+@keyframes aclarar {
+  from {
+    opacity: 0;
+  }
 }

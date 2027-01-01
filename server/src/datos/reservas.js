@@ -1,5 +1,4 @@
 import { Estado, Franja } from "@prisma/client";
-import { buscarBloqueo } from "./bloqueos.js";
 import prisma from "./prisma.js";
 
 export const FRANJAS = Object.values(Franja);
@@ -22,14 +21,15 @@ export function buscarCambios(reservaId) {
   });
 }
 
-// Devuelve null si el aula está bloqueada ese día (HU-15).
-// FOR SHARE hace esperar a un bloqueo que se esté guardando, pero no a otras reservas.
-export function insertarReserva(datos) {
-  return prisma.$transaction(async (tx) => {
-    await tx.$queryRaw`SELECT id FROM aulas WHERE id = ${datos.aula_id} FOR SHARE`;
-    if (await buscarBloqueo(datos.aula_id, datos.fecha, tx)) return null;
-    return anotarCambio(tx, await tx.reservas.create({ data: datos, select: CAMPOS }), datos.usuario_id);
-  });
+// Las reservas de esa persona que esperan decisión, desde esa fecha.
+// Bloquea su fila: dos solicitudes suyas a la vez se cuentan una después de la otra.
+export async function contarPendientes(tx, usuarioId, desde) {
+  await tx.$queryRaw`SELECT id FROM usuarios WHERE id = ${usuarioId} FOR NO KEY UPDATE`;
+  return tx.reservas.count({ where: { usuario_id: usuarioId, estado: "pendiente", fecha: { gte: desde } } });
+}
+
+export async function insertarReserva(tx, datos) {
+  return anotarCambio(tx, await tx.reservas.create({ data: datos, select: CAMPOS }), datos.usuario_id);
 }
 
 export function buscarReservasDe(usuarioId) {
@@ -58,18 +58,18 @@ export async function buscarOcupadas(aulaId, fecha) {
   return reservas.map(({ franja }) => franja);
 }
 
-export function buscarReserva(filtro) {
-  return prisma.reservas.findFirst({ where: filtro, select: { id: true, estado: true } });
+export function buscarReserva(filtro, tx = prisma) {
+  return tx.reservas.findFirst({ where: filtro, select: { id: true, estado: true, aula_id: true, fecha: true } });
 }
 
 // Solo si sigue pendiente, en el mismo UPDATE: de dos decisiones a la vez, vale la primera.
 // `desde` es la fecha mínima de la reserva; sin ella, cualquiera.
-export function guardarDecision(id, estado, administradorId, desde) {
-  return prisma.$transaction(async (tx) => anotarCambio(tx, await tx.reservas.update({
+export async function guardarDecision(tx, id, estado, administradorId, desde) {
+  return anotarCambio(tx, await tx.reservas.update({
     where: { id, estado: "pendiente", fecha: { gte: desde } },
     data: { estado, decidida_por: administradorId, decidida_en: new Date() },
     select: { ...CAMPOS, decidida_por: true, decidida_en: true },
-  }), administradorId));
+  }), administradorId);
 }
 
 // Las condiciones van en el mismo UPDATE: si otra petición la decide a la vez, no se pisan.

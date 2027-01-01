@@ -133,6 +133,8 @@ Cada carpeta de `react/` (`juan`, `james`, `jostin` y `manuel`) es un proyecto d
 
 Mockups en Figma (enlace con permiso de ver): [ReservaFESC - Mockups](https://www.figma.com/design/stP9HnCTuZKEHMFdwkTuF1/ReservaFESC---Mockups?node-id=0-1)
 
+La marca, los componentes y las pantallas actuales, en claro y oscuro, están en la página [Sistema de diseño](https://www.figma.com/design/stP9HnCTuZKEHMFdwkTuF1/ReservaFESC---Mockups?node-id=95-83) del mismo archivo.
+
 | Frame en Figma | Historia | Tamaño |
 |---|---|---|
 | HU1 - Listado de aulas | HU1 | 1440 × 1024 |

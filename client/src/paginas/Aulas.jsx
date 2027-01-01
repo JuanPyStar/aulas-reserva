@@ -38,7 +38,7 @@ function Aulas() {
             <article className="tarjeta" key={aula.id}>
               <h2>{aula.nombre}</h2>
               <p>Capacidad: {aula.capacidad} personas</p>
-              <p>{aula.activa ? 'Activa' : 'Inactiva'}</p>
+              <p><span className={`estado ${aula.activa ? 'activa' : 'inactiva'}`}>{aula.activa ? 'Activa' : 'Inactiva'}</span></p>
             </article>
           ))}
         </section>

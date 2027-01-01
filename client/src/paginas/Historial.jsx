@@ -19,7 +19,8 @@ function Cambios({ reserva }) {
           <li key={id}><strong>{ACCIONES[estado]}</strong> por {usuario.nombre}, {momento.format(new Date(creado_en))}{motivo && `. ${motivo}`}</li>
         ))}
       </ol>
-      {datos.at(-1)?.estado !== reserva.estado && <p>El último cambio es anterior a este registro y no tiene fecha guardada.</p>}
+      {/* Solo puede faltar una cancelación anterior a HU-16. Si difiere otro estado, cambió con la lista ya abierta. */}
+      {reserva.estado === 'cancelada' && datos.at(-1)?.estado !== 'cancelada' && <p>El último cambio es anterior a este registro y no tiene fecha guardada.</p>}
     </>
   )
 }
@@ -57,7 +58,7 @@ function Historial() {
                 Solicita: {usuario.nombre} ({usuario.correo})
               </div>
               <div className="acciones">
-                <button className="boton" type="button" aria-expanded={abierta === id} aria-label={`${abierta === id ? 'Ocultar' : 'Ver'} historial del aula ${aula.nombre}, ${cuando}`} onClick={() => setAbierta(abierta === id ? null : id)}>
+                <button className="boton secundario" type="button" aria-expanded={abierta === id} aria-label={`${abierta === id ? 'Ocultar' : 'Ver'} historial del aula ${aula.nombre}, ${cuando}`} onClick={() => setAbierta(abierta === id ? null : id)}>
                   {abierta === id ? 'Ocultar' : 'Ver historial'}
                 </button>
               </div>

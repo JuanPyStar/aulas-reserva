@@ -91,6 +91,17 @@ describe.skipIf(!hayBase)("ingreso con Google", () => {
     expect((await agente.get("/api/yo")).status).toBe(401);
   });
 
+  test("RNF-04: a las 8 horas del ingreso la sesión vence, aunque se haya usado", async () => {
+    const { agente } = await ingresar(ana);
+    const { sid, sess } = await prisma.sesiones.findFirst();
+    const hace = async (ms) => {
+      await prisma.sesiones.update({ where: { sid }, data: { sess: { ...sess, ingreso: Date.now() - ms } } });
+      return (await agente.get("/api/yo")).status;
+    };
+    expect(await hace(7.9 * 3600000)).toBe(200);
+    expect(await hace(8 * 3600000)).toBe(401);
+  });
+
   test("rechaza un state distinto, y uno que ya se usó", async () => {
     simularGoogle(ana);
     const ajeno = await request(app).get("/auth/google/callback?code=codigo&state=inventado");

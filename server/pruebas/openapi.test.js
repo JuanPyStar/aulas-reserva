@@ -38,6 +38,10 @@ describe("documentacion OpenAPI", () => {
     expect(res.status).toBe(200);
     expect(res.headers["content-type"]).toMatch(/html/);
     expect(res.text).toContain("SwaggerUIBundle");
+    // Lo que viene del CDN lleva versión exacta y huella.
+    expect(res.text.match(/swagger-ui-dist@\d+\.\d+\.\d+\/\S+ integrity="sha384-/g)).toHaveLength(2);
+    expect(res.headers["x-content-type-options"]).toBe("nosniff");
+    expect(res.headers["content-security-policy"]).toBe("frame-ancestors 'none'");
   });
 
   test("documenta todas las rutas reales bajo /api", async () => {
