@@ -140,7 +140,7 @@ function Bloqueos() {
                     ))}
                   </ol>
                   <p className="acciones">
-                    <button className="boton" type="button" aria-label={`Cancelar las reservas afectadas del ${texto}`} disabled={guardando} onClick={() => void cancelarReservas(bloqueo.id, texto, afectadas.length)}>
+                    <button className="boton" type="button" aria-label={`Cancelar estas reservas: ${texto}`} disabled={guardando} onClick={() => void cancelarReservas(bloqueo.id, texto, afectadas.length)}>
                       Cancelar estas reservas
                     </button>
                   </p>

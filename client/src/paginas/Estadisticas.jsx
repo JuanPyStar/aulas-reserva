@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { pedirApi } from '../api.js'
+import { FRANJAS } from '../franjas.js'
 import MensajeError from '../MensajeError.jsx'
 import { useSesion } from '../sesion.js'
 
@@ -35,6 +36,7 @@ function Estadisticas() {
       ])
       setDatos({ ocupacion, porDia, aprobacion, top })
     } catch (e) {
+      setDatos({}) // las cifras anteriores no son del rango que se pidió
       setError(e.message)
     } finally {
       setCargando(false)
@@ -88,6 +90,7 @@ function Estadisticas() {
         )}
       </form>
       <MensajeError>{error}</MensajeError>
+      {!error && !datos.ocupacion && <p role="status">Cargando estadísticas...</p>}
 
       {datos.aprobacion && (
         <article>
@@ -119,7 +122,7 @@ function Estadisticas() {
           <h2>Ocupación por aula y franja</h2>
           {datos.ocupacion.aulas.length === 0 ? <p>Sin datos</p> : (
             <>
-              <div className="grafico-ocupacion" role="img" aria-label="Gráfico de ocupación por aula">
+              <div className="grafico-ocupacion" role="img" tabIndex={0} aria-label="Gráfico de ocupación por aula">
                 {datos.ocupacion.aulas.map((aula) => (
                   <div className="barra-ocupacion-contenedor" key={aula.id}>
                     <span className="porcentaje-ocupacion">{aula.porcentaje}%</span>
@@ -133,7 +136,7 @@ function Estadisticas() {
               <table>
                 <thead><tr><th>Aula</th><th>Ocupación</th><th>Detalle por franja</th></tr></thead>
                 <tbody>{datos.ocupacion.aulas.map((aula) => (
-                  <tr key={aula.id}><td>{aula.nombre}</td><td>{aula.porcentaje}%</td><td>{aula.franjas.map((franja) => `${franja.franja}: ${franja.reservas} (${franja.porcentaje}%)`).join('; ')}</td></tr>
+                  <tr key={aula.id}><td>{aula.nombre}</td><td>{aula.porcentaje}%</td><td>{aula.franjas.map((franja) => `${FRANJAS[franja.franja]}: ${franja.reservas} (${franja.porcentaje}%)`).join('; ')}</td></tr>
                 ))}</tbody>
               </table>
             </>

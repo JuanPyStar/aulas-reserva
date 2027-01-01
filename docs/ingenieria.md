@@ -174,7 +174,7 @@ Son públicas la ruta de salud, las de ingreso y la documentación de la API.
 
 | Qué | Dónde | Cómo se ejecuta | Resultado (2026-12-31) |
 |---|---|---|---|
-| Reglas RN-02 a RN-09, permisos por rol, estadísticas y OpenAPI | `server/pruebas/` | `npm test` en `server/`, con una base de pruebas (`backend.md`) | 162 pasan |
+| Reglas RN-02 a RN-09, permisos por rol, estadísticas y OpenAPI | `server/pruebas/` | `npm test` en `server/`, con una base de pruebas (`backend.md`) | 167 pasan. Cubren el 93 % de las líneas |
 | Llamadas a la API, filtros y menú por rol | `client/pruebas/` | `npm test` en `client/` | 11 pasan |
 | Estilo y compilación del cliente | `client/` | `npm run lint` y `npm run build` | Sin errores |
 
@@ -191,6 +191,7 @@ Las pantallas se revisaron a mano en el navegador; no hay pruebas automáticas d
 | Las estadísticas cargan las reservas del rango y cuentan en JavaScript | Contar en la base con las consultas de `base-de-datos.md` |
 | Google está en modo de prueba: solo entran los correos anotados en Google Cloud | Pedir a la FESC una pantalla de consentimiento interna |
 | No hay avisos por correo cuando se decide una reserva | Es ajeno al alcance; el estado se ve en «Mis reservas» |
+| `npm audit` señala 4 avisos altos en `server/`. Vienen de `prisma`, la herramienta de línea de comandos; la API no la carga | Pasar a Prisma 8, que cambia la versión mayor, y repetir las pruebas |
 | No hay guía para publicarlo en un servidor | Servir `client/dist` y la API desde una misma dirección con HTTPS |
 
 ## Documentación de la API
