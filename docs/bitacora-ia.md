@@ -287,6 +287,12 @@ Copia este bloque, pégalo debajo de tu nombre y llénalo:
 - **Qué verifiqué o corregí:** la IA escribió una prueba para cada caso y comprobó que fallan con el código anterior. (pendiente: mi revisión en local)
 - **Qué aprendí:** (pendiente: lo escribe Juan David)
 
+#### 2026-12-31 · Claude Code · Semáforo: Verde
+- **Qué pregunté:** que separara `rutas/estadisticas.js` en capas, como el resto del servidor (RNF-08).
+- **Qué respondió (resumen):** movió las consultas a `datos/`, las cuentas a `servicios/` y las respuestas a `controladores/`, sin cambiar lo que responde la API.
+- **Qué verifiqué o corregí:** la IA comparó las cinco respuestas antes y después con los mismos datos: son iguales. Las pruebas no se modificaron. (pendiente: mi revisión en local)
+- **Qué aprendí:** (pendiente: lo escribe Juan David)
+
 #### 2026-12-28 · Claude Code · Semáforo: Amarillo
 - **Qué pregunté:** que hiciera la HU-05 (#89): `GET /api/aulas` por capas y la pantalla de tarjetas.
 - **Qué respondió (resumen):** escribió primero la prueba, luego las cuatro capas, la documentación OpenAPI y la pantalla con mensajes de carga, error y lista vacía. La probó en el navegador con los datos de la semilla y una sesión simulada, porque el ingreso aún no está en `main`.
