@@ -37,7 +37,7 @@ La usan tres roles:
 | HU-13 | Aprobar o rechazar | Núcleo | Hecha |
 | HU-14 | Ver usuarios y cambiar su rol | Núcleo | Hecha |
 | HU-15 | Bloquear un aula por mantenimiento | Extensión | Hecha |
-| HU-16 | Ver el historial de una reserva | Extensión | Pendiente |
+| HU-16 | Ver el historial de una reserva | Extensión | Hecha |
 | HU-17 | Ver la ocupación por aula y franja | Núcleo | Hecha |
 | HU-18 | Ver las reservas por día | Núcleo | Hecha |
 | HU-19 | Ver la tasa de aprobación | Núcleo | Hecha |
@@ -147,6 +147,13 @@ El servidor se divide en rutas, controladores, servicios y datos (`backend.md`).
 - **Razón:** el sistema no envía avisos: quien reservó no se enteraría. El administrador ve a quién contactar y decide.
 - **Consecuencia:** el administrador todavía puede aprobar una pendiente de un día bloqueado, y la ocupación no descuenta esos días.
 
+### 10. El historial lo guarda el servidor (HU-16)
+
+- **Elegida:** una tabla con una fila por cambio, que se escribe en la misma transacción que cambia la reserva.
+- **Alternativa:** un disparador (trigger) de PostgreSQL.
+- **Razón:** la base no sabe quién tiene la sesión; el servidor sí. Con la transacción, no puede quedar un cambio sin su registro ni al revés.
+- **Consecuencia:** un cambio hecho a mano con SQL no queda en el historial.
+
 ## Seguridad
 
 | Riesgo | Cómo se evita |
@@ -167,7 +174,7 @@ Son públicas la ruta de salud, las de ingreso y la documentación de la API.
 
 | Qué | Dónde | Cómo se ejecuta | Resultado (2026-12-31) |
 |---|---|---|---|
-| Reglas RN-02 a RN-09, permisos por rol, estadísticas y OpenAPI | `server/pruebas/` | `npm test` en `server/`, con una base de pruebas (`backend.md`) | 133 pasan |
+| Reglas RN-02 a RN-09, permisos por rol, estadísticas y OpenAPI | `server/pruebas/` | `npm test` en `server/`, con una base de pruebas (`backend.md`) | 156 pasan |
 | Llamadas a la API, filtros y menú por rol | `client/pruebas/` | `npm test` en `client/` | 11 pasan |
 | Estilo y compilación del cliente | `client/` | `npm run lint` y `npm run build` | Sin errores |
 

@@ -20,6 +20,7 @@ const PERMISOS = [
   ["Cancelar una reserva", "patch", "/api/reservas/abc/cancelar", ["estudiante", "docente", "administrador"], 400],
   ["Ver las reservas pendientes", "get", "/api/reservas?estado=pendiente", ["administrador"]],
   ["Aprobar o rechazar una reserva", "patch", "/api/reservas/abc/decision", ["administrador"], 400],
+  ["Ver el historial de una reserva", "get", "/api/reservas/abc/historial", ["administrador"], 400],
   ["Ver los bloqueos", "get", "/api/bloqueos", ["administrador"]],
   ["Bloquear un aula", "post", "/api/bloqueos", ["administrador"], 400],
   ["Quitar un bloqueo", "delete", "/api/bloqueos/abc", ["administrador"], 400],

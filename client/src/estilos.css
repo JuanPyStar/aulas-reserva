@@ -395,7 +395,8 @@ nav ul {
   font-weight: 600;
 }
 
-.filtros input {
+.filtros input,
+.filtros select {
   width: 100%;
   padding: 0.625rem 0.75rem;
   font: inherit;
@@ -405,7 +406,8 @@ nav ul {
   border-radius: 8px;
 }
 
-.filtros input:focus-visible {
+.filtros input:focus-visible,
+.filtros select:focus-visible {
   outline: 2px solid var(--color-primario);
   outline-offset: 2px;
 }
@@ -495,4 +497,19 @@ nav a {
 
 .franja strong {
   margin-left: auto;
+}
+
+/* ===== 14. Historial de una reserva (HU-16) ===== */
+.cambios {
+  flex-basis: 100%;
+}
+
+.cambios ol {
+  margin: 0;
+  padding-left: 1.25rem;
+}
+
+/* .usuarios li (sección 9) también alcanza a esta lista */
+.cambios li {
+  display: list-item;
 }

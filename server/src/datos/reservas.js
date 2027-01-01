@@ -8,13 +8,27 @@ export const ESTADOS = Object.values(Estado);
 const CAMPOS = { id: true, aula_id: true, fecha: true, franja: true, personas: true, motivo: true, estado: true };
 const POR_FECHA = [{ fecha: "asc" }, { franja: "asc" }, { id: "asc" }];
 
+// Anota en el historial el estado con que quedó la reserva (HU-16), en la misma transacción que la cambia.
+async function anotarCambio(tx, reserva, usuarioId) {
+  await tx.cambios_reserva.create({ data: { reserva_id: reserva.id, estado: reserva.estado, usuario_id: usuarioId } });
+  return reserva;
+}
+
+export function buscarCambios(reservaId) {
+  return prisma.cambios_reserva.findMany({
+    where: { reserva_id: reservaId },
+    select: { id: true, estado: true, creado_en: true, usuario: { select: { nombre: true } } },
+    orderBy: { id: "asc" },
+  });
+}
+
 // Devuelve null si el aula está bloqueada ese día (HU-15).
 // FOR SHARE hace esperar a un bloqueo que se esté guardando, pero no a otras reservas.
 export function insertarReserva(datos) {
   return prisma.$transaction(async (tx) => {
     await tx.$queryRaw`SELECT id FROM aulas WHERE id = ${datos.aula_id} FOR SHARE`;
     if (await buscarBloqueo(datos.aula_id, datos.fecha, tx)) return null;
-    return tx.reservas.create({ data: datos, select: CAMPOS });
+    return anotarCambio(tx, await tx.reservas.create({ data: datos, select: CAMPOS }), datos.usuario_id);
   });
 }
 
@@ -49,19 +63,19 @@ export function buscarReserva(filtro) {
 
 // Solo si sigue pendiente, en el mismo UPDATE: de dos decisiones a la vez, vale la primera.
 export function guardarDecision(id, estado, administradorId) {
-  return prisma.reservas.update({
+  return prisma.$transaction(async (tx) => anotarCambio(tx, await tx.reservas.update({
     where: { id, estado: "pendiente" },
     data: { estado, decidida_por: administradorId, decidida_en: new Date() },
     select: { ...CAMPOS, decidida_por: true, decidida_en: true },
-  });
+  }), administradorId));
 }
 
 // Las condiciones van en el mismo UPDATE: si otra petición la decide a la vez, no se pisan.
 // decidida_por y decidida_en no se tocan: los usa la tasa de aprobación (HU-19).
 export function marcarCancelada(usuarioId, id, desde) {
-  return prisma.reservas.update({
+  return prisma.$transaction(async (tx) => anotarCambio(tx, await tx.reservas.update({
     where: { id, usuario_id: usuarioId, estado: { in: ["pendiente", "aprobada"] }, fecha: { gte: desde } },
     data: { estado: "cancelada" },
     select: CAMPOS,
-  });
+  }), usuarioId));
 }

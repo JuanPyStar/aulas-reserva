@@ -33,6 +33,7 @@ client/
 | `/mis-reservas` | Mis reservas y cancelar | Estudiante, docente, administrador |
 | `/estadisticas` | Estadísticas (CSV solo administrador) | Docente, administrador |
 | `/admin/reservas` | Aprobar o rechazar | Administrador |
+| `/admin/historial` | Reservas por estado y sus cambios | Administrador |
 | `/admin/aulas` | Crear, editar y desactivar aulas | Administrador |
 | `/admin/bloqueos` | Bloquear un aula por mantenimiento | Administrador |
 | `/usuarios` | Cambiar roles | Administrador |

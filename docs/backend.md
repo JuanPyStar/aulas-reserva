@@ -65,6 +65,7 @@ rutas.get("/ocupacion", exigirRol("docente", "administrador"), ocupacion);
 | `GET /api/aulas/:id/franjas` | Sí | Sí | Sí |
 | `POST /api/aulas` y `PATCH /api/aulas/:id` | No | No | Sí |
 | `GET /api/reservas?estado=` y `PATCH /api/reservas/:id/decision` | No | No | Sí |
+| `GET /api/reservas/:id/historial` | No | No | Sí |
 | `GET /api/reservas/mias` | Sí | Sí | Sí |
 | `POST /api/reservas` | Sí | Sí | Sí |
 | `PATCH /api/reservas/:id/cancelar` | Solo las propias | Solo las propias | Solo las propias |
@@ -229,6 +230,25 @@ PATCH /api/reservas/31/decision
 | 409 | Ya no está pendiente: otra persona la decidió o el solicitante la canceló |
 
 Que siga pendiente se comprueba en el mismo `UPDATE`: de dos decisiones simultáneas vale la primera, y la segunda recibe 409.
+
+`GET /api/reservas/:id/historial` devuelve cada estado que tuvo la reserva, con fecha y responsable, del más antiguo al más reciente (HU-16). Solo para el administrador:
+
+```
+GET /api/reservas/31/historial
+
+200
+[{ "id": 70, "estado": "pendiente", "creado_en": "2026-12-30T14:00:00.000Z", "usuario": { "nombre": "Ana" } },
+ { "id": 74, "estado": "aprobada", "creado_en": "2026-12-31T15:00:00.000Z", "usuario": { "nombre": "Administrador de prueba" } }]
+```
+
+| Código | Cuándo |
+|---|---|
+| 400 | El `id` no es válido |
+| 401 | No hay sesión |
+| 403 | No es administrador |
+| 404 | La reserva no existe |
+
+Solicitar, decidir y cancelar escriben su fila en la misma transacción que cambia la reserva.
 
 ## Bloqueos
 
