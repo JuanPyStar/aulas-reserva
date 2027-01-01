@@ -166,6 +166,32 @@ describe.skipIf(!hayBase)("reservas", () => {
     expect((await pedir({ franja: "F10_12" })).status).toBe(201);
   });
 
+  test("HU-10: las siete franjas de un aula en una fecha, libres u ocupadas", async () => {
+    const consultar = (cambios) => agente.get(`/api/aulas/${cambios?.id ?? aula.id}/franjas`).query({ fecha: "2099-03-01", ...cambios });
+    const { agente: docente } = await sesionDe("docente");
+    const otra = await prisma.aulas.create({ data: { nombre: "B201", capacidad: 30, ubicacion: "Bloque B" } });
+    await pedir({}, docente);
+    await pedir({ franja: "F10_12" });
+    await prisma.reservas.updateMany({ where: { franja: "F10_12" }, data: { estado: "aprobada" } });
+    for (const [franja, estado] of [["F14_16", "rechazada"], ["F16_18", "cancelada"]]) {
+      await pedir({ franja });
+      await prisma.reservas.updateMany({ where: { franja }, data: { estado } });
+    }
+    await pedir({ franja: "F18_20", fecha: "2099-03-02" });
+    await pedir({ franja: "F20_22", aula_id: otra.id });
+
+    const { status, body } = await consultar();
+    expect(status).toBe(200);
+    expect(body).toEqual([
+      { franja: "F06_08", estado: "libre" }, { franja: "F08_10", estado: "ocupada" }, { franja: "F10_12", estado: "ocupada" },
+      { franja: "F14_16", estado: "libre" }, { franja: "F16_18", estado: "libre" }, { franja: "F18_20", estado: "libre" },
+      { franja: "F20_22", estado: "libre" },
+    ]);
+    expect((await consultar({ fecha: "2099-02-30" })).status).toBe(400);
+    expect((await consultar({ fecha: undefined })).status).toBe(400);
+    expect((await consultar({ id: 999999 })).status).toBe(404);
+  });
+
   test.each(["rechazada", "cancelada"])("RN-02: una reserva %s no ocupa la franja", async (estado) => {
     await pedir();
     await prisma.reservas.updateMany({ data: { estado } });

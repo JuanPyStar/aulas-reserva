@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { pedirApi, useApi } from '../api.js'
 import { FRANJAS } from '../franjas.js'
+import FranjasLibres from '../FranjasLibres.jsx'
 import MensajeError from '../MensajeError.jsx'
 
 const DIA_MS = 86400000
@@ -8,9 +9,12 @@ const DIA_MS = 86400000
 function Reservar() {
   const { datos, error, cargando } = useApi('/aulas')
   const [aulaId, setAulaId] = useState('')
+  const [fecha, setFecha] = useState('')
   const [enviando, setEnviando] = useState(false)
   const [aviso, setAviso] = useState(null)
   const [enviadas, setEnviadas] = useState(0)
+  // Cambia para volver a consultar las franjas.
+  const [consulta, setConsulta] = useState(0)
   // Mañana en Colombia (RN-03). El servidor repite todas las validaciones.
   const [manana] = useState(() => new Date(Date.now() + DIA_MS).toLocaleDateString('en-CA', { timeZone: 'America/Bogota' }))
 
@@ -22,7 +26,7 @@ function Reservar() {
     const campos = new FormData(evento.currentTarget)
     const cuerpo = {
       aula_id: Number(aulaId),
-      fecha: campos.get('fecha'),
+      fecha,
       franja: campos.get('franja'),
       personas: Number(campos.get('personas')),
       motivo: campos.get('motivo'),
@@ -33,8 +37,11 @@ function Reservar() {
       await pedirApi('/reservas', { method: 'POST', cuerpo })
       setAviso({ texto: `Solicitud enviada: aula ${aula.nombre}, ${cuerpo.fecha}, ${FRANJAS[cuerpo.franja]}. Queda pendiente de aprobación.` })
       setAulaId('')
+      setFecha('')
       setEnviadas((n) => n + 1) // vacía el formulario
     } catch (fallo) {
+      // 409: otra persona tomó la franja mientras se llenaba el formulario.
+      if (fallo.estado === 409) setConsulta((n) => n + 1)
       setAviso({ texto: fallo.message, error: true })
     } finally {
       setEnviando(false)
@@ -61,17 +68,14 @@ function Reservar() {
           </p>
           <p>
             <label htmlFor="fecha">Fecha</label>
-            <input id="fecha" name="fecha" type="date" required min={manana} />
+            <input id="fecha" type="date" required min={manana} value={fecha} onChange={(evento) => setFecha(evento.target.value)} />
           </p>
-          <p>
-            <label htmlFor="franja">Franja</label>
-            <select id="franja" name="franja" required defaultValue="">
-              <option value="">Escoja una franja</option>
-              {Object.entries(FRANJAS).map(([codigo, horario]) => (
-                <option key={codigo} value={codigo}>{horario}</option>
-              ))}
-            </select>
-          </p>
+          <fieldset className="franjas">
+            <legend>Franja</legend>
+            {aulaId && fecha
+              ? <FranjasLibres key={`${aulaId} ${fecha} ${consulta}`} aulaId={aulaId} fecha={fecha} />
+              : <p>Escoja el aula y la fecha para ver las franjas libres.</p>}
+          </fieldset>
           <p>
             <label htmlFor="personas">Personas</label>
             <input id="personas" name="personas" type="number" min="1" max={aula?.capacidad} step="1" required />

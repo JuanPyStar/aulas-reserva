@@ -147,7 +147,7 @@ El servidor valida, y no la base:
 
 | Índice | Columnas | Consulta que ayuda |
 |---|---|---|
-| `reservas_activa_unica` | `aula_id`, `fecha`, `franja`, solo pendientes y aprobadas | Al guardar una reserva (HU-07), comprobar si la franja está ocupada. También sirve para buscar las reservas activas de un aula en una fecha |
+| `reservas_activa_unica` | `aula_id`, `fecha`, `franja`, solo pendientes y aprobadas | Al guardar una reserva (HU-07), comprobar si la franja está ocupada. También ayuda a buscar las franjas ocupadas de un aula en una fecha (HU-10) |
 | `usuarios_correo_key` | `correo` | En cada ingreso con Google, buscar al usuario por su correo |
 | `aulas_nombre_key` | `nombre` | Al crear o editar un aula, comprobar que el nombre no exista |
 | `usuarios_pkey` | `id` | En cada petición con sesión, leer el usuario y su rol |

@@ -82,6 +82,22 @@ const documento = {
         },
       },
     },
+    "/aulas/{id}/franjas": {
+      get: {
+        summary: "Consultar las franjas de un aula en una fecha",
+        description: "Requiere sesión. Devuelve las siete franjas con su estado: libre u ocupada (pendiente o aprobada). No dice quién la reservó.",
+        parameters: [
+          { name: "id", in: "path", required: true, schema: { type: "integer" } },
+          { name: "fecha", in: "query", required: true, schema: { type: "string", format: "date" } },
+        ],
+        responses: {
+          200: { description: "Lista de siete franjas con franja y estado." },
+          400: { description: "El id o la fecha no son válidos." },
+          401: { description: "Debe iniciar sesión." },
+          404: { description: "El aula no existe." },
+        },
+      },
+    },
     "/reservas/{id}/decision": {
       patch: {
         summary: "Aprobar o rechazar una reserva",

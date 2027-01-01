@@ -31,7 +31,7 @@ La usan tres roles:
 | HU-07 | Solicitar una reserva | Núcleo | Hecha |
 | HU-08 | Ver mis reservas y su estado | Núcleo | Hecha |
 | HU-09 | Cancelar una reserva propia | Núcleo | Hecha |
-| HU-10 | Ver las franjas libres de un aula | Extensión | Pendiente |
+| HU-10 | Ver las franjas libres de un aula | Extensión | Hecha |
 | HU-11 | Crear, editar y desactivar aulas | Núcleo | Hecha |
 | HU-12 | Ver las reservas pendientes | Núcleo | Hecha |
 | HU-13 | Aprobar o rechazar | Núcleo | Hecha |

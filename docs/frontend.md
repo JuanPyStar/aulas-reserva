@@ -29,7 +29,7 @@ client/
 |---|---|---|
 | `/ingresar` | Iniciar sesión | Cualquiera sin sesión (con sesión va a `/`) |
 | `/` | Aulas, con filtros | Estudiante, docente, administrador |
-| `/reservar` | Solicitar una reserva | Estudiante, docente, administrador |
+| `/reservar` | Solicitar una reserva, con las franjas libres del aula | Estudiante, docente, administrador |
 | `/mis-reservas` | Mis reservas y cancelar | Estudiante, docente, administrador |
 | `/estadisticas` | Estadísticas (CSV solo administrador) | Docente, administrador |
 | `/admin/reservas` | Aprobar o rechazar | Administrador |
@@ -47,6 +47,7 @@ Sin sesión, una ruta protegida redirige a `/ingresar`. Con un rol sin permiso m
 | `Diseno` | Encabezado, menú según el rol, cerrar sesión y pie | Sesión; la pantalla entra por `<Outlet />` |
 | `Protegida` | Deja pasar o redirige | Sesión y la ruta actual |
 | `MensajeError` | Único mensaje de error (`role="alert"`) | El texto como `children`; vacío no muestra nada |
+| `FranjasLibres` | Las siete franjas de un aula en una fecha; solo deja escoger las libres | `aulaId` y `fecha` |
 
 Las páginas no reciben props: piden sus datos a la API.
 

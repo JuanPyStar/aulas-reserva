@@ -1,5 +1,7 @@
-import { buscarAulas, buscarPorNombre, guardarAula, insertarAula } from "../datos/aulas.js";
+import { buscarAula, buscarAulas, buscarPorNombre, guardarAula, insertarAula } from "../datos/aulas.js";
+import { buscarOcupadas, FRANJAS } from "../datos/reservas.js";
 import { ErrorApi } from "../middleware/errores.js";
+import { fechaValida } from "./fechas.js";
 
 const ENTERO_MAXIMO = 2147483647; // integer de PostgreSQL
 export const esEnteroPositivo = (valor) => Number.isInteger(valor) && valor > 0 && valor <= ENTERO_MAXIMO;
@@ -8,6 +10,15 @@ const REPETIDO = "Ya existe un aula con ese nombre.";
 // Las reglas de las aulas van aquí. El listado muestra todas, también las inactivas.
 export function listarAulas() {
   return buscarAulas();
+}
+
+// HU-10. Dice si cada franja está ocupada, pero no por quién.
+export async function consultarFranjas(id, fecha) {
+  if (!esEnteroPositivo(id)) throw new ErrorApi(400, "El aula indicada no es válida.");
+  if (!fechaValida(fecha)) throw new ErrorApi(400, "Escoja una fecha válida.");
+  if (!(await buscarAula(id))) throw new ErrorApi(404, "El aula no existe.");
+  const ocupadas = await buscarOcupadas(id, new Date(fecha));
+  return FRANJAS.map((franja) => ({ franja, estado: ocupadas.includes(franja) ? "ocupada" : "libre" }));
 }
 
 export async function crearAula(cuerpo) {
