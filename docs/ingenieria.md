@@ -54,8 +54,8 @@ La usan tres roles:
 |---|---|---|
 | RNF-01 a RNF-04 | Seguridad | Ver «Seguridad» |
 | RNF-05 | Listado y estadísticas en menos de 1 segundo | Con los datos de prueba, la respuesta más lenta de cinco intentos por ruta tardó 0,17 s (en local, 2026-12-31) |
-| RNF-06 | Accesibilidad | Campos con etiqueta, foco visible y contraste revisado en Estadísticas. Falta revisar el contraste en las demás pantallas y todo con teclado (`frontend.md`) |
-| RNF-07 | Chrome y Firefox, de 390 a 1280 px | Las pantallas de estadísticas y las de HU-22 se revisaron en Chromium y Firefox a 390, 768 y 1280 px |
+| RNF-06 | Accesibilidad | Campos con etiqueta y foco visible. axe-core no encontró errores en ninguna pantalla del menú, en claro y oscuro (2027-01-02). Solicitar una reserva se probó solo con teclado; faltan las demás pantallas (`frontend.md`) |
+| RNF-07 | Chrome y Firefox, de 390 a 1280 px | Todas las pantallas del menú se recorrieron en Chromium y Firefox a 390 y 1280 px, con los tres roles (2027-01-02) |
 | RNF-08 | Servidor por capas | Se cumple |
 | RNF-09 | Registro de peticiones | `middleware/registro.js` escribe método, ruta y resultado; los errores inesperados quedan con su detalle |
 | RNF-10 | Instalación reproducible | `README.md`, `server/.env.example`, migraciones y datos de prueba |

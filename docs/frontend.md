@@ -118,7 +118,9 @@ La pantalla va de lo general al detalle: tres cifras, una tabla de aulas por fra
 
 El gráfico de reservas por día se oculta a los lectores de pantalla porque la tabla desplegable de abajo tiene los mismos datos. La tabla de ocupación se desplaza con el teclado cuando no cabe.
 
-**Pendiente:** repetir axe-core y la revisión en Firefox (RNF-07) con el estilo nuevo, y el recorrido completo con teclado.
+Con el estilo nuevo se repitió axe-core (WCAG 2.0 y 2.1, A y AA) en todas las pantallas del menú y en el ingreso, con los tres roles, los dos temas, a 390 y 1280 px, en Chromium y Firefox (2027-01-02): sin errores ni desplazamiento lateral. El ingreso con Google se simuló, y en Firefox se usó la versión compilada (`npm run build`).
+
+**Pendiente:** el recorrido con teclado de las pantallas distintas de «Reservar».
 
 ## Cómo ejecutar el cliente
 
