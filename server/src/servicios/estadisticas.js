@@ -1,8 +1,9 @@
 import {
-  buscarAprobadasConAula, buscarAprobadasConPersona, buscarDecididas, buscarFechasAprobadas, buscarNombresDeAulas,
+  buscarAprobadasConAula, buscarAprobadasConPersona, buscarDecididas, buscarFechasAprobadas, buscarNombresDeAulas, buscarReservasDelRango,
 } from "../datos/estadisticas.js";
 import { FRANJAS } from "../datos/reservas.js";
 import { ErrorApi } from "../middleware/errores.js";
+import { crearExcel } from "./excel.js";
 import { fechaValida } from "./fechas.js";
 
 const DIA_MS = 86400000;
@@ -123,16 +124,72 @@ function celdaCsv(valor) {
   return `"${texto}"`;
 }
 
+// F06_08 es «6:00 a 8:00».
+const textoFranja = (franja) => franja.slice(1).split("_").map((hora) => `${Number(hora)}:00`).join(" a ");
+const decimal = (numero) => String(numero).replace(".", ",");
+const mayuscula = (texto) => texto[0].toUpperCase() + texto.slice(1);
+
+// Lo que llevan las dos descargas: las cifras de la pantalla y el detalle de cada reserva.
+async function reunir(query) {
+  const { desde, hasta } = rango(query);
+  const [uso, diario, decisiones, primeros, reservas] = await Promise.all([
+    ocupacion(query), porDia(query), aprobacion(query), top(query), buscarReservasDelRango(desde, hasta),
+  ]);
+  return {
+    uso, diario, decisiones, primeros,
+    total: diario.dias.reduce((suma, dia) => suma + dia.reservas, 0),
+    posibles: uso.aulas.length * FRANJAS.length * uso.dias,
+    franjas: FRANJAS.map(textoFranja),
+    reservas: reservas.map(({ fecha, franja, aula, usuario, personas, motivo, estado }) => ({
+      fecha: fechaIso(fecha), franja: textoFranja(franja), aula: aula.nombre, solicitante: usuario.nombre, correo: usuario.correo, personas, motivo, estado,
+    })),
+  };
+}
+
+export async function excelDeReservas(query) {
+  return crearExcel(await reunir(query));
+}
+
+// Las mismas secciones de la pantalla, con títulos, y al final el detalle de cada reserva.
+// Separado por punto y coma y con coma decimal, como lo espera Excel en español: con coma deja todo en una columna.
 // Con la marca \uFEFF, Excel reconoce las tildes.
 export async function csvDeReservas(query) {
-  const { desde, hasta } = rango(query);
-  const reservas = await buscarAprobadasConPersona(desde, hasta);
+  const { uso, diario, decisiones, primeros, reservas, total, posibles, franjas } = await reunir(query);
+
   const filas = [
-    ["fecha", "aula", "franja", "persona", "personas", "estado"].map(celdaCsv).join(","),
+    ["ESTADÍSTICAS DE RESERVAFESC"],
+    ["Desde", uso.desde],
+    ["Hasta", uso.hasta],
+    [],
+    ["RESUMEN"],
+    ["Reservas aprobadas", total],
+    ["Franjas posibles", posibles],
+    ["Ocupación general (%)", posibles ? decimal(Math.round((total / posibles) * 1000) / 10) : "Sin datos"],
+    ["Solicitudes decididas", decisiones.decididas],
+    ["Solicitudes aprobadas", decisiones.aprobadas],
+    ["Tasa de aprobación (%)", decisiones.porcentaje === null ? decisiones.mensaje : decimal(decisiones.porcentaje)],
+    [],
+    ["OCUPACIÓN POR AULA Y FRANJA (reservas aprobadas)"],
+    ["Aula", ...franjas, "Ocupación (%)"],
+    ...uso.aulas.map((aula) => [aula.nombre, ...aula.franjas.map((franja) => franja.reservas), decimal(aula.porcentaje)]),
+    [],
+    ["RESERVAS APROBADAS POR DÍA"],
+    ["Fecha", "Reservas"],
+    ...diario.dias.map((dia) => [dia.fecha, dia.reservas]),
+    [],
+    ["LAS 5 PERSONAS CON MÁS RESERVAS"],
+    ["Persona", "Reservas"],
+    ...primeros.personas.map(({ nombre, cantidad }) => [nombre, cantidad]),
+    [],
+    ["LAS 5 AULAS CON MÁS RESERVAS"],
+    ["Aula", "Reservas"],
+    ...primeros.aulas.map(({ nombre, cantidad }) => [nombre, cantidad]),
+    [],
+    ["DETALLE DE LAS RESERVAS (todos los estados)"],
+    ["Fecha", "Franja", "Aula", "Solicitante", "Correo", "Personas", "Motivo", "Estado"],
     ...reservas.map((reserva) => [
-      fechaIso(reserva.fecha), reserva.aula.nombre, reserva.franja,
-      reserva.usuario.nombre, reserva.personas, reserva.estado,
-    ].map(celdaCsv).join(",")),
+      reserva.fecha, reserva.franja, reserva.aula, reserva.solicitante, reserva.correo, reserva.personas, reserva.motivo, mayuscula(reserva.estado),
+    ]),
   ];
-  return `\uFEFF${filas.join("\r\n")}`;
+  return `\uFEFF${filas.map((fila) => fila.map(celdaCsv).join(";")).join("\r\n")}`;
 }

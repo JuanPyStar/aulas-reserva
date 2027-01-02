@@ -86,6 +86,31 @@ describe.skipIf(!hayBase)("reservas", () => {
     expect((await agente.get("/api/reservas/mias")).body[0].estado).toBe(estado);
   });
 
+  test("novedades: cada quien ve las suyas hasta que marca la lista como vista", async () => {
+    const { agente: administrador } = await sesionDe("administrador");
+    const contar = async (quien) => (await quien.get("/api/reservas/novedades")).body;
+    const nuevas = async (quien, ruta) => (await quien.get(ruta)).body.filter((r) => r.nueva).map((r) => r.id);
+    const marcar = (quien, lista) => quien.patch("/api/reservas/novedades").send({ lista });
+    const PENDIENTES = "/api/reservas?estado=pendiente";
+
+    const { body: reserva } = await pedir();
+    const { body: cancelada } = await pedir({ franja: "F10_12" });
+    await agente.patch(`/api/reservas/${cancelada.id}/cancelar`);
+    // Lo que hace uno mismo no es novedad; quien no es administrador no cuenta las pendientes.
+    expect(await contar(agente)).toEqual({ mias: 0, pendientes: 0 });
+    expect(await contar(administrador)).toEqual({ mias: 0, pendientes: 1 });
+    expect(await nuevas(administrador, PENDIENTES)).toEqual([reserva.id]);
+    expect((await marcar(administrador, "pendientes")).body).toEqual({ mias: 0, pendientes: 0 });
+    expect(await nuevas(administrador, PENDIENTES)).toEqual([]);
+
+    await decidir(administrador, reserva.id, "aprobada");
+    expect(await contar(agente)).toEqual({ mias: 1, pendientes: 0 });
+    expect(await nuevas(agente, "/api/reservas/mias")).toEqual([reserva.id]);
+    expect((await marcar(agente, "mias")).body).toEqual({ mias: 0, pendientes: 0 });
+    expect(await nuevas(agente, "/api/reservas/mias")).toEqual([]);
+    expect((await marcar(agente, "otra")).status).toBe(400);
+  });
+
   test.each(["aprobada", "rechazada", "cancelada"])("RN-05: una reserva %s ya no se decide", async (estado) => {
     const { agente: administrador } = await sesionDe("administrador");
     const { body } = await pedir();

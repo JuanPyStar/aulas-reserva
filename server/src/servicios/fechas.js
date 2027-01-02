@@ -7,6 +7,8 @@ export function fechaValida(valor) {
   return Number.isFinite(fecha.getTime()) && fecha.toISOString().slice(0, 10) === valor;
 }
 
+export const soloFecha = (fecha) => fecha.toISOString().slice(0, 10);
+
 // El día de hoy en Colombia, como AAAA-MM-DD, sin importar la zona horaria del servidor.
 export function hoyEnColombia() {
   return new Date().toLocaleDateString("en-CA", { timeZone: "America/Bogota" });

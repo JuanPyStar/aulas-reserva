@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react'
 import { pedirApi } from '../api.js'
 import { FRANJAS, textoFecha } from '../franjas.js'
+import FiltroFechas from '../FiltroFechas.jsx'
 import MensajeError from '../MensajeError.jsx'
+import { hoyEnColombia, semanaDe, textoRango } from '../semanas.js'
 import { useSesion } from '../sesion.js'
 
 const diaCorto = new Intl.DateTimeFormat('es-CO', { day: 'numeric', month: 'short', timeZone: 'UTC' })
@@ -13,15 +15,13 @@ function tieneFecha(i, total) {
   return i % paso === 0 && total - i > paso / 2
 }
 
-function hoyLocal() {
-  const hoy = new Date()
-  return `${hoy.getFullYear()}-${String(hoy.getMonth() + 1).padStart(2, '0')}-${String(hoy.getDate()).padStart(2, '0')}`
-}
+const consultaDe = ({ desde, hasta }) => `?${new URLSearchParams({ desde, hasta })}`
 
-function haceDias(dias) {
-  const fecha = new Date()
-  fecha.setDate(fecha.getDate() - dias)
-  return `${fecha.getFullYear()}-${String(fecha.getMonth() + 1).padStart(2, '0')}-${String(fecha.getDate()).padStart(2, '0')}`
+// La tasa y las listas de cinco son solo del administrador: un docente recibe 403.
+function pedirEstadisticas(rango) {
+  const pedir = (nombre) => pedirApi(`/estadisticas/${nombre}${consultaDe(rango)}`)
+  const siPuede = (nombre) => pedir(nombre).catch((e) => (e.estado === 403 ? null : Promise.reject(e)))
+  return Promise.all([pedir('ocupacion'), pedir('por-dia'), siPuede('aprobacion'), siPuede('top')])
 }
 
 // Lista ordenada de mayor a menor: la primera marca el largo de las barras.
@@ -41,63 +41,47 @@ function Top({ lista }) {
 
 function Estadisticas() {
   const { usuario } = useSesion()
-  const [desde, setDesde] = useState(haceDias(30))
-  const [hasta, setHasta] = useState(hoyLocal())
-  const [datos, setDatos] = useState({})
-  const [error, setError] = useState('')
-  const [cargando, setCargando] = useState(true)
-
-  async function cargar() {
-    setCargando(true)
-    setError('')
-    try {
-      const params = `?desde=${encodeURIComponent(desde)}&hasta=${encodeURIComponent(hasta)}`
-      const [ocupacion, porDia, aprobacion, top] = await Promise.all([
-        pedirApi(`/estadisticas/ocupacion${params}`),
-        pedirApi(`/estadisticas/por-dia${params}`),
-        pedirApi(`/estadisticas/aprobacion${params}`).catch((e) => e.estado === 403 ? null : Promise.reject(e)),
-        pedirApi(`/estadisticas/top${params}`).catch((e) => e.estado === 403 ? null : Promise.reject(e)),
-      ])
-      setDatos({ ocupacion, porDia, aprobacion, top })
-    } catch (e) {
-      setDatos({}) // las cifras anteriores no son del rango que se pidió
-      setError(e.message)
-    } finally {
-      setCargando(false)
-    }
-  }
+  const [hoy] = useState(() => hoyEnColombia())
+  const [rango, setRango] = useState(() => semanaDe(hoy))
+  const [resultado, setResultado] = useState({})
+  const [errorDescarga, setErrorDescarga] = useState('')
+  const cargando = resultado.rango !== rango
+  // Mientras carga se ven las cifras anteriores. Con un error no: no son del rango que se pidió.
+  const datos = resultado.datos ?? {}
+  const error = errorDescarga || (!cargando && resultado.error)
 
   useEffect(() => {
-    const params = `?desde=${encodeURIComponent(haceDias(30))}&hasta=${encodeURIComponent(hoyLocal())}`
     let activo = true
-    Promise.all([
-      pedirApi(`/estadisticas/ocupacion${params}`),
-      pedirApi(`/estadisticas/por-dia${params}`),
-      pedirApi(`/estadisticas/aprobacion${params}`).catch((e) => e.estado === 403 ? null : Promise.reject(e)),
-      pedirApi(`/estadisticas/top${params}`).catch((e) => e.estado === 403 ? null : Promise.reject(e)),
-    ]).then(([ocupacion, porDia, aprobacion, top]) => {
-      if (activo) setDatos({ ocupacion, porDia, aprobacion, top })
-    }).catch((e) => {
-      if (activo) setError(e.message)
-    }).finally(() => {
-      if (activo) setCargando(false)
-    })
+    pedirEstadisticas(rango).then(
+      ([ocupacion, porDia, aprobacion, top]) => { if (activo) setResultado({ rango, datos: { ocupacion, porDia, aprobacion, top } }) },
+      (e) => { if (activo) setResultado({ rango, error: e.message }) },
+    )
     return () => { activo = false }
-  }, [])
+  }, [rango])
 
-  async function exportar() {
-    const params = `?desde=${encodeURIComponent(desde)}&hasta=${encodeURIComponent(hasta)}`
-    setError('')
+  function cambiar(nuevo) {
+    setErrorDescarga('')
+    setRango(nuevo)
+  }
+
+  function consultar(evento) {
+    evento.preventDefault()
+    const campos = new FormData(evento.currentTarget)
+    cambiar({ desde: campos.get('desde'), hasta: campos.get('hasta') })
+  }
+
+  async function exportar(extension) {
+    setErrorDescarga('')
     try {
-      const blob = await pedirApi(`/estadisticas/exportar.csv${params}`, { archivo: true })
+      const blob = await pedirApi(`/estadisticas/exportar.${extension}${consultaDe(rango)}`, { archivo: true })
       const url = URL.createObjectURL(blob)
       const enlace = document.createElement('a')
       enlace.href = url
-      enlace.download = 'estadisticas.csv'
+      enlace.download = `estadisticas_${rango.desde}_a_${rango.hasta}.${extension}`
       enlace.click()
       URL.revokeObjectURL(url)
     } catch (e) {
-      setError(e.message)
+      setErrorDescarga(e.message)
     }
   }
 
@@ -112,14 +96,20 @@ function Estadisticas() {
     <section className="estadisticas">
       <title>ReservaFESC · Estadísticas</title>
       <h1>Estadísticas</h1>
-      <form className="rango" onSubmit={(evento) => { evento.preventDefault(); void cargar() }}>
-        <label>Desde <input type="date" value={desde} onChange={(e) => setDesde(e.target.value)} /></label>
-        <label>Hasta <input type="date" value={hasta} onChange={(e) => setHasta(e.target.value)} /></label>
-        <button className="boton" type="submit" disabled={cargando}>{cargando ? 'Consultando...' : 'Consultar'}</button>
-        {usuario.rol === 'administrador' && (
-          <button className="boton secundario" type="button" onClick={() => void exportar()}>Descargar CSV</button>
-        )}
-      </form>
+      <FiltroFechas rango={rango} alCambiar={cambiar}>
+        <form className="rango" key={`${rango.desde} ${rango.hasta}`} onSubmit={consultar}>
+          <label>Desde <input type="date" name="desde" required defaultValue={rango.desde} /></label>
+          <label>Hasta <input type="date" name="hasta" required defaultValue={rango.hasta} /></label>
+          <button className="boton" type="submit" disabled={cargando}>{cargando ? 'Consultando...' : 'Consultar'}</button>
+          {usuario.rol === 'administrador' && (
+            <>
+              <button className="boton" type="button" disabled={cargando} onClick={() => void exportar('xlsx')}>Descargar Excel con gráficos</button>
+              <button className="boton secundario" type="button" disabled={cargando} onClick={() => void exportar('csv')}>CSV (solo datos)</button>
+            </>
+          )}
+        </form>
+      </FiltroFechas>
+      <h2>{textoRango(rango, hoy)}</h2>
       <MensajeError>{error}</MensajeError>
       {cargando && !datos.ocupacion && <p role="status">Cargando estadísticas...</p>}
 

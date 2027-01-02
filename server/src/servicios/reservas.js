@@ -1,10 +1,10 @@
 import { fijarAula } from "../datos/aulas.js";
 import { buscarBloqueo } from "../datos/bloqueos.js";
 import {
-  buscarCambios, buscarReserva, buscarReservasDe, buscarReservasPorEstado, contarPendientes, ESTADOS, FRANJAS, guardarDecision,
-  insertarReserva, marcarCancelada,
+  buscarCambios, buscarReserva, buscarReservasDe, buscarReservasPorEstado, contarCambiadas, contarPendientes, contarSolicitadas,
+  ESTADOS, FRANJAS, guardarDecision, insertarReserva, marcarCancelada,
 } from "../datos/reservas.js";
-import { enTransaccion } from "../datos/usuarios.js";
+import { enTransaccion, guardarVistas } from "../datos/usuarios.js";
 import { ErrorApi } from "../middleware/errores.js";
 import { esEnteroPositivo } from "./aulas.js";
 import { fechaValida, hoyEnColombia } from "./fechas.js";
@@ -15,15 +15,35 @@ const MAXIMO_PENDIENTES = 20;
 // La fecha se envía como AAAA-MM-DD, sin hora.
 const conFecha = (reserva) => ({ ...reserva, fecha: reserva.fecha.toISOString().slice(0, 10) });
 
-export async function misReservas(usuarioId) {
-  return (await buscarReservasDe(usuarioId)).map(({ cambios, ...reserva }) => ({
-    ...conFecha(reserva), motivo_cancelacion: cambios[0]?.motivo ?? null,
+// `nueva`: otra persona la cambió después de la última vez que se vio esta lista.
+export async function misReservas(usuario) {
+  return (await buscarReservasDe(usuario.id)).map(({ cambios, ...reserva }) => ({
+    ...conFecha(reserva),
+    motivo_cancelacion: cambios.find(({ motivo }) => motivo)?.motivo ?? null,
+    nueva: cambios.some(({ usuario_id, creado_en }) => usuario_id !== usuario.id && creado_en > usuario.mias_vistas_en),
   }));
 }
 
-export async function listarReservas(estado) {
+// `nueva`: está pendiente y llegó después de la última vez que este administrador vio las pendientes.
+export async function listarReservas(usuario, estado) {
   if (!ESTADOS.includes(estado)) throw new ErrorApi(400, "Indique un estado válido.");
-  return (await buscarReservasPorEstado(estado)).map(conFecha);
+  return (await buscarReservasPorEstado(estado)).map((reserva) => ({
+    ...conFecha(reserva), nueva: estado === "pendiente" && reserva.creado_en > usuario.pendientes_vistas_en,
+  }));
+}
+
+// Cuántas reservas sin ver tiene cada pantalla, para el punto del menú.
+export async function novedades(usuario) {
+  const [mias, pendientes] = await Promise.all([
+    contarCambiadas(usuario.id, usuario.mias_vistas_en),
+    usuario.rol === "administrador" ? contarSolicitadas(usuario.pendientes_vistas_en) : 0,
+  ]);
+  return { mias, pendientes };
+}
+
+export async function marcarVistas(usuario, lista) {
+  if (lista !== "mias" && lista !== "pendientes") throw new ErrorApi(400, "Indique una lista válida.");
+  return novedades(await guardarVistas(usuario.id, `${lista}_vistas_en`));
 }
 
 // HU-16. Del cambio más antiguo al más reciente.

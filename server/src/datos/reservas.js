@@ -36,15 +36,26 @@ export function buscarReservasDe(usuarioId) {
   return prisma.reservas.findMany({
     where: { usuario_id: usuarioId },
     // Un cambio con motivo es el que hizo un administrador por un bloqueo (HU-15).
-    select: { ...CAMPOS, aula: { select: { nombre: true } }, cambios: { where: { motivo: { not: null } }, select: { motivo: true } } },
+    select: { ...CAMPOS, aula: { select: { nombre: true } }, cambios: { select: { usuario_id: true, motivo: true, creado_en: true } } },
     orderBy: POR_FECHA,
   });
+}
+
+// Las de esa persona que otra cambió después de ese momento.
+export function contarCambiadas(usuarioId, desde) {
+  return prisma.reservas.count({
+    where: { usuario_id: usuarioId, cambios: { some: { usuario_id: { not: usuarioId }, creado_en: { gt: desde } } } },
+  });
+}
+
+export function contarSolicitadas(desde) {
+  return prisma.reservas.count({ where: { estado: "pendiente", creado_en: { gt: desde } } });
 }
 
 export function buscarReservasPorEstado(estado) {
   return prisma.reservas.findMany({
     where: { estado },
-    select: { ...CAMPOS, aula: { select: { nombre: true } }, usuario: { select: { nombre: true, correo: true } } },
+    select: { ...CAMPOS, creado_en: true, aula: { select: { nombre: true } }, usuario: { select: { nombre: true, correo: true } } },
     orderBy: POR_FECHA,
   });
 }

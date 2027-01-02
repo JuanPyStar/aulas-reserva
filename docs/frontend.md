@@ -19,6 +19,8 @@ client/
     ├── Diseno.jsx      Encabezado, menú y pie
     ├── Protegida.jsx   Guardia de sesión y rol
     ├── BotonTema.jsx   Botón de modo oscuro
+    ├── semanas.js      Semanas y rangos de fechas
+    ├── novedades.js    Reservas sin ver: resaltar y apagar el punto
     ├── confirmar.js    Pregunta de confirmación
     ├── api.js          Único punto que habla con el servidor
     ├── permisos.js     Menú y rol que abre cada pantalla
@@ -30,12 +32,12 @@ client/
 | Ruta | Pantalla | Quién la abre |
 |---|---|---|
 | `/ingresar` | Iniciar sesión | Cualquiera sin sesión (con sesión va a `/`) |
-| `/` | Aulas, con filtros | Estudiante, docente, administrador |
-| `/reservar` | Solicitar una reserva, con las franjas libres del aula | Estudiante, docente, administrador |
-| `/mis-reservas` | Mis reservas y cancelar | Estudiante, docente, administrador |
-| `/estadisticas` | Estadísticas (CSV solo administrador) | Docente, administrador |
-| `/admin/reservas` | Aprobar o rechazar | Administrador |
-| `/admin/historial` | Reservas por estado y sus cambios | Administrador |
+| `/` | Aulas, con filtros; si una no está disponible, el motivo | Estudiante, docente, administrador |
+| `/reservar` | Solicitar una reserva en cuatro pasos; `?aula=id` la trae escogida | Estudiante, docente, administrador |
+| `/mis-reservas` | Mis reservas por semana o fecha, y cancelar | Estudiante, docente, administrador |
+| `/estadisticas` | Estadísticas por semana o entre dos fechas (Excel y CSV solo administrador) | Docente, administrador |
+| `/admin/reservas` | Aprobar o rechazar, por semana o fecha | Administrador |
+| `/admin/historial` | Reservas por estado y fecha, y sus cambios | Administrador |
 | `/admin/aulas` | Crear, editar y desactivar aulas | Administrador |
 | `/admin/bloqueos` | Bloquear un aula por mantenimiento | Administrador |
 | `/usuarios` | Cambiar roles | Administrador |
@@ -52,7 +54,10 @@ Sin sesión, una ruta protegida redirige a `/ingresar`. Con un rol sin permiso m
 | `Protegida` | Deja pasar o redirige | Sesión y la ruta actual |
 | `MensajeError` | Único mensaje de error (`role="alert"`) | El texto como `children`; vacío no muestra nada |
 | `BotonTema` | Cambia entre claro y oscuro y recuerda la elección | Nada |
-| `FranjasLibres` | Las siete franjas de un aula en una fecha; solo deja escoger las libres | `aulaId` y `fecha` |
+| `FranjasLibres` | Las siete franjas de un aula en una fecha; solo deja escoger las libres | `aulaId`, `fecha`, `franja` y `alEscoger` |
+| `FiltroFechas` | Semana anterior, actual o siguiente, y una fecha. En Estadísticas, `children` cambia la fecha por «Desde» y «Hasta» | `rango`, `alCambiar`, `conTodas` y `children` |
+| `TarjetaReserva` | Una reserva en una lista, igual en las tres pantallas | `reserva`, `estado`, `nueva`, `abierta` y los botones como `children` |
+| `Icono` | Símbolo junto a un texto; los lectores de pantalla no lo leen | `nombre` |
 
 `confirmar(texto, accion)` abre un `<dialog>` del navegador y devuelve una promesa con `true` o `false`. El foco empieza en «Volver» y Escape cierra sin cambiar nada.
 
@@ -60,7 +65,9 @@ Las páginas no reciben props: piden sus datos a la API.
 
 ## Manejo del estado
 
-- **Sesión:** contexto de React. `useSesion()` entrega `{ usuario, salir, recargar }`; sin sesión, `usuario` es `null`.
+- **Sesión:** contexto de React. `useSesion()` entrega `{ usuario, salir, recargar, novedades, marcarVistas }`; sin sesión, `usuario` es `null`.
+- **Novedades:** `ProveedorSesion` pregunta cada minuto cuántas reservas hay sin ver, y el menú pone un punto en «Mis reservas» o «Reservas pendientes». Al abrir la pantalla se resaltan y el punto se apaga.
+- **Semana:** va de lunes a domingo, con la hora de Colombia. Las listas abren en la semana actual; debajo salen las próximas semanas y, de las anteriores, las pendientes sin decidir o las que cambiaron. El filtro se aplica en el navegador.
 - **Datos del servidor:** `useApi(ruta)` entrega `{ datos, error, cargando, recargar }` y cancela la petición al salir de la pantalla. `recargar()` vuelve a pedirlos, por ejemplo si otra persona cambió la reserva.
 - **Formularios, filtros y avisos:** `useState` en cada página. No hay store global.
 
@@ -103,7 +110,7 @@ Fuente: Inter, incluida en el proyecto con el paquete `@fontsource-variable/inte
 
 ### Estadísticas
 
-La pantalla va de lo general al detalle: tres cifras, una tabla de aulas por franja, las reservas por día y las dos listas de cinco. En la tabla, cada casilla muestra el número de reservas y el rojo sube con él; el tono se compara con la casilla más usada del rango, no con el 100 %. La ocupación general se calcula en el cliente: reservas aprobadas entre aulas × 7 franjas × días.
+Abre en la semana actual. La pantalla va de lo general al detalle: tres cifras, una tabla de aulas por franja, las reservas por día y las dos listas de cinco. En la tabla, cada casilla muestra el número de reservas y el rojo sube con él; el tono se compara con la casilla más usada del rango, no con el 100 %. La ocupación general se calcula en el cliente: reservas aprobadas entre aulas × 7 franjas × días.
 
 ## Accesibilidad y compatibilidad
 
@@ -119,6 +126,8 @@ La pantalla va de lo general al detalle: tres cifras, una tabla de aulas por fra
 El gráfico de reservas por día se oculta a los lectores de pantalla porque la tabla desplegable de abajo tiene los mismos datos. La tabla de ocupación se desplaza con el teclado cuando no cabe.
 
 Con el estilo nuevo se repitió axe-core (WCAG 2.0 y 2.1, A y AA) en todas las pantallas del menú y en el ingreso, con los tres roles, los dos temas, a 390 y 1280 px, en Chromium y Firefox (2027-01-02): sin errores ni desplazamiento lateral. El ingreso con Google se simuló, y en Firefox se usó la versión compilada (`npm run build`).
+
+Con las tarjetas, el filtro de fechas y el formulario nuevos se repitió axe-core (mismas reglas) a 390, 768 y 1280 px en los dos temas, solo en Chromium (2027-01-02): sin errores ni desplazamiento lateral.
 
 **Pendiente:** el recorrido con teclado de las pantallas distintas de «Reservar».
 

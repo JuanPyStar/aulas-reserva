@@ -159,6 +159,15 @@ nav a[aria-current="page"] {
   background: var(--color-error-fondo);
 }
 
+/* Hay algo sin ver en esa pantalla */
+.punto {
+  width: 0.625rem;
+  height: 0.625rem;
+  margin-left: 0.375rem;
+  background: var(--color-acento);
+  border-radius: 50%;
+}
+
 .sesion {
   display: flex;
   flex-wrap: wrap;
@@ -216,6 +225,12 @@ nav a[aria-current="page"] {
   pointer-events: none;
 }
 
+.boton[aria-pressed="true"] {
+  color: var(--color-acento);
+  background: var(--color-error-fondo);
+  border-color: var(--color-acento);
+}
+
 .boton.icono {
   width: 2.75rem;
   padding: 0;
@@ -247,6 +262,10 @@ nav a[aria-current="page"] {
 .error {
   color: var(--color-error);
   background: var(--color-error-fondo);
+}
+
+.exito a {
+  color: inherit;
 }
 
 /* El texto después de la barra deja el símbolo fuera de los lectores de pantalla */
@@ -344,6 +363,108 @@ dialog .acciones {
   margin: 0.5rem 0 0;
 }
 
+.dibujo {
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Tarjetas de aula y de reserva: nombre y estado arriba, datos con símbolo y botones al pie */
+.aula,
+.reserva {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.aula > p,
+.reserva > p {
+  margin: 0;
+}
+
+.aula > .boton,
+.reserva > .acciones {
+  margin-top: auto;
+}
+
+.aula.inactiva,
+.aula.bloqueada {
+  background: var(--color-fondo);
+}
+
+.reserva.nueva {
+  border-color: var(--color-acento);
+  box-shadow: inset 4px 0 0 var(--color-acento);
+}
+
+.reserva.abierta {
+  grid-column: 1 / -1;
+}
+
+.cabecera {
+  display: flex;
+  justify-content: space-between;
+  align-items: start;
+  gap: 0.5rem;
+}
+
+.cabecera .estado {
+  flex: none;
+}
+
+.cabecera h2,
+.cabecera h3,
+.datos li {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.cabecera .dibujo {
+  color: var(--color-acento);
+}
+
+.datos {
+  display: grid;
+  gap: 0.375rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.datos .dibujo {
+  margin-top: 0.125rem;
+  color: var(--color-texto-suave);
+}
+
+.etiqueta,
+.etiqueta a {
+  color: var(--color-acento);
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+.aviso {
+  padding: 0.5rem 0.75rem;
+  color: var(--color-aviso);
+  background: var(--color-aviso-fondo);
+  border-radius: var(--radio);
+  font-size: 0.875rem;
+}
+
+.reservas {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(19rem, 100%), 1fr));
+  gap: var(--espacio);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
 .aulas,
 .usuarios {
   display: grid;
@@ -388,6 +509,11 @@ select {
   font-weight: 400;
 }
 
+input::placeholder {
+  color: var(--color-texto-suave);
+  opacity: 1;
+}
+
 input[type="radio"] {
   accent-color: var(--color-primario);
 }
@@ -416,27 +542,129 @@ input[type="radio"] {
   margin-left: 0.5rem;
 }
 
-.franjas {
-  margin: 0 0 var(--espacio);
-  padding: 0;
-  border: 0;
+/* Reservar: los pasos y, al lado o debajo, el resumen */
+.solicitud {
+  display: grid;
+  gap: var(--espacio);
 }
 
-.franjas legend {
+.paso {
+  min-width: 0;
+  margin: 0 0 var(--espacio);
+}
+
+/* float deja el título dentro del borde de la tarjeta */
+.paso legend {
+  float: left;
+  width: 100%;
+  margin-bottom: 0.75rem;
   padding: 0;
+  font-size: 1.125rem;
   font-weight: 700;
 }
 
-.franja {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  min-height: 2.75rem;
-  border-bottom: 1px solid var(--color-borde);
+.paso legend + * {
+  clear: both;
 }
 
-.franja .estado {
-  margin-left: auto;
+.paso p {
+  margin: 0;
+}
+
+.paso > label {
+  display: block;
+  margin-bottom: 0.25rem;
+  font-weight: 700;
+}
+
+.paso > input {
+  width: 100%;
+}
+
+.paso p + .opciones {
+  margin-top: 0.75rem;
+}
+
+.opciones {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(11rem, 100%), 1fr));
+  gap: 0.75rem;
+}
+
+.opcion {
+  display: flex;
+  align-items: start;
+  gap: 0.625rem;
+  min-height: 2.75rem;
+  padding: 0.75rem;
+  border: 1px solid var(--color-campo);
+  border-radius: var(--radio);
+  cursor: pointer;
+}
+
+.opcion:hover {
+  background: var(--color-fondo);
+}
+
+.opcion:has(:checked) {
+  background: var(--color-error-fondo);
+  border-color: var(--color-acento);
+}
+
+.opcion:has(:disabled) {
+  color: var(--color-texto-suave);
+  background: var(--color-fondo);
+  border-color: var(--color-borde);
+  cursor: not-allowed;
+}
+
+.opcion > span {
+  display: grid;
+  justify-items: start;
+  gap: 0.25rem;
+}
+
+.opcion strong,
+.opcion small {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+}
+
+.opcion small .dibujo {
+  width: 1rem;
+  height: 1rem;
+}
+
+.resumen {
+  display: grid;
+  align-content: start;
+  gap: var(--espacio);
+}
+
+.resumen .nota {
+  margin: 0;
+}
+
+/* Semana o fecha que se está viendo */
+.periodo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: var(--espacio);
+  margin-block: var(--espacio);
+}
+
+.semanas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.periodo > label {
+  display: grid;
+  gap: 0.25rem;
+  font-weight: 700;
 }
 
 .filtros,
@@ -549,7 +777,6 @@ main:has(.ingreso) + footer {
 
 /* ===== 9. Estadísticas (HU-17 a HU-20) ===== */
 .estadisticas article,
-.estadisticas .rango,
 .cifras div {
   padding: calc(var(--espacio) * 1.25);
   background: var(--color-superficie);
@@ -558,7 +785,6 @@ main:has(.ingreso) + footer {
 }
 
 .estadisticas article,
-.estadisticas .rango,
 .cifras {
   margin: 0 0 var(--espacio);
 }
@@ -787,6 +1013,16 @@ summary {
 }
 
 @media (min-width: 1024px) {
+  .solicitud {
+    grid-template-columns: 1fr 20rem;
+  }
+
+  .resumen {
+    position: sticky;
+    top: var(--espacio);
+    align-self: start;
+  }
+
   .usuarios {
     grid-template-columns: 1fr 1fr;
     align-items: start;

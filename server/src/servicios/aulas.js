@@ -1,16 +1,23 @@
 import { buscarAula, buscarAulas, buscarPorNombre, guardarAula, insertarAula } from "../datos/aulas.js";
-import { buscarBloqueo } from "../datos/bloqueos.js";
+import { buscarBloqueo, buscarBloqueosDesde } from "../datos/bloqueos.js";
 import { buscarOcupadas, FRANJAS } from "../datos/reservas.js";
 import { ErrorApi } from "../middleware/errores.js";
-import { fechaValida } from "./fechas.js";
+import { fechaValida, hoyEnColombia, soloFecha } from "./fechas.js";
 
 const ENTERO_MAXIMO = 2147483647; // integer de PostgreSQL
 export const esEnteroPositivo = (valor) => Number.isInteger(valor) && valor > 0 && valor <= ENTERO_MAXIMO;
 const REPETIDO = "Ya existe un aula con ese nombre.";
 
-// Las reglas de las aulas van aquí. El listado muestra todas, también las inactivas.
-export function listarAulas() {
-  return buscarAulas();
+// Las reglas de las aulas van aquí. El listado muestra todas, también las inactivas,
+// con sus bloqueos actuales y próximos para que se sepa cuándo no están disponibles y por qué.
+export async function listarAulas() {
+  const [aulas, bloqueos] = await Promise.all([buscarAulas(), buscarBloqueosDesde(new Date(hoyEnColombia()))]);
+  return aulas.map((aula) => ({
+    ...aula,
+    bloqueos: bloqueos
+      .filter(({ aula_id }) => aula_id === aula.id)
+      .map(({ desde, hasta, motivo }) => ({ desde: soloFecha(desde), hasta: soloFecha(hasta), motivo })),
+  }));
 }
 
 // HU-10. Dice si cada franja está ocupada, pero no por quién.

@@ -110,6 +110,17 @@ describe.skipIf(!hayBase)("HU-15: bloqueos por mantenimiento", () => {
     expect(new Set((await franjas("2099-03-05")).map((f) => f.estado))).toEqual(new Set(["libre"]));
   });
 
+  test("el listado de aulas dice cuándo no está disponible y por qué", async () => {
+    await prisma.aulas.create({ data: { nombre: "B201", capacidad: 30, ubicacion: "Bloque B" } });
+    await bloquear();
+    const { body: pasado } = await bloquear();
+    await prisma.bloqueos.update({ where: { id: pasado.id }, data: { desde: new Date("2020-01-01"), hasta: new Date("2020-01-02") } });
+    const { body } = await estudiante.get("/api/aulas");
+    expect(body.map((a) => [a.nombre, a.bloqueos])).toEqual([
+      ["A103", [{ desde: "2099-03-02", hasta: "2099-03-04", motivo: "Pintura" }]], ["B201", []],
+    ]);
+  });
+
   test("al quitarlo se puede reservar otra vez", async () => {
     const { body } = await bloquear();
     expect((await admin.delete(`/api/bloqueos/${body.id}`)).status).toBe(204);

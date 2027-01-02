@@ -13,6 +13,11 @@ export function guardarIngreso(correo, nombre) {
   });
 }
 
+// campo: mias_vistas_en o pendientes_vistas_en.
+export function guardarVistas(id, campo) {
+  return prisma.usuarios.update({ where: { id }, data: { [campo]: new Date() } });
+}
+
 const CAMPOS = { id: true, correo: true, nombre: true, rol: true, activo: true };
 
 export function listarUsuarios() {

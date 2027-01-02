@@ -17,6 +17,8 @@ const PERMISOS = [
   ["Editar un aula", "patch", "/api/aulas/1", ["administrador"], 400],
   ["Solicitar una reserva", "post", "/api/reservas", ["estudiante", "docente", "administrador"], 400],
   ["Ver mis reservas", "get", "/api/reservas/mias", ["estudiante", "docente", "administrador"]],
+  ["Contar las reservas sin ver", "get", "/api/reservas/novedades", ["estudiante", "docente", "administrador"]],
+  ["Marcar una lista como vista", "patch", "/api/reservas/novedades", ["estudiante", "docente", "administrador"], 400],
   ["Cancelar una reserva", "patch", "/api/reservas/abc/cancelar", ["estudiante", "docente", "administrador"], 400],
   ["Ver las reservas pendientes", "get", "/api/reservas?estado=pendiente", ["administrador"]],
   ["Aprobar o rechazar una reserva", "patch", "/api/reservas/abc/decision", ["administrador"], 400],
@@ -34,6 +36,7 @@ const PERMISOS = [
   ["Ver la tasa de aprobación", "get", `/api/estadisticas/aprobacion${RANGO}`, ["administrador"]],
   ["Ver el top de uso", "get", `/api/estadisticas/top${RANGO}`, ["administrador"]],
   ["Exportar a CSV", "get", `/api/estadisticas/exportar.csv${RANGO}`, ["administrador"]],
+  ["Exportar a Excel", "get", `/api/estadisticas/exportar.xlsx${RANGO}`, ["administrador"]],
 ];
 
 beforeEach(() => {

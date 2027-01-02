@@ -16,6 +16,13 @@ export function textoFecha(fecha) {
   return formato.format(new Date(fecha))
 }
 
+const formatoDia = new Intl.DateTimeFormat('es-CO', { dateStyle: 'full', timeZone: 'UTC' })
+
+// Con el día de la semana.
+export function textoDia(fecha) {
+  return formatoDia.format(new Date(fecha))
+}
+
 export function textoCuando(fecha, franja) {
   return `${textoFecha(fecha)} · ${FRANJAS[franja]}`
 }
