@@ -407,6 +407,16 @@ Se copian de `server/.env.example` a `server/.env`, que no se sube al repositori
 
 La URI usa el puerto 5173, el del cliente, porque Vite pasa `/api` y `/auth` al servidor. Así el navegador ve una sola dirección.
 
+### Publicar en la nube
+
+`render.yaml` describe el servicio: Render compila el cliente, aplica las migraciones, carga los datos de prueba si la base está vacía y arranca Express. Express entrega `client/dist` y la API desde la misma dirección.
+
+1. En Neon, crear un proyecto con PostgreSQL 16 o superior y copiar la conexión directa, sin *pooling*: el servidor fija la zona horaria al conectarse y el *pooler* puede rechazarlo.
+2. En Render, **New > Blueprint**, escoger este repositorio y llenar `DATABASE_URL`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` y `ADMIN_CORREO`.
+3. En Google Cloud, agregar la URI `https://<dirección de Render>/auth/google/callback` al cliente OAuth, sin quitar la de `localhost`.
+
+Cada cambio en `main` se publica solo. En el plan gratuito el servicio se duerme tras 15 minutos sin visitas y la primera visita tarda cerca de un minuto.
+
 ## Pruebas
 
 `npm test`, dentro de `server/`. Las que necesitan base de datos se omiten si falta `DATABASE_URL_PRUEBAS`.

@@ -14,7 +14,7 @@ La usan tres roles:
 | Docente | Lo mismo, y además ve la ocupación y las reservas por día |
 | Administrador | Todo lo anterior, decide las solicitudes, administra aulas y roles, y ve todas las estadísticas |
 
-**Queda fuera:** pagos, notificaciones, aplicación móvil nativa, varias sedes y reservas de algo que no sea un aula. Tampoco está publicada en la nube: se ejecuta en un computador con los pasos del `README.md`.
+**Queda fuera:** pagos, notificaciones, aplicación móvil nativa, varias sedes y reservas de algo que no sea un aula. Se ejecuta en un computador con los pasos del `README.md`; publicarla en la nube es opcional (`backend.md`).
 
 ## Requisitos
 
@@ -230,7 +230,6 @@ Las pantallas se revisaron a mano en el navegador; no hay pruebas automáticas d
 | No hay avisos por correo cuando se decide una reserva | Es ajeno al alcance; «Mis reservas» muestra un punto y resalta el cambio |
 | Las listas de reservas llegan completas y se filtran por fecha en el navegador | Pedir solo el rango al servidor cuando haya miles |
 | `server/package.json` fija `effect` y `mysql2` en `overrides`, porque `prisma` 7.10.1 trae versiones con avisos de `npm audit` | Quitar esas dos líneas cuando Prisma las actualice |
-| No hay guía para publicarlo en un servidor | Servir `client/dist` y la API desde una misma dirección con HTTPS |
 
 ## Documentación de la API
 

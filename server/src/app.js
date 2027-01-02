@@ -1,3 +1,5 @@
+import { existsSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import express from "express";
 import { registrarPeticion } from "./middleware/registro.js";
 import { manejarErrores, rutaNoEncontrada } from "./middleware/errores.js";
@@ -15,6 +17,12 @@ import openapi from "./rutas/openapi.js";
 
 const app = express();
 app.disable("x-powered-by");
+// En la nube, HTTPS termina en el proxy: sin esto la cookie de sesión no saldría Secure.
+app.set("trust proxy", 1);
+
+// El cliente compilado. En desarrollo lo sirve Vite.
+const cliente = fileURLToPath(new URL("../../client/dist", import.meta.url));
+const hayCliente = existsSync(cliente);
 
 app.use(registrarPeticion);
 app.use((req, res, next) => {
@@ -31,6 +39,8 @@ app.use(express.json({ reviver: sinCaracterNulo }));
 
 // Cada módulo agrega aquí su archivo de rutas.
 app.use("/api/salud", salud);
+// Antes de la sesión: un archivo no necesita consultar la base.
+if (hayCliente) app.use(express.static(cliente));
 
 // Desde aquí, req.usuario es quien tiene la sesión abierta, si la hay.
 app.use(sesion, cargarUsuario);
@@ -42,6 +52,11 @@ app.use("/api/reservas", reservas);
 app.use("/api/bloqueos", bloqueos);
 app.use("/api/estadisticas", estadisticas);
 app.use("/api/docs", openapi);
+
+// Las demás direcciones son pantallas de React Router, como /mis-reservas.
+if (hayCliente) {
+  app.get(/^\/(?!api\/|auth\/|assets\/)/, (req, res) => res.sendFile("index.html", { root: cliente }));
+}
 
 // Siempre al final: lo que no respondió ninguna ruta y los errores.
 app.use(rutaNoEncontrada);
