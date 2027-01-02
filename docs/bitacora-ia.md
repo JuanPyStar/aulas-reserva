@@ -73,7 +73,7 @@ Copia este bloque, pégalo debajo de tu nombre y llénalo:
 - **Qué pregunté:** que hiciera la HU-06 (#90): filtrar las aulas por nombre y capacidad mínima.
 - **Qué respondió (resumen):** agregó los dos filtros, el contador y el mensaje sin resultados, con pruebas de la función de filtrado.
 - **Qué verifiqué o corregí:** la IA corrió lint, build y las pruebas, y probó los filtros en el navegador a 375 px. (pendiente: mi revisión en local)
-- **Qué aprendí:** (pendiente: lo escribo)
+- **Qué aprendí:** los filtros se aplican en el navegador sobre las aulas que ya llegaron de la API, así no se pide nada al servidor en cada letra. Separar `filtrarAulas` de la pantalla permite probarla sola y usarla también en Reservar.
 
 ### 2026-12-29 · Claude Code · Semáforo: Verde
 - **Qué pregunté:** que hiciera la HU-11 (#91): crear, editar y desactivar aulas.
@@ -91,7 +91,7 @@ Copia este bloque, pégalo debajo de tu nombre y llénalo:
 - **Qué pregunté:** que escribiera mi documento de frontend (#106).
 - **Qué respondió (resumen):** creó `docs/frontend.md` a partir del código del cliente.
 - **Qué verifiqué o corregí:** la IA contrastó el documento con `App.jsx`, `permisos.js`, `api.js` y los estilos. (pendiente: mi revisión)
-- **Qué aprendí:** (pendiente: lo escribo)
+- **Qué aprendí:** ocultar una pantalla según el rol solo orienta al usuario; quien protege los datos es el servidor, que repite la comprobación en cada petición. Tener las llamadas en `api.js` y los permisos en `permisos.js` facilita explicarlo y cambiarlo.
 
 ### 2026-12-30 · Claude Code · Semáforo: Verde
 - **Qué pregunté:** que hiciera la HU-23 (#101): mensajes de error claros.
@@ -103,7 +103,7 @@ Copia este bloque, pégalo debajo de tu nombre y llénalo:
 - **Qué pregunté:** que revisara los PR pendientes (#136 a #146), los aprobara y fusionara, y abriera el PR de la retrospectiva (#147).
 - **Qué respondió (resumen):** revisó que no tuvieran conflictos y que pasaran pruebas, lint y build; recomendó fusionarlos en orden, los aprobó y fusionó con mi cuenta y creó el #147.
 - **Qué verifiqué o corregí:** la IA confirmó que el CI de `main` quedó en verde. (pendiente: mi revisión en local)
-- **Qué aprendí:** (pendiente: lo escribo)
+- **Qué aprendí:** que el CI quede en verde no reemplaza mi propia revisión. Antes de fusionar varios PR hay que ver que no tengan conflictos y en qué orden van, y dejar dicho qué quedó sin probar.
 
 ## Jostin Medina
 
