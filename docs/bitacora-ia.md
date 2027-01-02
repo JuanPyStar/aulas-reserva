@@ -207,12 +207,6 @@ Copia este bloque, pégalo debajo de tu nombre y llénalo:
 
 ### Laboratorio 5 (Día 5: React, publicación y cierre del Sprint 1)
 
-#### 2026-12-18 · Claude Code · Semáforo: Verde
-- **Qué pregunté:** que hiciera mi rol del laboratorio (#65): activar GitHub Pages, agregar «Sitio publicado:» al README y crear mi práctica de React en `react/juan`.
-- **Qué respondió (resumen):** activó Pages desde `main` y la raíz, probó las tres páginas publicadas y escribió `datos.js`, `TarjetaAula.jsx` y el buscador con `useState` en `App.jsx`. Lo probó con «b2», «1» y «zzz» y a 375 px.
-- **Qué verifiqué o corregí:** abrí la dirección pública y revisé que las tres páginas cargaran con estilos. Antes del commit revisé con `git status` que no subieran `node_modules` ni `dist`. Subí las capturas al PR #70 a mano. Jostin lo aprobó y lo fusionó.
-- **Qué aprendí:** una prop es el dato que el padre le pasa al hijo (`App` le pasa cada `aula` a `TarjetaAula`), y `key` le dice a React qué tarjeta es cuál cuando la lista cambia al filtrar.
-
 #### 2026-12-18 · Claude Code · Semáforo: Amarillo
 - **Qué pregunté:** que me ayudara a revisar algunos PRs antes de aprobarlos, y que revisara el sitio publicado para el cierre del Sprint (#69).
 - **Qué respondió (resumen):** probó cada carpeta de React con `npm ci`, `oxlint` y `vite build`, repitió las búsquedas de la guía y comparó los documentos con el código de `main`. En el sitio dijo que `favicon.ico` daba 404 y abrió el PR #75 para agregarlo.
@@ -221,128 +215,81 @@ Copia este bloque, pégalo debajo de tu nombre y llénalo:
 
 ### Proyecto final
 
-#### 2026-12-28 · Claude Code · Semáforo: Verde
-- **Qué pregunté:** que desarrollara mis tareas #84 y #85: ingreso con Google y solo cuentas institucionales.
-- **Qué respondió (resumen):** escribió el flujo con `state`, la sesión en PostgreSQL, `GET /api/yo`, la pantalla de ingreso, las pruebas y `docs/backend.md`.
-- **Qué verifiqué o corregí:** la IA ejecutó las pruebas en un PostgreSQL temporal con Google simulado. (pendiente: ingreso real con una cuenta `@fesc.edu.co`, lo hace Juan David)
-- **Qué aprendí:** (pendiente: lo escribe Juan David)
-
-#### 2026-12-28 · Claude Code · Semáforo: Verde
-- **Qué pregunté:** que desarrollara mis tareas #86 y #87: cerrar sesión, menú y permisos por rol.
-- **Qué respondió (resumen):** agregó `POST /auth/salir`, el proveedor de sesión y las rutas protegidas en React, el menú por rol y una prueba que recorre la tabla de permisos.
-- **Qué verifiqué o corregí:** la IA probó los tres roles contra un PostgreSQL temporal. (pendiente: mi revisión en local)
-- **Qué aprendí:** (pendiente: lo escribe Juan David)
-
-#### 2026-12-28 · Claude Code · Semáforo: Verde
-- **Qué pregunté:** que desarrollara mi tarea #88: usuarios y cambio de rol.
-- **Qué respondió (resumen):** agregó la lista de usuarios, el cambio de rol con RN-08 dentro de una transacción, la pantalla y las pruebas.
-- **Qué verifiqué o corregí:** la IA probó diez veces seguidas dos cambios simultáneos en un PostgreSQL temporal: siempre quedó un administrador. (pendiente: mi revisión en local)
-- **Qué aprendí:** (pendiente: lo escribe Juan David)
-
 #### 2026-12-31 · Claude Code · Semáforo: Verde
 - **Qué pregunté:** que revisara el PR #135 y que corrigiera el error de zona horaria que encontró al probarlo.
 - **Qué respondió (resumen):** la conexión de Prisma ahora pide `TimeZone=UTC`. Agregó una prueba y, en `docs/base-de-datos.md`, cómo corregir las horas ya guardadas.
 - **Qué verifiqué o corregí:** la IA ejecutó las pruebas en PostgreSQL temporales en UTC y en hora de Colombia, y comparó las estadísticas con las consultas del documento. (pendiente: mi revisión en local)
-- **Qué aprendí:** (pendiente: lo escribe Juan David)
+- **Qué aprendí:** una hora sin zona se interpreta según la configuración de PostgreSQL. En hora de Colombia, las reservas quedaban guardadas 5 horas tarde.
 
 #### 2026-12-31 · Claude Code · Semáforo: Verde
 - **Qué pregunté:** que completara `docs/backend.md` (#105), que estaba asignada a Manuel.
 - **Qué respondió (resumen):** agregó las estadísticas con ejemplos, los códigos de error, cómo ejecutar el servidor y la excepción de `estadisticas.js` a las capas.
 - **Qué verifiqué o corregí:** la IA levantó el servidor con los datos de prueba y copió los ejemplos de sus respuestas. (pendiente: mi revisión en local)
-- **Qué aprendí:** (pendiente: lo escribe Juan David)
+- **Qué aprendí:** los ejemplos de una API se copian de respuestas reales. Si se escriben de memoria, pueden no coincidir con lo que devuelve el servidor.
 
 #### 2026-12-31 · Claude Code · Semáforo: Verde
 - **Qué pregunté:** que completara `docs/ingenieria.md` y el README (#107).
 - **Qué respondió (resumen):** organizó las decisiones que ya estaban anotadas, agregó alcance, historias, arquitectura, seguridad, pruebas y limitaciones, y reescribió la instalación del README.
 - **Qué verifiqué o corregí:** la IA siguió el README en una copia nueva, midió los tiempos de respuesta, buscó claves en el historial y ejecutó las pruebas. (pendiente: mi revisión en local)
-- **Qué aprendí:** (pendiente: lo escribe Juan David)
-
-#### 2026-12-31 · Claude Code · Semáforo: Verde
-- **Qué pregunté:** que hiciera la HU-10 (#109), que estaba asignada a Manuel: ver qué franjas están libres.
-- **Qué respondió (resumen):** agregó `GET /api/aulas/:id/franjas` por capas y, en el formulario de reserva, las siete franjas con su estado en lugar de la lista desplegable.
-- **Qué verifiqué o corregí:** la IA ejecutó las pruebas con PostgreSQL 16 y probó el formulario en el navegador. (pendiente: mi revisión en local)
-- **Qué aprendí:** (pendiente: lo escribe Juan David)
-
-#### 2026-12-31 · Claude Code · Semáforo: Verde
-- **Qué pregunté:** que hiciera la HU-15 (#110), que estaba asignada a James: bloquear un aula por mantenimiento.
-- **Qué respondió (resumen):** agregó la tabla `bloqueos`, tres rutas para el administrador, la pantalla «Bloqueos» y la comprobación al reservar.
-- **Qué verifiqué o corregí:** la IA ejecutó las pruebas con PostgreSQL 16, entre ellas una reserva y un bloqueo simultáneos, y probó la pantalla en el navegador. (pendiente: mi revisión en local)
-- **Qué aprendí:** (pendiente: lo escribe Juan David)
+- **Qué aprendí:** las instrucciones de instalación se prueban en una copia nueva del repositorio. En mi computador ya están el `.env` y la base de datos, y no se nota si falta un paso.
 
 #### 2026-12-31 · Claude Code · Semáforo: Verde
 - **Qué pregunté:** que hiciera la HU-16 (#111): ver el historial de cambios de una reserva.
 - **Qué respondió (resumen):** agregó la tabla `cambios_reserva`, que se escribe en la misma transacción que cada cambio, la ruta para consultarla y la pantalla «Historial».
 - **Qué verifiqué o corregí:** la IA ejecutó las pruebas con PostgreSQL 16, comprobó la migración sobre reservas que ya existían y probó la pantalla en el navegador. (pendiente: mi revisión en local)
-- **Qué aprendí:** (pendiente: lo escribe Juan David)
+- **Qué aprendí:** en una transacción se guarda todo o no se guarda nada. Por eso una reserva no puede cambiar de estado sin que quede escrito en el historial.
 
 #### 2026-12-31 · Claude Code · Semáforo: Verde
 - **Qué pregunté:** que corrigiera el límite de la HU-15: un bloqueo solo listaba las reservas afectadas.
 - **Qué respondió (resumen):** agregó un botón para cancelarlas juntas, con el motivo en el historial y en «Mis reservas».
 - **Qué verifiqué o corregí:** la IA ejecutó las pruebas con PostgreSQL 16 y probó el recorrido en el navegador. (pendiente: mi revisión en local)
-- **Qué aprendí:** (pendiente: lo escribe Juan David)
+- **Qué aprendí:** cancelar las reservas afectadas es un paso aparte del bloqueo, para que el administrador vea primero a quién afecta. El motivo queda guardado y la persona lo lee en «Mis reservas».
 
 #### 2026-12-31 · Claude Code · Semáforo: Verde
 - **Qué pregunté:** que corrigiera tres limitaciones anotadas en `docs/ingenieria.md`.
 - **Qué respondió (resumen):** una reserva de un día que ya pasó no se puede aprobar, un texto con el carácter nulo responde 400 y `_` ya no es comodín en los nombres de aula.
 - **Qué verifiqué o corregí:** la IA escribió una prueba para cada caso y comprobó que fallan con el código anterior. (pendiente: mi revisión en local)
-- **Qué aprendí:** (pendiente: lo escribe Juan David)
+- **Qué aprendí:** en una búsqueda `LIKE` de SQL, `_` vale por cualquier carácter. También que una prueba de un error sirve si falla con el código viejo y pasa con el nuevo.
 
 #### 2026-12-31 · Claude Code · Semáforo: Verde
 - **Qué pregunté:** que separara `rutas/estadisticas.js` en capas, como el resto del servidor (RNF-08).
 - **Qué respondió (resumen):** movió las consultas a `datos/`, las cuentas a `servicios/` y las respuestas a `controladores/`, sin cambiar lo que responde la API.
 - **Qué verifiqué o corregí:** la IA comparó las cinco respuestas antes y después con los mismos datos: son iguales. Las pruebas no se modificaron. (pendiente: mi revisión en local)
-- **Qué aprendí:** (pendiente: lo escribe Juan David)
+- **Qué aprendí:** en `datos/` van las consultas, en `servicios/` las cuentas y en `controladores/` las respuestas. Si al reorganizar el código no se tocan las pruebas y siguen pasando, hay menos riesgo de haber cambiado algo.
 
 #### 2026-12-31 · Claude Code · Semáforo: Verde
 - **Qué pregunté:** que verificara el proyecto contra los laboratorios y la especificación final, con las guías de ECC.
 - **Qué respondió (resumen):** revisó requisitos, permisos, dependencias y accesibilidad. Encontró que las estadísticas aceptaban un rango de 9999 años (5,5 s de respuesta) que dos botones tenían un nombre accesible distinto de su texto y que el gráfico de ocupación no se podía desplazar con el teclado. Corrigió los tres y agregó al README la línea del sitio publicado.
 - **Qué verifiqué o corregí:** la IA corrió las pruebas del servidor y del cliente, 49 comprobaciones contra la API y axe-core en las pantallas con los tres roles. (pendiente: mi revisión en local)
-- **Qué aprendí:** (pendiente: lo escribe Juan David)
+- **Qué aprendí:** el servidor debe limitar lo que recibe aunque la pantalla no deje pedirlo. Las estadísticas ahora aceptan máximo 366 días.
 
 #### 2026-12-31 · Claude Code · Semáforo: Verde
 - **Qué pregunté:** que revisara un error al ingresar con Google en local.
 - **Qué respondió (resumen):** encontró que `node --watch` reiniciaba el servidor en pleno ingreso: en Windows, leer `node_modules` cambia la fecha de acceso y Node lo toma por una edición. Quitó `--watch` de `npm run dev`.
 - **Qué verifiqué o corregí:** la IA reprodujo el corte con archivos de fecha de acceso antigua y comprobó que sin `--watch` no ocurre. (pendiente: mi revisión en local)
-- **Qué aprendí:** (pendiente: lo escribe Juan David)
+- **Qué aprendí:** al ingresar, el navegador sale a Google y vuelve al servidor local. Si el servidor se reinicia en ese momento, el ingreso falla. Sin `--watch` tengo que pararlo y volver a ejecutarlo cuando cambio el código.
 
-#### 2026-12-31 · Claude Code · Semáforo: Verde
-- **Qué pregunté:** que probara cada pantalla, botón y fallo en mi navegador, con la guía `browser-qa` de ECC.
-- **Qué respondió (resumen):** recorrió la aplicación local en Brave con los tres roles, sin servidor y con la sesión vencida. Corrigió cinco detalles de la interfaz: Estadísticas no avisaba que estaba cargando, dejaba las cifras anteriores tras un error y mostraba códigos en vez de horas; el aviso de cierre fallido no se quitaba, y una capacidad enorme daba un mensaje confuso.
-- **Qué verifiqué o corregí:** la IA repitió cada caso corregido salvo el límite de capacidad, comprobó los datos en la base y borró los de prueba. (pendiente: mi revisión en local)
-- **Qué aprendí:** (pendiente: lo escribe Juan David)
-
-#### 2026-12-28 · Claude Code · Semáforo: Amarillo
-- **Qué pregunté:** que hiciera la HU-05 (#89): `GET /api/aulas` por capas y la pantalla de tarjetas.
-- **Qué respondió (resumen):** escribió primero la prueba, luego las cuatro capas, la documentación OpenAPI y la pantalla con mensajes de carga, error y lista vacía. La probó en el navegador con los datos de la semilla y una sesión simulada, porque el ingreso aún no está en `main`.
-- **Qué verifiqué o corregí:** pedí el commit y el PR solo a mi nombre. Inicié sesión en GitHub para que la captura quedara en el PR #122 y revisé con la IA qué faltaba: pasan `server`, `client` y SonarCloud; falta la aprobación de un compañero.
-- **Qué aprendí:** una petición pasa por ruta, controlador, servicio y datos, y cada capa hace una sola cosa. El 401 lo pone `exigirSesion` antes de tocar la base. El campo `libre` no sirve, porque que un aula esté ocupada depende de la fecha y la franja.
-
-#### 2026-12-29 · Claude Code · Semáforo: Verde
-- **Qué pregunté:** que hiciera la HU-06 (#90): filtrar las aulas por nombre y capacidad mínima.
-- **Qué respondió (resumen):** agregó los dos filtros, el contador y el mensaje sin resultados, con pruebas de la función de filtrado.
-- **Qué verifiqué o corregí:** la IA corrió lint, build y las pruebas, y probó los filtros en el navegador a 375 px. (pendiente: mi revisión en local)
-- **Qué aprendí:** (pendiente: lo escribo)
 
 #### 2026-12-29 · Claude Code · Semáforo: Verde
 - **Qué pregunté:** que hiciera la HU-11 (#91): crear, editar y desactivar aulas.
 - **Qué respondió (resumen):** agregó `POST` y `PATCH` solo para el administrador, la pantalla de administración y pruebas de permisos, validación y nombre repetido.
 - **Qué verifiqué o corregí:** la IA corrió las pruebas en un PostgreSQL desechable y probó la pantalla en el navegador. (pendiente: mi revisión en local)
-- **Qué aprendí:** (pendiente: lo escribo)
+- **Qué aprendí:** un aula se desactiva en lugar de borrarse, porque sus reservas anteriores la necesitan. `POST` crea un aula y `PATCH` cambia una que ya existe.
 
 #### 2026-12-30 · Claude Code · Semáforo: Verde
 - **Qué pregunté:** que hiciera la HU-23 (#101): mensajes de error claros.
 - **Qué respondió (resumen):** agregó el componente `MensajeError`, los textos de error y el aviso de sesión vencida.
 - **Qué verifiqué o corregí:** la IA corrió lint, build y las pruebas, y probó en el navegador el servidor apagado y la sesión vencida. (pendiente: mi revisión en local)
-- **Qué aprendí:** (pendiente: lo escribo)
+- **Qué aprendí:** `fetch` no falla cuando el servidor responde 400 o 500, hay que mirar `respuesta.ok`. Solo falla cuando no logra conectarse, y por eso son dos mensajes distintos.
 
 #### 2026-12-30 · Claude Code · Semáforo: Verde
 - **Qué pregunté:** que hiciera la HU-22 (#102): uso desde el celular y accesibilidad.
 - **Qué respondió (resumen):** ajustó el gráfico de estadísticas a 390 px, agregó foco visible y botones de 44 px, y cambió el rol de usuario para que se guarde con un botón.
 - **Qué verifiqué o corregí:** la IA corrió lint, build y las pruebas del cliente, y revisó en el navegador que las pantallas no se desplacen de lado a 390, 768 y 1280 px. (pendiente: Firefox y mi revisión en local)
-- **Qué aprendí:** (pendiente: lo escribo)
+- **Qué aprendí:** una lista que guarda apenas cambia es peligrosa con el teclado, porque al moverse con las flechas se puede cambiar un rol sin querer. Con un botón se confirma primero.
 
-#### 2026-12-30 · Claude Code · Semáforo: Verde
-- **Qué pregunté:** que escribiera mi documento de frontend (#106).
-- **Qué respondió (resumen):** creó `docs/frontend.md` a partir del código del cliente.
-- **Qué verifiqué o corregí:** la IA contrastó el documento con `App.jsx`, `permisos.js`, `api.js` y los estilos. (pendiente: mi revisión)
-- **Qué aprendí:** (pendiente: lo escribo)
+#### 2027-01-02 · Claude Code · Semáforo: Amarillo
+- **Qué pregunté:** que revisara el PR #147 (retrospectiva del Sprint 1) y me ayudara con el texto en inglés para aprobarlo.
+- **Qué respondió (resumen):** lo comparó con la tarea #68 y con el historial. Encontró una frase inexacta: decía que nadie comentó en las tareas #53 a #56, y la #54 sí tiene un comentario.
+- **Qué verifiqué o corregí:** aprobé el PR con esa observación y se fusionó con mi cuenta. La frase se corrigió después, en el PR #148.
+- **Qué aprendí:** `Refs #68` solo enlaza la tarea. Para que se cierre al fusionar hay que escribir `Closes #68`.
