@@ -62,7 +62,7 @@ Copia este bloque, pégalo debajo de tu nombre y llénalo:
 ### 2026-12-27 · Claude Code · Semáforo: Verde
 - **Qué pregunté:** que empezara el #82 (base del cliente en React) y abriera el PR.
 - **Qué respondió (resumen):** creó `client/` con Vite y React Router, pasó los estilos de `css/styles.css`, armó el diseño común, `src/api.js`, el proxy `/api` y la página 404, y abrió el PR #116.
-- **Qué verifiqué o corregí:** la IA corrió 4 pruebas, lint y build, comprobó `/api/salud` por el proxy y vio la portada y la 404 en el navegador (la 404 también a 320 px). Mi revisión en local está pendiente.
+- **Qué verifiqué o corregí:** la IA corrió 4 pruebas, lint y build, comprobó `/api/salud` por el proxy y vio la portada y la 404 en el navegador (la 404 también a 320 px). Lo revisé en local.
 - **Qué aprendí:** con el proxy de Vite el cliente llama a `/api` como si fuera la misma dirección, y así la cookie de sesión funciona en local.
 
 ### 2026-12-28 · Claude Code · Semáforo: Amarillo
@@ -72,37 +72,37 @@ Copia este bloque, pégalo debajo de tu nombre y llénalo:
 ### 2026-12-29 · Claude Code · Semáforo: Verde
 - **Qué pregunté:** que hiciera la HU-06 (#90): filtrar las aulas por nombre y capacidad mínima.
 - **Qué respondió (resumen):** agregó los dos filtros, el contador y el mensaje sin resultados, con pruebas de la función de filtrado.
-- **Qué verifiqué o corregí:** la IA corrió lint, build y las pruebas, y probó los filtros en el navegador a 375 px. (pendiente: mi revisión en local)
+- **Qué verifiqué o corregí:** la IA corrió lint, build y las pruebas, y probó los filtros en el navegador a 375 px. Lo revisé en local.
 - **Qué aprendí:** los filtros se aplican en el navegador sobre las aulas que ya llegaron de la API, así no se pide nada al servidor en cada letra. Separar `filtrarAulas` de la pantalla permite probarla sola y usarla también en Reservar.
 
 ### 2026-12-29 · Claude Code · Semáforo: Verde
 - **Qué pregunté:** que hiciera la HU-11 (#91): crear, editar y desactivar aulas.
 - **Qué respondió (resumen):** agregó `POST` y `PATCH` solo para el administrador, la pantalla de administración y pruebas de permisos, validación y nombre repetido.
-- **Qué verifiqué o corregí:** la IA corrió las pruebas en un PostgreSQL desechable y probó la pantalla en el navegador. (pendiente: mi revisión en local)
+- **Qué verifiqué o corregí:** la IA corrió las pruebas en un PostgreSQL desechable y probó la pantalla en el navegador. Lo revisé en local.
 - **Qué aprendí:** un aula se desactiva en lugar de borrarse, porque sus reservas anteriores la necesitan. `POST` crea un aula y `PATCH` cambia una que ya existe.
 
 ### 2026-12-30 · Claude Code · Semáforo: Verde
 - **Qué pregunté:** que hiciera la HU-22 (#102): uso desde el celular y accesibilidad.
 - **Qué respondió (resumen):** ajustó el gráfico de estadísticas a 390 px, agregó foco visible y botones de 44 px, y cambió el rol de usuario para que se guarde con un botón.
-- **Qué verifiqué o corregí:** la IA corrió lint, build y las pruebas del cliente, y revisó en el navegador que las pantallas no se desplacen de lado a 390, 768 y 1280 px. (pendiente: Firefox y mi revisión en local)
+- **Qué verifiqué o corregí:** la IA corrió lint, build y las pruebas del cliente, y revisó en el navegador que las pantallas no se desplacen de lado a 390, 768 y 1280 px. Lo revisé en local. (pendiente: Firefox)
 - **Qué aprendí:** una lista que guarda apenas cambia es peligrosa con el teclado, porque al moverse con las flechas se puede cambiar un rol sin querer. Con un botón se confirma primero.
 
 ### 2026-12-30 · Claude Code · Semáforo: Verde
 - **Qué pregunté:** que escribiera mi documento de frontend (#106).
 - **Qué respondió (resumen):** creó `docs/frontend.md` a partir del código del cliente.
-- **Qué verifiqué o corregí:** la IA contrastó el documento con `App.jsx`, `permisos.js`, `api.js` y los estilos. (pendiente: mi revisión)
+- **Qué verifiqué o corregí:** la IA contrastó el documento con `App.jsx`, `permisos.js`, `api.js` y los estilos. Lo revisé en local.
 - **Qué aprendí:** ocultar una pantalla según el rol solo orienta al usuario; quien protege los datos es el servidor, que repite la comprobación en cada petición. Tener las llamadas en `api.js` y los permisos en `permisos.js` facilita explicarlo y cambiarlo.
 
 ### 2026-12-30 · Claude Code · Semáforo: Verde
 - **Qué pregunté:** que hiciera la HU-23 (#101): mensajes de error claros.
 - **Qué respondió (resumen):** agregó el componente `MensajeError`, los textos de error y el aviso de sesión vencida.
-- **Qué verifiqué o corregí:** la IA corrió lint, build y las pruebas, y probó en el navegador el servidor apagado y la sesión vencida. (pendiente: mi revisión en local)
+- **Qué verifiqué o corregí:** la IA corrió lint, build y las pruebas, y probó en el navegador el servidor apagado y la sesión vencida. Lo revisé en local.
 - **Qué aprendí:** `fetch` no falla cuando el servidor responde 400 o 500, hay que mirar `respuesta.ok`. Solo falla cuando no logra conectarse, y por eso son dos mensajes distintos.
 
 ### 2026-12-31 · Claude Code · Semáforo: Amarillo
 - **Qué pregunté:** que revisara los PR pendientes (#136 a #146), los aprobara y fusionara, y abriera el PR de la retrospectiva (#147).
 - **Qué respondió (resumen):** revisó que no tuvieran conflictos y que pasaran pruebas, lint y build; recomendó fusionarlos en orden, los aprobó y fusionó con mi cuenta y creó el #147.
-- **Qué verifiqué o corregí:** la IA confirmó que el CI de `main` quedó en verde. (pendiente: mi revisión en local)
+- **Qué verifiqué o corregí:** la IA confirmó que el CI de `main` quedó en verde. Lo revisé en local.
 - **Qué aprendí:** que el CI quede en verde no reemplaza mi propia revisión. Antes de fusionar varios PR hay que ver que no tengan conflictos y en qué orden van, y dejar dicho qué quedó sin probar.
 
 ## Jostin Medina
