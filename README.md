@@ -17,6 +17,16 @@ Integrantes: James Quintero Mosquera, Jostin Medina, Juan David Jáuregui, Manue
 | Manuel Torrado | Backend Developer |
 | Jostin Medina | QA y Frontend Developer |
 
+## Qué puede hacer cada rol
+
+| Rol | Pantallas |
+|---|---|
+| Estudiante | Aulas, Reservar y Mis reservas |
+| Docente | Las anteriores y Estadísticas |
+| Administrador | Todas las anteriores, las descargas en Excel y CSV, Reservas pendientes, Historial, Administrar aulas, Bloqueos y Usuarios |
+
+El menú marca con un punto las reservas que cambiaron y, al administrador, las solicitudes nuevas.
+
 ## Instalar y ejecutar
 
 ### 1. Requisitos
@@ -86,6 +96,18 @@ npm run dev
 
 Abra `http://localhost:5173` e ingrese con el correo de `ADMIN_CORREO`. Quien entra por primera vez queda como estudiante; el administrador le cambia el rol en «Usuarios».
 
+Para detener la aplicación, `Ctrl + C` en las dos terminales. El servidor no se recarga solo: después de cambiar su código o `server/.env`, deténgalo y ejecútelo otra vez.
+
+### Actualizar una copia ya instalada
+
+Después de `git pull`, con la aplicación detenida: `npm install` en `server/` y en `client/`, y luego, desde `server/`:
+
+```
+npx prisma migrate deploy
+```
+
+Agrega los cambios nuevos de la base y conserva los datos.
+
 ### Si algo falla
 
 | Qué pasa | Qué revisar |
@@ -143,7 +165,7 @@ La marca, los componentes y las pantallas actuales, en claro y oscuro, están en
 | HU3 - Formulario de reserva | HU3 | 1440 × 1024 |
 | HU4 - Listado de aulas (móvil) | HU4 | 390 × 844 |
 
-La tarjeta de aula es un componente («Tarjeta aula») que se reutiliza en el listado de escritorio y en el móvil. El archivo también tiene pantallas para historias futuras: mis reservas, registro, recuperar contraseña y panel de administrador.
+La tarjeta de aula es un componente («Tarjeta aula») que se reutiliza en el listado de escritorio y en el móvil. El archivo conserva propuestas que no se hicieron, como el registro y la recuperación de contraseña: el ingreso es solo con Google.
 
 ## Reglas del equipo
 
