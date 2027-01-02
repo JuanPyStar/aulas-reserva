@@ -14,7 +14,7 @@ La usan tres roles:
 | Docente | Lo mismo, y además ve la ocupación y las reservas por día |
 | Administrador | Todo lo anterior, decide las solicitudes, administra aulas y roles, y ve todas las estadísticas |
 
-**Queda fuera:** pagos, notificaciones, aplicación móvil nativa, varias sedes y reservas de algo que no sea un aula. Se ejecuta en un computador con los pasos del `README.md`; publicarla en la nube es opcional (`backend.md`).
+**Queda fuera:** pagos, notificaciones, aplicación móvil nativa, varias sedes y reservas de algo que no sea un aula. Se ejecuta en un computador con los pasos del `README.md` y está publicada en https://reservafesc.onrender.com (`backend.md`).
 
 ## Requisitos
 
@@ -211,7 +211,7 @@ Son públicas la ruta de salud, las de ingreso y la documentación de la API.
 
 | Qué | Dónde | Cómo se ejecuta | Resultado (2026-12-31) |
 |---|---|---|---|
-| Reglas RN-02 a RN-09, permisos por rol, estadísticas y OpenAPI | `server/pruebas/` | `npm test` en `server/`, con una base de pruebas (`backend.md`) | 181 pasan (2027-01-02) |
+| Reglas RN-02 a RN-09, permisos por rol, estadísticas y OpenAPI | `server/pruebas/` | `npm test` en `server/`, con una base de pruebas (`backend.md`) | 182 pasan (2027-01-02) |
 | Llamadas a la API, filtros y menú por rol | `client/pruebas/` | `npm test` en `client/` | 14 pasan (2027-01-02) |
 | Estilo y compilación del cliente | `client/` | `npm run lint` y `npm run build` | Sin errores |
 

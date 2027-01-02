@@ -4,7 +4,9 @@ Aplicación web para reservar aulas de la FESC. Se ingresa con la cuenta institu
 
 Está hecha con React, Express y PostgreSQL.
 
-Sitio publicado: https://juanpystar.github.io/aulas-reserva/ (primera versión, del Módulo 1; la aplicación completa se ejecuta en local)
+Aplicación en la nube: https://reservafesc.onrender.com. Solo entran los correos `@fesc.edu.co` autorizados en Google Cloud. Si nadie la ha usado en 15 minutos, la primera visita puede tardar cerca de un minuto.
+
+Primera versión, del Módulo 1: https://juanpystar.github.io/aulas-reserva/
 
 Integrantes: James Quintero Mosquera, Jostin Medina, Juan David Jáuregui, Manuel Torrado
 
@@ -128,7 +130,7 @@ Agrega los cambios nuevos de la base y conserva los datos.
 |---|---|
 | [`docs/ingenieria.md`](docs/ingenieria.md) | Alcance, historias, arquitectura, decisiones, seguridad y limitaciones |
 | [`docs/frontend.md`](docs/frontend.md) | Pantallas, componentes y estilos |
-| [`docs/backend.md`](docs/backend.md) | Endpoints, ingreso con Google, permisos y errores |
+| [`docs/backend.md`](docs/backend.md) | Endpoints, ingreso con Google, permisos, errores y publicación en la nube |
 | [`docs/base-de-datos.md`](docs/base-de-datos.md) | Tablas, índices y consultas de las estadísticas |
 | [`docs/bitacora-ia.md`](docs/bitacora-ia.md) | Uso de IA de cada integrante |
 | [`docs/cajas-negras.md`](docs/cajas-negras.md) | Lo que cada integrante usa y todavía no sabe explicar |
@@ -143,6 +145,7 @@ La lista de endpoints se ve en `http://localhost:3000/api/docs`, con el servidor
 | `server/` | La API, el esquema de la base, los datos de prueba y las pruebas |
 | `docs/` | Los documentos de arriba y los informes del Módulo 1 |
 | `.github/workflows/` | Pruebas automáticas de cada pull request |
+| `render.yaml` | Configuración para publicar en Render |
 | `index.html`, `login.html`, `reserva.html`, `css/`, `js/` | Primera versión, del Módulo 1 (ver abajo) |
 | `react/` | Práctica de React de cada integrante, del Módulo 1 |
 
