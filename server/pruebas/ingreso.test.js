@@ -47,6 +47,11 @@ describe.skipIf(!hayBase)("ingreso con Google", () => {
     expect(url.searchParams.get("redirect_uri")).toBe("http://localhost:5173/auth/google/callback");
   });
 
+  test("detrás de un proxy con HTTPS, la cookie sale Secure", async () => {
+    const res = await request(app).get("/auth/google").set("X-Forwarded-Proto", "https");
+    expect(res.headers["set-cookie"][0]).toMatch(/Secure/);
+  });
+
   test("el primer ingreso crea un estudiante, abre la sesión y renueva el identificador", async () => {
     const { agente, ida, vuelta } = await ingresar(ana);
     expect(vuelta.headers.location).toBe("/");

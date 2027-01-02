@@ -1,0 +1,31 @@
+# Publicación en Render (plan gratuito), con la base en Neon. Pasos: docs/backend.md, «Publicar en la nube».
+services:
+  - type: web
+    name: reservafesc
+    runtime: node
+    plan: free
+    region: ohio
+    branch: main
+    healthCheckPath: /api/salud
+    # Las migraciones van aquí porque el plan gratuito no tiene otro paso antes de arrancar.
+    # El seed solo escribe si la base está vacía.
+    buildCommand: >-
+      cd client && npm ci --include=dev && npm run build &&
+      cd ../server && npm ci --include=dev && npx prisma migrate deploy && npx prisma db seed
+    startCommand: cd server && URL_PUBLICA=$RENDER_EXTERNAL_URL node src/servidor.js
+    envVars:
+      - key: NODE_VERSION
+        value: 24
+      - key: DOMINIO_PERMITIDO
+        value: fesc.edu.co
+      - key: SESSION_SECRET
+        generateValue: true
+      # sync: false: Render los pide al crear el servicio y no quedan en el repositorio.
+      - key: DATABASE_URL
+        sync: false
+      - key: GOOGLE_CLIENT_ID
+        sync: false
+      - key: GOOGLE_CLIENT_SECRET
+        sync: false
+      - key: ADMIN_CORREO
+        sync: false
