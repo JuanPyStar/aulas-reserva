@@ -2,11 +2,7 @@
 
 Lo que usamos en el proyecto y todavía no sabemos explicar. La lista decide qué se explica primero en el Módulo 2.
 
-> **Borrador.** Las preguntas se propusieron con ayuda de la IA a partir del código que tuvo a cargo cada integrante. Cada uno borra las que ya sabe explicar, agrega las suyas y marca «Revisada».
-
 ## Juan David Jáuregui (servidor base, ingreso y roles)
-
-Revisada: no
 
 | Qué no sé explicar | Dónde aparece |
 |---|---|
@@ -18,8 +14,6 @@ Revisada: no
 
 ## Manuel Torrado (base de datos, reservas y aprobaciones)
 
-Revisada: no
-
 | Qué no sé explicar | Dónde aparece |
 |---|---|
 | Qué hace Prisma cuando le pido las reservas y qué SQL termina enviando | `server/src/datos/reservas.js`, `findMany` |
@@ -30,8 +24,6 @@ Revisada: no
 
 ## James Quintero Mosquera (cliente base, aulas y errores)
 
-Revisada: no
-
 | Qué no sé explicar | Dónde aparece |
 |---|---|
 | Cómo funciona el proxy de Vite y por qué así viaja la cookie de sesión | `client/vite.config.js`, `proxy` |
@@ -41,8 +33,6 @@ Revisada: no
 | Cómo cambia React Router de pantalla sin recargar la página | `client/src/App.jsx` y `client/src/Protegida.jsx` |
 
 ## Jostin Medina (estadísticas, pruebas, OpenAPI e integración continua)
-
-Revisada: no
 
 | Qué no sé explicar | Dónde aparece |
 |---|---|
