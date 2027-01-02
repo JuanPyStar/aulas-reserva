@@ -88,6 +88,10 @@ footer {
   font-size: 0.875rem;
 }
 
+footer a {
+  color: inherit;
+}
+
 :focus-visible {
   outline: 2px solid var(--color-acento);
   outline-offset: 2px;
