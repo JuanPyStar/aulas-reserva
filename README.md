@@ -109,6 +109,7 @@ Abra `http://localhost:5173` e ingrese con el correo de `ADMIN_CORREO`. Quien en
 | [`docs/backend.md`](docs/backend.md) | Endpoints, ingreso con Google, permisos y errores |
 | [`docs/base-de-datos.md`](docs/base-de-datos.md) | Tablas, índices y consultas de las estadísticas |
 | [`docs/bitacora-ia.md`](docs/bitacora-ia.md) | Uso de IA de cada integrante |
+| [`docs/cajas-negras.md`](docs/cajas-negras.md) | Lo que cada integrante usa y todavía no sabe explicar |
 
 La lista de endpoints se ve en `http://localhost:3000/api/docs`, con el servidor encendido.
 

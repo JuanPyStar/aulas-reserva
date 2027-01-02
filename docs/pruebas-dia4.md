@@ -56,7 +56,7 @@ Todos los casos con fecha 20/12/2026, salvo V9.
 ## 5. Hallazgos
 
 1. **El formulario acepta personas con decimales.** Con 2.5 personas en A103 muestra «Reserva enviada». No sale ningún error en la consola: `Number("2.5")` da `2.5`, que pasa las dos comparaciones de `js/reserva.js` (línea 20, `personas < 1`, y línea 29, `personas > aula.capacidad`). El `input` no tiene `step`, pero como el `form` lleva `novalidate`, el navegador tampoco lo frena.
-   **Sugerencia:** agregar `!Number.isInteger(personas)` a la condición de la línea 20. **Aviso:** rol 3 (validación), con un comentario en el PR #60. No bloquea el laboratorio: los casos de la guía pasan.
+   **Sugerencia:** agregar `!Number.isInteger(personas)` a la condición de la línea 20. **Aviso:** rol 3 (validación), con un comentario en el PR #60. No bloquea el laboratorio: los casos de la guía pasan. **Corregido el 2027-01-02.**
 
 2. **Con `python -m http.server` la consola muestra un error de `favicon.ico`.** Chrome pide `/favicon.ico` por su cuenta y el servidor responde `404 (File not found)`. No viene de nuestro código: el proyecto no tiene favicon y ningún HTML lo pide. Abriendo las páginas con doble clic (`file://`), que es como se usa el proyecto, la consola queda sin errores. Las capturas del PR están tomadas así.
    **Sugerencia (opcional):** agregar un favicon al proyecto. No se le asigna a ningún rol.

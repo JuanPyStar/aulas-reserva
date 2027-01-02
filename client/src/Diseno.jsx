@@ -46,7 +46,7 @@ function Diseno() {
       </main>
 
       <footer>
-        <p>Contacto: reservas@ejemplo.com</p>
+        <p>Contacto: <a href="https://github.com/JuanPyStar/aulas-reserva">equipo aulas-reserva en GitHub</a></p>
       </footer>
     </>
   )

@@ -7,7 +7,7 @@
 ## Iniciar
 
 - Pedir la revisión del PR apenas se abre y revisar el PR que nos toca el mismo día. En el Lab 4, James y Manuel no revisaron ningún PR.
-- Comentar en la tarjeta de la issue qué se hizo o qué falta antes de moverla. En el Lab 4 nadie comentó en #53-#56.
+- Comentar en la tarjeta de la issue qué se hizo o qué falta antes de moverla. En el Lab 4 solo la #54 tuvo comentario, y llegó después de cerrarla; #53, #55 y #56 no tuvieron ninguno.
 - Probar con los datos de prueba acordados antes de abrir el PR, no solo que la página cargue.
 
 ## Parar

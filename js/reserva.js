@@ -17,8 +17,8 @@ form.addEventListener("submit", (evento) => {
   }
 
   // Number("") da 0, por eso un campo vacío también entra aquí.
-  if (personas < 1) {
-    mensaje.textContent = "Indique cuántas personas";
+  if (!Number.isInteger(personas) || personas < 1) {
+    mensaje.textContent = "Indique cuántas personas (un número entero mayor que 0)";
     return;
   }
 
