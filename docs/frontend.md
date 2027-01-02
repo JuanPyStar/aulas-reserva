@@ -127,9 +127,9 @@ El gráfico de reservas por día se oculta a los lectores de pantalla porque la 
 
 Con el estilo nuevo se repitió axe-core (WCAG 2.0 y 2.1, A y AA) en todas las pantallas del menú y en el ingreso, con los tres roles, los dos temas, a 390 y 1280 px, en Chromium y Firefox (2027-01-02): sin errores ni desplazamiento lateral. El ingreso con Google se simuló, y en Firefox se usó la versión compilada (`npm run build`).
 
-Con las tarjetas, el filtro de fechas y el formulario nuevos se repitió axe-core (mismas reglas) a 390, 768 y 1280 px en los dos temas, solo en Chromium (2027-01-02): sin errores ni desplazamiento lateral.
+Con las tarjetas, el filtro de fechas y el formulario nuevos se repitió axe-core (mismas reglas) a 390, 768 y 1280 px en los dos temas, en Chromium, y a 390 y 1280 px en Firefox con la versión compilada (2027-01-02): sin errores ni desplazamiento lateral.
 
-**Pendiente:** el recorrido con teclado de las pantallas distintas de «Reservar».
+En esas mismas pantallas se recorrió todo con la tecla Tab, con los tres roles, en Chromium y Firefox (2027-01-02): se llega a todos los controles y el foco se ve.
 
 ## Cómo ejecutar el cliente
 

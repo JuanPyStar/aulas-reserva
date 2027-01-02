@@ -54,7 +54,7 @@ La usan tres roles:
 |---|---|---|
 | RNF-01 a RNF-04 | Seguridad | Ver «Seguridad» |
 | RNF-05 | Listado y estadísticas en menos de 1 segundo | Con los datos de prueba, la respuesta más lenta de cinco intentos por ruta tardó 0,17 s (en local, 2026-12-31) |
-| RNF-06 | Accesibilidad | Campos con etiqueta y foco visible. axe-core no encontró errores en ninguna pantalla del menú, en claro y oscuro (2027-01-02). Solicitar una reserva se probó solo con teclado; faltan las demás pantallas (`frontend.md`) |
+| RNF-06 | Accesibilidad | Campos con etiqueta y foco visible. axe-core no encontró errores en ninguna pantalla del menú, en claro y oscuro (2027-01-02). Con la tecla Tab se llega a todos los controles y el foco se ve (`frontend.md`) |
 | RNF-07 | Chrome y Firefox, de 390 a 1280 px | Todas las pantallas del menú se recorrieron en Chromium y Firefox a 390 y 1280 px, con los tres roles (2027-01-02) |
 | RNF-08 | Servidor por capas | Se cumple |
 | RNF-09 | Registro de peticiones | `middleware/registro.js` escribe método, ruta y resultado; los errores inesperados quedan con su detalle |
@@ -229,7 +229,7 @@ Las pantallas se revisaron a mano en el navegador; no hay pruebas automáticas d
 | Google está en modo de prueba: solo entran los correos anotados en Google Cloud | Pedir a la FESC una pantalla de consentimiento interna |
 | No hay avisos por correo cuando se decide una reserva | Es ajeno al alcance; «Mis reservas» muestra un punto y resalta el cambio |
 | Las listas de reservas llegan completas y se filtran por fecha en el navegador | Pedir solo el rango al servidor cuando haya miles |
-| `npm audit` señala 4 avisos altos en `server/`. Vienen de `prisma`, la herramienta de línea de comandos; la API no la carga | Pasar a Prisma 8, que cambia la versión mayor, y repetir las pruebas |
+| `server/package.json` fija `effect` y `mysql2` en `overrides`, porque `prisma` 7.10.1 trae versiones con avisos de `npm audit` | Quitar esas dos líneas cuando Prisma las actualice |
 | No hay guía para publicarlo en un servidor | Servir `client/dist` y la API desde una misma dirección con HTTPS |
 
 ## Documentación de la API
