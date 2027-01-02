@@ -168,13 +168,33 @@ El servidor se divide en rutas, controladores, servicios y datos (`backend.md`).
 - **Razón:** la aprobación le confirma al solicitante un aula que no va a poder usar.
 - **Consecuencia:** las que ya estaban aprobadas antes del bloqueo no cambian; se cancelan en el paso de la decisión 9.
 
+### 13. Las novedades se guardan en la base
+
+- **Elegida:** dos fechas en `usuarios` dicen cuándo vio cada lista; lo que cambió después enciende un punto en el menú. El navegador pregunta cada minuto.
+- **Alternativa:** recordarlo en el navegador, o avisar al instante con WebSocket.
+- **Razón:** en un computador compartido, o al cambiar de equipo, el navegador no sabe qué se vio. Un minuto de espera alcanza para decidir reservas.
+- **Consecuencia:** no es una notificación push, que está fuera del alcance: solo se ve con la aplicación abierta.
+
+### 14. Solo Google, sin correo y contraseña
+
+- **Elegida:** el ingreso tiene un único botón, «Ingresar con Google».
+- **Alternativa:** agregar un formulario de correo y contraseña.
+- **Razón:** HU-01 pide Google «para no crear otra contraseña» y RN-09 solo admite cuentas de Google verificadas. El formulario de correo y contraseña era la pantalla de práctica del Módulo 1.
+
+### 15. Además del CSV, un archivo de Excel
+
+- **Elegida:** dos botones: «Descargar Excel con gráficos» y «CSV (solo datos)», que cumple HU-21. El de Excel trae la pantalla de estadísticas con sus gráficos, y su hoja «Reservas» es una tabla simple que otros programas pueden leer.
+- **Alternativa:** dejar solo el CSV.
+- **Razón:** un CSV es texto plano: no guarda formato, y en Excel se ve desordenado.
+- **Consecuencia:** una dependencia nueva en el servidor, `write-excel-file`, y el XML de los gráficos escrito a mano en `servicios/graficos.js`.
+
 ## Seguridad
 
 | Riesgo | Cómo se evita |
 |---|---|
 | Inyección de SQL (RNF-01) | Prisma envía los datos como parámetros. Las consultas escritas a mano usan `$queryRaw`, que también los envía aparte |
 | Código en la página (RNF-02) | React escribe los datos como texto. El proyecto no usa `dangerouslySetInnerHTML` |
-| Fórmulas en el CSV | A los valores que empiezan por `=`, `+`, `-` o `@` se les antepone un apóstrofo |
+| Fórmulas en las descargas | En el CSV, a los valores que empiezan por `=`, `+`, `-` o `@` se les antepone un apóstrofo. En Excel se guardan como texto |
 | Secretos en el repositorio (RNF-03) | `.env` está en `.gitignore`; solo se sube `.env.example`, sin valores reales. El 2026-12-31 se buscaron claves en todo el historial y no apareció ninguna |
 | Robo de la sesión (RNF-04) | Cookie `httpOnly` y `SameSite=Lax`, identificador nuevo al ingresar y 8 horas de duración, contadas en el servidor desde el ingreso |
 | La página dentro de otro sitio | Las cabeceras `frame-ancestors 'none'` y `nosniff` van en la API y en el servidor de Vite |
@@ -191,8 +211,8 @@ Son públicas la ruta de salud, las de ingreso y la documentación de la API.
 
 | Qué | Dónde | Cómo se ejecuta | Resultado (2026-12-31) |
 |---|---|---|---|
-| Reglas RN-02 a RN-09, permisos por rol, estadísticas y OpenAPI | `server/pruebas/` | `npm test` en `server/`, con una base de pruebas (`backend.md`) | 173 pasan. Cubren el 93 % de las líneas |
-| Llamadas a la API, filtros y menú por rol | `client/pruebas/` | `npm test` en `client/` | 11 pasan |
+| Reglas RN-02 a RN-09, permisos por rol, estadísticas y OpenAPI | `server/pruebas/` | `npm test` en `server/`, con una base de pruebas (`backend.md`) | 181 pasan (2027-01-02) |
+| Llamadas a la API, filtros y menú por rol | `client/pruebas/` | `npm test` en `client/` | 14 pasan (2027-01-02) |
 | Estilo y compilación del cliente | `client/` | `npm run lint` y `npm run build` | Sin errores |
 
 Las pruebas del servidor usan un PostgreSQL real; solo se simula la respuesta de Google. `permisos.test.js` recorre cada ruta con los tres roles y sin sesión, y hay pruebas de solicitudes simultáneas para RN-02, RN-05 y RN-08.
@@ -207,7 +227,8 @@ Las pantallas se revisaron a mano en el navegador; no hay pruebas automáticas d
 |---|---|
 | Las estadísticas cargan las reservas del rango y cuentan en JavaScript | Contar en la base con las consultas de `base-de-datos.md` |
 | Google está en modo de prueba: solo entran los correos anotados en Google Cloud | Pedir a la FESC una pantalla de consentimiento interna |
-| No hay avisos por correo cuando se decide una reserva | Es ajeno al alcance; el estado se ve en «Mis reservas» |
+| No hay avisos por correo cuando se decide una reserva | Es ajeno al alcance; «Mis reservas» muestra un punto y resalta el cambio |
+| Las listas de reservas llegan completas y se filtran por fecha en el navegador | Pedir solo el rango al servidor cuando haya miles |
 | `npm audit` señala 4 avisos altos en `server/`. Vienen de `prisma`, la herramienta de línea de comandos; la API no la carga | Pasar a Prisma 8, que cambia la versión mayor, y repetir las pruebas |
 | No hay guía para publicarlo en un servidor | Servir `client/dist` y la API desde una misma dirección con HTTPS |
 

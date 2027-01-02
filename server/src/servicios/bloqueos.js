@@ -2,9 +2,8 @@ import { buscarAula } from "../datos/aulas.js";
 import { borrarBloqueo, buscarAfectadas, buscarBloqueosDesde, cancelarAfectadas, insertarBloqueo } from "../datos/bloqueos.js";
 import { ErrorApi } from "../middleware/errores.js";
 import { esEnteroPositivo } from "./aulas.js";
-import { fechaValida, hoyEnColombia } from "./fechas.js";
+import { fechaValida, hoyEnColombia, soloFecha } from "./fechas.js";
 
-const soloFecha = (fecha) => fecha.toISOString().slice(0, 10);
 const conFechas = (bloqueo) => ({
   ...bloqueo,
   desde: soloFecha(bloqueo.desde),

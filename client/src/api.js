@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 
 // Único punto del cliente que habla con el servidor. La cookie de sesión viaja sola
 // porque /api es la misma dirección que la página (en local, por el proxy de Vite).
@@ -65,6 +65,6 @@ export function useApi(ruta) {
   }, [ruta, version])
 
   const cargando = resultado.ruta !== ruta
-  const recargar = () => setVersion((n) => n + 1)
+  const recargar = useCallback(() => setVersion((n) => n + 1), [])
   return cargando ? { cargando, recargar } : { cargando, recargar, datos: resultado.datos, error: resultado.error }
 }

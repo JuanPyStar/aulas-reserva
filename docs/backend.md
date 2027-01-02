@@ -65,12 +65,13 @@ rutas.get("/ocupacion", exigirRol("docente", "administrador"), ocupacion);
 | `GET /api/reservas?estado=` y `PATCH /api/reservas/:id/decision` | No | No | Sí |
 | `GET /api/reservas/:id/historial` | No | No | Sí |
 | `GET /api/reservas/mias` | Sí | Sí | Sí |
+| `GET` y `PATCH /api/reservas/novedades` | Sí | Sí | Sí |
 | `POST /api/reservas` | Sí | Sí | Sí |
 | `PATCH /api/reservas/:id/cancelar` | Solo las propias | Solo las propias | Solo las propias |
 | `GET` y `POST /api/bloqueos`, `PATCH /api/bloqueos/:id/cancelar-reservas` y `DELETE /api/bloqueos/:id` | No | No | Sí |
 | `GET /api/usuarios` y `PATCH /api/usuarios/:id/rol` | No | No | Sí |
 | `GET /api/estadisticas/ocupacion` y `por-dia` | No | Sí | Sí |
-| `GET /api/estadisticas/aprobacion`, `top` y `exportar.csv` | No | No | Sí |
+| `GET /api/estadisticas/aprobacion`, `top`, `exportar.csv` y `exportar.xlsx` | No | No | Sí |
 
 `server/pruebas/permisos.test.js` recorre esta tabla con los tres roles y sin sesión. **Cada ruta nueva se agrega a las dos.**
 
@@ -98,13 +99,14 @@ Para RN-08, el cambio va en una transacción que primero bloquea las filas de lo
 
 ## Aulas
 
-`GET /api/aulas` devuelve todas las aulas, también las inactivas, ordenadas por nombre:
+`GET /api/aulas` devuelve todas las aulas, también las inactivas, ordenadas por nombre. `bloqueos` trae los actuales y próximos (HU-15), para mostrar cuándo no está disponible y por qué:
 
 ```
 GET /api/aulas
 
 200
-[{ "id": 1, "nombre": "Aula 101", "capacidad": 30, "ubicacion": "Bloque A, piso 1", "activa": true }]
+[{ "id": 1, "nombre": "Aula 101", "capacidad": 30, "ubicacion": "Bloque A, piso 1", "activa": true,
+   "bloqueos": [{ "desde": "2027-03-01", "hasta": "2027-03-05", "motivo": "Pintura" }] }]
 ```
 
 | Código | Cuándo |
@@ -179,10 +181,10 @@ RN-02 no se consulta antes de guardar: dos personas podrían ver la franja libre
 GET /api/reservas/mias
 
 200
-[{ "id": 31, "aula_id": 1, "fecha": "2027-03-01", "franja": "F08_10", "personas": 20, "motivo": "Trabajo en grupo", "estado": "aprobada", "aula": { "nombre": "A103" }, "motivo_cancelacion": null }]
+[{ "id": 31, "aula_id": 1, "fecha": "2027-03-01", "franja": "F08_10", "personas": 20, "motivo": "Trabajo en grupo", "estado": "aprobada", "aula": { "nombre": "A103" }, "motivo_cancelacion": null, "nueva": true }]
 ```
 
-`motivo_cancelacion` tiene texto si un administrador la canceló por un bloqueo (HU-15).
+`motivo_cancelacion` tiene texto si un administrador la canceló por un bloqueo (HU-15). `nueva` es verdadero si otra persona la cambió desde la última vez que se vio la lista.
 
 Solo da error si no hay sesión (401).
 
@@ -203,7 +205,7 @@ Conserva `decidida_por` y `decidida_en`. Las condiciones van en el mismo `UPDATE
 GET /api/reservas?estado=pendiente
 
 200
-[{ "id": 31, "aula_id": 1, "fecha": "2027-03-01", "franja": "F08_10", "personas": 20, "motivo": "Trabajo en grupo", "estado": "pendiente", "aula": { "nombre": "A103" }, "usuario": { "nombre": "Ana", "correo": "ana@fesc.edu.co" } }]
+[{ "id": 31, "aula_id": 1, "fecha": "2027-03-01", "franja": "F08_10", "personas": 20, "motivo": "Trabajo en grupo", "estado": "pendiente", "creado_en": "2026-12-30T14:00:00.000Z", "aula": { "nombre": "A103" }, "usuario": { "nombre": "Ana", "correo": "ana@fesc.edu.co" }, "nueva": true }]
 ```
 
 | Código | Cuándo |
@@ -211,6 +213,16 @@ GET /api/reservas?estado=pendiente
 | 400 | Falta `estado` o no es uno de los cuatro |
 | 401 | No hay sesión |
 | 403 | No es administrador |
+
+`GET /api/reservas/novedades` cuenta lo que no se ha visto: en `mias`, las reservas propias que otra persona cambió; en `pendientes`, las solicitudes nuevas (0 si no es administrador). `PATCH` con `lista` marca una como vista y devuelve los conteos; con otro valor responde 400:
+
+```
+PATCH /api/reservas/novedades
+{ "lista": "pendientes" }
+
+200
+{ "mias": 1, "pendientes": 0 }
+```
 
 `PATCH /api/reservas/:id/decision` aprueba o rechaza una reserva pendiente (RN-05). Solo para el administrador, que queda registrado en `decidida_por`:
 
@@ -286,7 +298,7 @@ Si una reserva y un bloqueo llegan a la vez, los dos bloquean la fila del aula (
 
 ## Estadísticas
 
-Las cinco rutas reciben `desde` y `hasta` (AAAA-MM-DD), con los dos días incluidos. Cuentan reservas aprobadas por su fecha de uso, salvo la tasa de aprobación, que usa el día de la decisión. Las fórmulas y su razón están en `docs/ingenieria.md`, y las consultas SQL equivalentes en `docs/base-de-datos.md`.
+Las seis rutas reciben `desde` y `hasta` (AAAA-MM-DD), con los dos días incluidos. Cuentan reservas aprobadas por su fecha de uso, salvo la tasa de aprobación, que usa el día de la decisión. Las fórmulas y su razón están en `docs/ingenieria.md`, y las consultas SQL equivalentes en `docs/base-de-datos.md`.
 
 `GET /api/estadisticas/ocupacion` devuelve el porcentaje de cada aula y su detalle por franja. En el ejemplo se muestra una sola aula y una sola franja:
 
@@ -321,13 +333,16 @@ GET /api/estadisticas/ocupacion?desde=2026-12-28&hasta=2027-01-03
   "aulas": [{ "id": 3, "nombre": "C305", "cantidad": 2 }] }
 ```
 
-`GET /api/estadisticas/exportar.csv` descarga `estadisticas.csv`. A un valor que empieza por `=`, `+`, `-` o `@` se le antepone un apóstrofo, para que Excel no lo ejecute como fórmula:
+`GET /api/estadisticas/exportar.csv` descarga `estadisticas_<desde>_a_<hasta>.csv` con las secciones de la pantalla (resumen, ocupación, reservas por día y las dos listas de cinco) y el detalle de las reservas del rango en todos los estados. Separa con punto y coma y usa coma decimal, como Excel en español. A un valor que empieza por `=`, `+`, `-` o `@` se le antepone un apóstrofo, para que Excel no lo ejecute como fórmula:
 
 ```
 200
-"fecha","aula","franja","persona","personas","estado"
-"2026-12-29","C305","F18_20","Administrador de prueba","12","aprobada"
+"DETALLE DE LAS RESERVAS (todos los estados)"
+"Fecha";"Franja";"Aula";"Solicitante";"Correo";"Personas";"Motivo";"Estado"
+"2026-12-29";"18:00 a 20:00";"C305";"Ana";"ana@fesc.edu.co";"12";"Clase de refuerzo";"Aprobada"
 ```
+
+`GET /api/estadisticas/exportar.xlsx` descarga los mismos datos en un libro de Excel con los colores de la aplicación y tres hojas: Estadísticas (cifras, mapa de calor y tres gráficos), Reservas (detalle con filtros) y Datos (los números de los gráficos). Lo arma `servicios/excel.js` con la librería `write-excel-file`. Como esa librería no trae gráficos, `servicios/graficos.js` escribe su XML. Los textos se guardan como texto, así que Excel no los ejecuta como fórmulas.
 
 | Código | Cuándo |
 |---|---|

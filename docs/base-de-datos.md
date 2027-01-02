@@ -20,6 +20,8 @@ erDiagram
         Rol rol
         boolean activo
         timestamptz creado_en
+        timestamptz mias_vistas_en
+        timestamptz pendientes_vistas_en
     }
     aulas {
         int id PK
@@ -77,6 +79,8 @@ erDiagram
 | `rol` | `Rol` | Sí | `estudiante` | `estudiante`, `docente` o `administrador` |
 | `activo` | boolean | Sí | `true` | En falso, no puede ingresar |
 | `creado_en` | timestamptz | Sí | Ahora | Cuándo se creó |
+| `mias_vistas_en` | timestamptz | Sí | Ahora | Última vez que vio «Mis reservas» con cambios. Lo posterior es nuevo |
+| `pendientes_vistas_en` | timestamptz | Sí | Ahora | Lo mismo para «Reservas pendientes» |
 
 ### `aulas`
 

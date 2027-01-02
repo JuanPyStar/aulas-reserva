@@ -10,6 +10,8 @@ const operacionesReales = [
   ["get", "/aulas/{id}/franjas"],
   ["get", "/reservas"],
   ["get", "/reservas/mias"],
+  ["get", "/reservas/novedades"],
+  ["patch", "/reservas/novedades"],
   ["get", "/reservas/{id}/historial"],
   ["post", "/reservas"],
   ["patch", "/reservas/{id}/decision"],
@@ -26,6 +28,7 @@ const operacionesReales = [
   ["get", "/estadisticas/aprobacion"],
   ["get", "/estadisticas/top"],
   ["get", "/estadisticas/exportar.csv"],
+  ["get", "/estadisticas/exportar.xlsx"],
 ];
 
 describe("documentacion OpenAPI", () => {

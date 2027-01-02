@@ -37,6 +37,9 @@ model usuarios {
   rol        Rol        @default(estudiante)
   activo     Boolean    @default(true)
   creado_en  DateTime   @default(now()) @db.Timestamptz
+  /// Hasta cuándo vio «Mis reservas» y «Reservas pendientes»: lo posterior es nuevo.
+  mias_vistas_en       DateTime @default(now()) @db.Timestamptz
+  pendientes_vistas_en DateTime @default(now()) @db.Timestamptz
   reservas   reservas[] @relation("solicitante")
   decisiones reservas[] @relation("decisor")
   bloqueos   bloqueos[]

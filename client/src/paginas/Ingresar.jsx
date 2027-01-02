@@ -38,7 +38,7 @@ function Ingresar() {
               ? (Object.hasOwn(MENSAJES, codigo) ? MENSAJES[codigo] : 'No se pudo ingresar con Google. Intente de nuevo.')
               : vencida && 'Su sesión venció. Ingrese de nuevo.'}
           </MensajeError>
-          <p>Use su cuenta institucional de la FESC.</p>
+          <p>Use su cuenta institucional de la FESC. No necesita crear otra contraseña.</p>
           {/* Enlace normal y no <Link>: sale de la aplicación hacia el servidor. */}
           <a className="boton" href="/auth/google">Ingresar con Google</a>
         </section>

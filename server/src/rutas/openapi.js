@@ -46,7 +46,7 @@ const documento = {
     "/aulas": {
       get: {
         summary: "Listar las aulas",
-        description: "Requiere sesión. Devuelve id, nombre, capacidad, ubicacion y activa de cada aula, ordenadas por nombre.",
+        description: "Requiere sesión. Devuelve id, nombre, capacidad, ubicacion, activa y bloqueos (desde, hasta y motivo de los actuales y próximos) de cada aula, ordenadas por nombre.",
         responses: {
           200: { description: "Lista de aulas." },
           401: { description: "Debe iniciar sesión." },
@@ -156,9 +156,36 @@ const documento = {
     "/reservas/mias": {
       get: {
         summary: "Consultar mis reservas",
-        description: "Requiere sesión. Solo las de quien tiene la sesión, en cualquier estado, ordenadas por fecha y franja. motivo_cancelacion dice por qué la canceló un administrador, o es null.",
+        description: "Requiere sesión. Solo las de quien tiene la sesión, en cualquier estado, ordenadas por fecha y franja. motivo_cancelacion dice por qué la canceló un administrador, o es null. nueva dice si otra persona la cambió desde la última vez que se vio la lista.",
         responses: {
           200: { description: "Lista de reservas con el nombre del aula. Vacía si no tiene." },
+          401: { description: "Debe iniciar sesión." },
+        },
+      },
+    },
+    "/reservas/novedades": {
+      get: {
+        summary: "Contar las reservas sin ver",
+        description: "Requiere sesión. mias: las propias que otra persona cambió. pendientes: las solicitudes nuevas, siempre 0 si no es administrador.",
+        responses: {
+          200: { description: "Los conteos mias y pendientes." },
+          401: { description: "Debe iniciar sesión." },
+        },
+      },
+      patch: {
+        summary: "Marcar una lista como vista",
+        description: "Requiere sesión. Lo que cambie después vuelve a contar como nuevo.",
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": {
+              schema: { type: "object", required: ["lista"], properties: { lista: { type: "string", enum: ["mias", "pendientes"] } } },
+            },
+          },
+        },
+        responses: {
+          200: { description: "Los conteos mias y pendientes, ya actualizados." },
+          400: { description: "La lista no es válida." },
           401: { description: "Debe iniciar sesión." },
         },
       },
@@ -166,7 +193,7 @@ const documento = {
     "/reservas": {
       get: {
         summary: "Consultar las reservas de un estado",
-        description: "Solo administrador. Ordenadas por fecha y franja, con el aula y el solicitante.",
+        description: "Solo administrador. Ordenadas por fecha y franja, con el aula, el solicitante y creado_en. nueva dice si es una pendiente que llegó desde la última vez que se vieron.",
         parameters: [{ name: "estado", in: "query", required: true, schema: { type: "string", enum: ESTADOS } }],
         responses: {
           200: { description: "Lista de reservas. Vacía si no hay ninguna." },
@@ -384,11 +411,25 @@ const documento = {
     },
     "/estadisticas/exportar.csv": {
       get: {
-        summary: "Exportar reservas aprobadas a CSV",
-        description: "Solo administrador. Los valores que podrían interpretarse como fórmulas se neutralizan.",
+        summary: "Exportar las estadísticas a CSV",
+        description: "Solo administrador. Las mismas secciones de la pantalla y el detalle de las reservas del rango en todos los estados, separado por punto y coma. Los valores que podrían interpretarse como fórmulas se neutralizan.",
         parameters: rangoParametros,
         responses: {
           200: { description: "Archivo CSV.", content: { "text/csv": { schema: { type: "string" } } } },
+          ...erroresRango,
+        },
+      },
+    },
+    "/estadisticas/exportar.xlsx": {
+      get: {
+        summary: "Exportar las estadísticas a Excel",
+        description: "Solo administrador. Los mismos datos del CSV, con formato y en tres hojas: Estadísticas (con gráficos), Reservas y Datos.",
+        parameters: rangoParametros,
+        responses: {
+          200: {
+            description: "Libro de Excel.",
+            content: { "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": { schema: { type: "string", format: "binary" } } },
+          },
           ...erroresRango,
         },
       },

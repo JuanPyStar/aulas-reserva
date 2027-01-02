@@ -1,7 +1,10 @@
 import { useState } from 'react'
 import { useApi } from '../api.js'
 import { textoCuando } from '../franjas.js'
+import FiltroFechas from '../FiltroFechas.jsx'
 import MensajeError from '../MensajeError.jsx'
+import { enRango, hoyEnColombia, textoRango } from '../semanas.js'
+import TarjetaReserva from '../TarjetaReserva.jsx'
 
 const ESTADOS = { pendiente: 'Pendientes', aprobada: 'Aprobadas', rechazada: 'Rechazadas', cancelada: 'Canceladas' }
 const ACCIONES = { pendiente: 'Solicitada', aprobada: 'Aprobada', rechazada: 'Rechazada', cancelada: 'Cancelada' }
@@ -29,6 +32,9 @@ function Historial() {
   const [estado, setEstado] = useState('aprobada')
   const { datos, error, cargando } = useApi(`/reservas?estado=${estado}`)
   const [abierta, setAbierta] = useState(null)
+  const [rango, setRango] = useState(null)
+  // De la más reciente a la más antigua.
+  const visibles = datos?.filter(({ fecha }) => enRango(fecha, rango)).reverse()
 
   return (
     <>
@@ -42,28 +48,23 @@ function Historial() {
           </select>
         </label>
       </div>
-      <p role="status">{cargando ? 'Cargando reservas...' : datos && `Reservas: ${datos.length}`}</p>
+      <FiltroFechas rango={rango} alCambiar={(nuevo) => { setRango(nuevo); setAbierta(null) }} conTodas />
+      <h2>{textoRango(rango, hoyEnColombia())}</h2>
+      <p role="status">{cargando ? 'Cargando reservas...' : visibles && `Reservas: ${visibles.length}`}</p>
       <MensajeError>{error}</MensajeError>
-      <ul className="usuarios">
-        {datos?.map((reserva) => {
-          const { id, aula, usuario, fecha, franja } = reserva
-          const cuando = textoCuando(fecha, franja)
+      <ul className="reservas">
+        {visibles?.map((reserva) => {
+          const { id, aula, fecha, franja } = reserva
+          const ver = abierta === id
           return (
-            <li key={id} className="tarjeta">
-              <div>
-                <strong>Aula {aula.nombre}</strong>
-                <br />
-                {cuando}
-                <br />
-                Solicita: {usuario.nombre} ({usuario.correo})
-              </div>
+            <TarjetaReserva key={id} reserva={reserva} abierta={ver}>
               <div className="acciones">
-                <button className="boton secundario" type="button" aria-expanded={abierta === id} aria-label={`${abierta === id ? 'Ocultar' : 'Ver'} historial del aula ${aula.nombre}, ${cuando}`} onClick={() => setAbierta(abierta === id ? null : id)}>
-                  {abierta === id ? 'Ocultar' : 'Ver historial'}
+                <button className="boton secundario" type="button" aria-expanded={ver} aria-label={`${ver ? 'Ocultar' : 'Ver'} historial del aula ${aula.nombre}, ${textoCuando(fecha, franja)}`} onClick={() => setAbierta(ver ? null : id)}>
+                  {ver ? 'Ocultar' : 'Ver historial'}
                 </button>
               </div>
-              {abierta === id && <div className="cambios"><Cambios reserva={reserva} /></div>}
-            </li>
+              {ver && <div className="cambios"><Cambios reserva={reserva} /></div>}
+            </TarjetaReserva>
           )
         })}
       </ul>

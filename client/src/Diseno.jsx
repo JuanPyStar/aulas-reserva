@@ -6,7 +6,7 @@ import BotonTema from './BotonTema.jsx'
 import MensajeError from './MensajeError.jsx'
 
 function Diseno() {
-  const { usuario, salir } = useSesion()
+  const { usuario, salir, novedades } = useSesion()
   const { pathname } = useLocation()
   // La ruta donde falló el cierre: al cambiar de pantalla, el aviso se va.
   const [falloEn, setFalloEn] = useState(null)
@@ -27,8 +27,13 @@ function Diseno() {
         <nav aria-label="Principal">
           <ul>
             {usuario
-              ? menuDe(usuario.rol).map(({ ruta, nombre }) => (
-                  <li key={ruta}><NavLink to={ruta} end>{nombre}</NavLink></li>
+              ? menuDe(usuario.rol).map(({ ruta, nombre, novedad }) => (
+                  <li key={ruta}>
+                    <NavLink to={ruta} end>
+                      {nombre}
+                      {novedades[novedad] > 0 && <span className="punto" role="img" aria-label={`, sin ver: ${novedades[novedad]}`} />}
+                    </NavLink>
+                  </li>
                 ))
               : <li><NavLink to="/ingresar">Ingresar</NavLink></li>}
           </ul>
